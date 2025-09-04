@@ -1,10 +1,10 @@
 # Medicaid Audit Report Analyzer
 
-A comprehensive Flask-based web application for processing, analyzing, and managing government audit reports with AI-powered data extraction and intelligent document classification.
+A comprehensive Flask-based application for processing, analyzing, and managing audit reports with AI-powered data extraction.
 
 ## 📋 Overview
 
-The Medicaid Audit Report Analyzer is an administrative tool designed to streamline the processing of PDF audit reports from various government agencies. It combines advanced PDF parsing techniques with AI-powered analysis to extract structured data, identify key findings and recommendations, and manage report metadata efficiently.
+The Medicaid Audit Report Analyzer is an administrative tool designed to streamline the processing of PDF audit reports from various government agencies. It combines PDF parsing techniques with AI-powered analysis to extract structured data, identify key findings and recommendations, and manage report data efficiently.
 
 ## ✨ Key Features
 
@@ -53,7 +53,6 @@ The Medicaid Audit Report Analyzer is an administrative tool designed to streaml
 - **Google Gemini API** - Alternative AI provider
 - **Instructor** - Structured output parsing
 - **LlamaIndex** - Semantic text processing
-- **tiktoken** - Token counting and cost estimation
 
 ### Document Processing
 - **PyMuPDF** - PDF text extraction
@@ -62,7 +61,6 @@ The Medicaid Audit Report Analyzer is an administrative tool designed to streaml
 
 ### Frontend
 - **Bootstrap 5** - Responsive UI framework
-- **Font Awesome** - Icon library
 - **Dark theme** - Professional admin interface
 
 ## 🚀 Getting Started
@@ -163,31 +161,8 @@ PDF Upload → Text Extraction → AI Analysis → Data Review → Database Stor
 - SQL injection protection via SQLAlchemy ORM
 - Environment-based configuration
 
-## 🤝 Contributing
-
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
 ## 📜 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Built with Flask and SQLAlchemy
-- AI capabilities powered by OpenAI and Google Gemini
-- PDF processing via PyMuPDF
-- UI framework by Bootstrap
-
-## 📞 Support
-
-For questions or support, please open an issue in the GitHub repository.
-
----
+This project is licensed under the MIT License
 
 **Note**: This application is designed for administrative use and requires appropriate API credentials for full functionality.
