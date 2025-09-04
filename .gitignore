@@ -144,6 +144,7 @@ temp_pdfs/
 # Replit specific files
 .replit - 
 .replit.nix - 
+replit.md 
 
 # AI model cache files
 .cache/
