@@ -64,10 +64,10 @@ def get_or_link_report_pk(
         # Update missing fields if needed
         updated = False
         if existing_report.content_sha256 is None:
-            existing_report.content_sha256 = content_sha
+            existing_report.content_sha256 = content_sha  # type: ignore
             updated = True
         if existing_report.pages is None:
-            existing_report.pages = pages
+            existing_report.pages = pages  # type: ignore
             updated = True
         
         if updated:
