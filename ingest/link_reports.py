@@ -73,7 +73,7 @@ def get_or_link_report_pk(
         if updated:
             db_session.commit()
         
-        return existing_report.id, file_sha, content_sha
+        return existing_report.id, file_sha, content_sha  # type: ignore
     
     # Create new report if truly new
     new_report = Report(
@@ -93,4 +93,4 @@ def get_or_link_report_pk(
     db_session.add(new_report)
     db_session.commit()
     
-    return new_report.id, file_sha, content_sha
+    return new_report.id, file_sha, content_sha  # type: ignore
