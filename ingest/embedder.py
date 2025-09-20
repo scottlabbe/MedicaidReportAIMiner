@@ -4,7 +4,7 @@ import os
 import logging
 from typing import List, Dict, Any, Optional
 import numpy as np
-from litellm import embedding
+from openai import OpenAI
 from sqlalchemy.orm import Session
 from sqlalchemy.dialects.postgresql import insert
 
@@ -30,8 +30,12 @@ def get_embedding(text: str, model: Optional[str] = None) -> List[float]:
         model = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
     
     try:
-        # LiteLLM handles routing to OpenAI, etc.
-        response = embedding(model=model, input=text)
+        # Use OpenAI directly
+        client = OpenAI()
+        response = client.embeddings.create(
+            model=model,
+            input=text
+        )
         return response.data[0].embedding
     except Exception as e:
         logger.error(f"Error generating embedding: {e}")
@@ -58,12 +62,18 @@ def batch_generate_embeddings(
         model = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
     
     embeddings = []
+    client = OpenAI()
     
     for i in range(0, len(texts), batch_size):
         batch = texts[i:i + batch_size]
         
         try:
-            response = embedding(model=model, input=batch)
+            # OpenAI supports batch embedding
+            response = client.embeddings.create(
+                model=model,
+                input=batch
+            )
+            
             batch_embeddings = [item.embedding for item in response.data]
             embeddings.extend(batch_embeddings)
         except Exception as e:
@@ -73,7 +83,8 @@ def batch_generate_embeddings(
                 try:
                     emb = get_embedding(text, model)
                     embeddings.append(emb)
-                except:
+                except Exception as e2:
+                    logger.error(f"Error generating individual embedding: {e2}")
                     # Use zero vector as last resort
                     embeddings.append([0.0] * 1536)
     
