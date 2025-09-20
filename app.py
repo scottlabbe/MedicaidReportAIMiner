@@ -36,8 +36,25 @@ app.config['GEMINI_API_KEY'] = os.environ.get('GEMINI_API_KEY')
 
 with app.app_context():
     # Import models
-    from models import Report, Finding, Recommendation, Objective, Keyword, AIProcessingLog, ScrapingQueue, SearchHistory, DuplicateCheck
+    from models import (
+        Report, Finding, Recommendation, Objective, Keyword, AIProcessingLog, 
+        ScrapingQueue, SearchHistory, DuplicateCheck, KeywordMapping,
+        # RAG models
+        Section, Block, Chunk, EntityAnchor, RetrievalResult, ChatFeedback, RAGConfig
+    )
     
     # Create all database tables
     db.create_all()
     logging.info("Database tables created")
+    
+    # Initialize RAG config if not exists
+    if not RAGConfig.query.first():
+        initial_config = RAGConfig(
+            id=1,
+            index_version=1,
+            chunking_version=1,
+            embedding_version=1
+        )
+        db.session.add(initial_config)
+        db.session.commit()
+        logging.info("RAG config initialized")

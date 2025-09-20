@@ -1,8 +1,10 @@
 from datetime import datetime
 from app import db
-from sqlalchemy import Column, Integer, String, Text, Boolean, Float, Date, ForeignKey, DateTime, Table
+from sqlalchemy import Column, Integer, String, Text, Boolean, Float, Date, ForeignKey, DateTime, Table, BigInteger, CheckConstraint
 from sqlalchemy.orm import relationship
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, UUID
+from pgvector.sqlalchemy import Vector
+import uuid
 
 # Association table for the many-to-many relationship between Report and Keyword
 report_keywords_association = Table(
@@ -34,6 +36,10 @@ class Report(db.Model):
     # Keeping this for backwards compatibility with existing DB records, but marking as nullable
     pdf_storage_path = Column(String(255), nullable=True, default="")
     file_size_bytes = Column(Integer, nullable=False)
+    
+    # RAG-related fields
+    content_sha256 = Column(String(64), unique=True)  # Content-based hash for deduplication
+    pages = Column(Integer)  # Number of pages in the PDF
     featured = Column(Boolean, default=False)
     hidden = Column(Boolean, default=False, nullable=False)
     status = Column(String(50), default='processing')
@@ -236,3 +242,159 @@ class KeywordMapping(db.Model):
     
     def __repr__(self):
         return f"<KeywordMapping {self.canonical_keyword}: {self.variation}>"
+
+
+# ===================== RAG MODELS =====================
+
+class Section(db.Model):
+    """Represents document sections/outline structure"""
+    __tablename__ = 'sections'
+    
+    section_id = Column(String(100), primary_key=True)
+    report_pk = Column(BigInteger, ForeignKey('reports.id', ondelete='CASCADE'), nullable=False)
+    section_path = Column(String(100), nullable=False)  # e.g., "2.1.3" or "1"
+    heading_text = Column(Text)
+    page_start = Column(Integer)
+    page_end = Column(Integer)
+    
+    # Relationships
+    report = relationship("Report", backref="sections")
+    blocks = relationship("Block", back_populates="section", cascade="all, delete-orphan")
+    chunks = relationship("Chunk", back_populates="section", cascade="all, delete-orphan")
+    
+    def __repr__(self):
+        return f"<Section {self.section_id}: {self.heading_text[:50] if self.heading_text else 'No heading'}>"
+
+
+class Block(db.Model):
+    """Represents document blocks (paragraphs, tables, figures)"""
+    __tablename__ = 'blocks'
+    
+    block_id = Column(String(100), primary_key=True)
+    report_pk = Column(BigInteger, ForeignKey('reports.id', ondelete='CASCADE'), nullable=False)
+    section_id = Column(String(100), ForeignKey('sections.section_id'))
+    block_index = Column(Integer)
+    block_type = Column(String(10), CheckConstraint("block_type IN ('para', 'table', 'figure')"))
+    page = Column(Integer)
+    bbox = Column(Text)  # "x1,y1,x2,y2"
+    char_start = Column(Integer)
+    char_end = Column(Integer)
+    text = Column(Text)
+    table_html = Column(Text)
+    table_csv = Column(Text)
+    
+    # Relationships
+    report = relationship("Report", backref="blocks")
+    section = relationship("Section", back_populates="blocks")
+    chunks = relationship("Chunk", back_populates="block", cascade="all, delete-orphan")
+    
+    def __repr__(self):
+        return f"<Block {self.block_id}: {self.block_type} on page {self.page}>"
+
+
+class Chunk(db.Model):
+    """Represents text chunks with embeddings for retrieval"""
+    __tablename__ = 'chunks'
+    
+    chunk_id = Column(String(100), primary_key=True)
+    report_pk = Column(BigInteger, ForeignKey('reports.id', ondelete='CASCADE'), nullable=False)
+    block_id = Column(String(100), ForeignKey('blocks.block_id'))
+    section_id = Column(String(100), ForeignKey('sections.section_id'))
+    page = Column(Integer)
+    text = Column(Text, nullable=False)
+    is_table = Column(Boolean, default=False)
+    chunking_version = Column(Integer, default=1)
+    embedding_model = Column(String(100), nullable=False)
+    embedding_version = Column(Integer, default=1)
+    index_version = Column(Integer, default=1)
+    embedding = Column(Vector(1536))  # Adjust dimension based on model
+    
+    # Relationships
+    report = relationship("Report", backref="chunks")
+    block = relationship("Block", back_populates="chunks")
+    section = relationship("Section", back_populates="chunks")
+    entity_anchors = relationship("EntityAnchor", back_populates="chunk", cascade="all, delete-orphan")
+    
+    def __repr__(self):
+        return f"<Chunk {self.chunk_id}: {self.text[:50] if self.text else ''}...>"
+
+
+class EntityAnchor(db.Model):
+    """Links existing findings/recommendations/objectives to specific chunks/pages"""
+    __tablename__ = 'entity_anchors'
+    
+    entity_type = Column(String(20), CheckConstraint("entity_type IN ('finding', 'recommendation', 'objective')"), primary_key=True)
+    entity_id = Column(String(100), primary_key=True)  # ID from existing tables
+    report_pk = Column(BigInteger, ForeignKey('reports.id', ondelete='CASCADE'), nullable=False)
+    block_id = Column(String(100), ForeignKey('blocks.block_id'))
+    chunk_id = Column(String(100), ForeignKey('chunks.chunk_id'))
+    page = Column(Integer)
+    anchor_text = Column(Text)
+    match_confidence = Column(Float)  # 0.0 to 1.0
+    match_method = Column(String(20))  # 'exact', 'lexical', 'fuzzy'
+    
+    # Relationships
+    report = relationship("Report", backref="entity_anchors")
+    block = relationship("Block")
+    chunk = relationship("Chunk", back_populates="entity_anchors")
+    
+    def __repr__(self):
+        return f"<EntityAnchor {self.entity_type}:{self.entity_id} -> {self.chunk_id}>"
+
+
+class RetrievalResult(db.Model):
+    """Logs retrieval operations for evaluation and observability"""
+    __tablename__ = 'retrieval_results'
+    
+    retrieval_id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    query_text = Column(Text)
+    filters = Column(JSONB)
+    candidate_ids = Column(JSONB)  # Array of chunk IDs
+    reranked_ids = Column(JSONB)   # Array of reranked chunk IDs
+    topk = Column(Integer)
+    vector_ms = Column(Integer)
+    lexical_ms = Column(Integer)
+    rerank_ms = Column(Integer)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    feedback = relationship("ChatFeedback", back_populates="retrieval", cascade="all, delete-orphan")
+    
+    def __repr__(self):
+        return f"<RetrievalResult {self.retrieval_id}: {self.query_text[:50] if self.query_text else ''}>"
+
+
+class ChatFeedback(db.Model):
+    """Stores user feedback on chat responses"""
+    __tablename__ = 'chat_feedback'
+    
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    retrieval_id = Column(UUID(as_uuid=True), ForeignKey('retrieval_results.retrieval_id'))
+    rating = Column(String(10), CheckConstraint("rating IN ('up', 'down')"))
+    notes = Column(Text)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    
+    # Relationships
+    retrieval = relationship("RetrievalResult", back_populates="feedback")
+    
+    def __repr__(self):
+        return f"<ChatFeedback {self.id}: {self.rating}>"
+
+
+class RAGConfig(db.Model):
+    """Stores RAG configuration and versioning"""
+    __tablename__ = 'rag_config'
+    
+    id = Column(Integer, primary_key=True, default=1)
+    index_version = Column(Integer)
+    chunking_version = Column(Integer)
+    embedding_version = Column(Integer)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    __table_args__ = (
+        CheckConstraint('id = 1', name='single_row_constraint'),
+    )
+    
+    def __repr__(self):
+        return f"<RAGConfig v{self.index_version}>"

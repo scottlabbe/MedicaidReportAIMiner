@@ -8,7 +8,12 @@ import re
 from flask import render_template, request, redirect, url_for, flash, jsonify, current_app
 from werkzeug.utils import secure_filename
 from app import db
-from models import Report, Finding, Recommendation, Objective, Keyword, AIProcessingLog, KeywordMapping, report_keywords_association
+from models import (
+    Report, Finding, Recommendation, Objective, Keyword, AIProcessingLog, 
+    KeywordMapping, report_keywords_association,
+    # RAG models
+    Section, Block, Chunk, EntityAnchor, RetrievalResult, ChatFeedback, RAGConfig
+)
 from utils.pdf_utils import (
     extract_text_from_pdf_memory,
     extract_keywords_from_pdf_metadata_memory,
@@ -1652,3 +1657,185 @@ def register_routes(app):
                 'success': False,
                 'error': str(e)
             }), 500
+    
+    # ===================== RAG ROUTES =====================
+    
+    @app.route('/rag-batch-upload', methods=['GET', 'POST'])
+    def rag_batch_upload():
+        """Batch upload interface for RAG testing"""
+        if request.method == 'POST':
+            # Check if files were uploaded
+            if 'files' not in request.files:
+                flash('No files selected', 'danger')
+                return redirect(request.url)
+            
+            files = request.files.getlist('files')
+            
+            # Limit to 5 files
+            if len(files) > 5:
+                flash('Maximum 5 files allowed per batch', 'danger')
+                return redirect(request.url)
+            
+            if len(files) == 0 or files[0].filename == '':
+                flash('No files selected', 'danger')
+                return redirect(request.url)
+            
+            upload_results = []
+            
+            # Import ingestion modules
+            from ingest.link_reports import get_or_link_report_pk
+            from ingest.structure import extract_blocks_from_pdf, upsert_blocks, create_default_section
+            from ingest.chunker import make_chunks_for_block
+            from ingest.embedder import upsert_chunks_with_embeddings
+            
+            for file in files:
+                if file.filename == '':
+                    continue
+                
+                # Check if the file is a PDF
+                if not file.filename.lower().endswith('.pdf'):
+                    upload_results.append({
+                        'filename': file.filename,
+                        'status': 'error',
+                        'message': 'Only PDF files are allowed'
+                    })
+                    continue
+                
+                try:
+                    # Read file content
+                    pdf_bytes = file.read()
+                    file_size = len(pdf_bytes)
+                    
+                    # Link to existing report or create new
+                    report_pk, file_sha, content_sha = get_or_link_report_pk(
+                        db.session,
+                        raw_pdf=pdf_bytes,
+                        original_filename=secure_filename(file.filename),
+                        file_size_bytes=file_size
+                    )
+                    
+                    # Extract blocks from PDF
+                    blocks = extract_blocks_from_pdf(pdf_bytes, report_pk)
+                    
+                    # Create default section
+                    section_id = create_default_section(db.session, report_pk)
+                    
+                    # Add section_id to all blocks
+                    for block in blocks:
+                        block['section_id'] = section_id
+                    
+                    # Upsert blocks to database
+                    blocks_count = upsert_blocks(db.session, blocks)
+                    
+                    # Generate chunks from blocks
+                    all_chunks = []
+                    for block in blocks:
+                        chunks = list(make_chunks_for_block(block))
+                        all_chunks.extend(chunks)
+                    
+                    # Generate embeddings and save chunks
+                    chunks_count = upsert_chunks_with_embeddings(db.session, all_chunks)
+                    
+                    upload_results.append({
+                        'filename': file.filename,
+                        'status': 'success',
+                        'message': f'Ingested successfully',
+                        'report_id': report_pk,
+                        'blocks': blocks_count,
+                        'chunks': chunks_count
+                    })
+                    
+                except Exception as e:
+                    logging.error(f"RAG ingestion error: {str(e)}")
+                    upload_results.append({
+                        'filename': file.filename,
+                        'status': 'error',
+                        'message': f'Error: {str(e)}'
+                    })
+            
+            return render_template('rag_batch_upload.html', results=upload_results)
+        
+        # GET request - show upload form
+        return render_template('rag_batch_upload.html')
+    
+    @app.route('/rag-test')
+    def rag_test():
+        """RAG testing interface"""
+        # Get statistics
+        total_reports_with_chunks = db.session.query(Chunk.report_pk).distinct().count()
+        total_chunks = Chunk.query.count()
+        total_blocks = Block.query.count()
+        
+        # Get recent ingestions
+        recent_reports = db.session.query(Report).join(Chunk).order_by(
+            Report.id.desc()
+        ).limit(5).all()
+        
+        return render_template('rag_test.html',
+                              total_reports=total_reports_with_chunks,
+                              total_chunks=total_chunks,
+                              total_blocks=total_blocks,
+                              recent_reports=recent_reports)
+    
+    @app.route('/api/rag/search', methods=['POST'])
+    def rag_search():
+        """Basic RAG search endpoint for testing"""
+        try:
+            data = request.get_json()
+            query = data.get('query', '')
+            limit = data.get('limit', 10)
+            
+            if not query:
+                return jsonify({'error': 'Query is required'}), 400
+            
+            # Import search module
+            from ingest.embedder import get_embedding
+            
+            # Generate query embedding
+            query_embedding = get_embedding(query)
+            
+            # Perform vector search using pgvector
+            # Using raw SQL for now for simplicity
+            sql_query = """
+                SELECT 
+                    c.chunk_id,
+                    c.text,
+                    c.page,
+                    r.report_title,
+                    r.id as report_id,
+                    1 - (c.embedding <=> :query_vec::vector) as similarity
+                FROM chunks c
+                JOIN reports r ON c.report_pk = r.id
+                ORDER BY c.embedding <=> :query_vec::vector
+                LIMIT :limit
+            """
+            
+            results = db.session.execute(
+                sql_query,
+                {
+                    'query_vec': str(query_embedding),
+                    'limit': limit
+                }
+            ).fetchall()
+            
+            # Format results
+            search_results = []
+            for row in results:
+                search_results.append({
+                    'chunk_id': row[0],
+                    'text': row[1],
+                    'page': row[2],
+                    'report_title': row[3],
+                    'report_id': row[4],
+                    'similarity': float(row[5]) if row[5] else 0.0
+                })
+            
+            return jsonify({
+                'query': query,
+                'results': search_results,
+                'count': len(search_results)
+            })
+            
+        except Exception as e:
+            logging.error(f"RAG search error: {str(e)}")
+            return jsonify({'error': str(e)}), 500

@@ -1,0 +1,106 @@
+{% extends "layout.html" %}
+
+{% block title %}RAG Batch Upload{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>RAG Batch Upload</h1>
+    <p>Upload up to 5 PDF files to test the RAG ingestion pipeline</p>
+    
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    
+    {% if results %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3>Upload Results</h3>
+        </div>
+        <div class="card-body">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Status</th>
+                        <th>Report ID</th>
+                        <th>Blocks</th>
+                        <th>Chunks</th>
+                        <th>Message</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in results %}
+                    <tr>
+                        <td>{{ result.filename }}</td>
+                        <td>
+                            {% if result.status == 'success' %}
+                            <span class="badge bg-success">Success</span>
+                            {% else %}
+                            <span class="badge bg-danger">Error</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if result.report_id %}
+                            <a href="/report/{{ result.report_id }}">{{ result.report_id }}</a>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>{{ result.blocks or '-' }}</td>
+                        <td>{{ result.chunks or '-' }}</td>
+                        <td>{{ result.message }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <a href="{{ url_for('rag_test') }}" class="btn btn-primary">Go to RAG Test</a>
+            <a href="{{ url_for('rag_batch_upload') }}" class="btn btn-secondary">Upload More</a>
+        </div>
+    </div>
+    {% else %}
+    <div class="card">
+        <div class="card-body">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="mb-3">
+                    <label for="files" class="form-label">Select PDF Files (Max 5)</label>
+                    <input type="file" 
+                           class="form-control" 
+                           id="files" 
+                           name="files" 
+                           accept=".pdf" 
+                           multiple 
+                           required>
+                    <div class="form-text">Select up to 5 PDF files to process through the RAG pipeline</div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Upload and Process</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Cancel</a>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+    
+    <div class="card mt-4">
+        <div class="card-header">
+            <h4>RAG Pipeline Information</h4>
+        </div>
+        <div class="card-body">
+            <p>The RAG ingestion pipeline performs the following steps:</p>
+            <ol>
+                <li><strong>Report Linking:</strong> Links PDF to existing report or creates new one</li>
+                <li><strong>Block Extraction:</strong> Extracts text blocks (paragraphs) from PDF pages</li>
+                <li><strong>Chunking:</strong> Splits blocks into ~400 token chunks with 100 token overlap</li>
+                <li><strong>Embedding:</strong> Generates vector embeddings for each chunk</li>
+                <li><strong>Storage:</strong> Stores chunks with embeddings in PostgreSQL with pgvector</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
