@@ -42,6 +42,8 @@
                         <td>
                             {% if result.status == 'success' %}
                             <span class="badge bg-success">Success</span>
+                            {% elif result.status == 'existing' %}
+                            <span class="badge bg-info">Matched Existing</span>
                             {% else %}
                             <span class="badge bg-danger">Error</span>
                             {% endif %}

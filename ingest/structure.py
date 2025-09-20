@@ -83,10 +83,13 @@ def upsert_blocks(db_session: Session, blocks: List[Dict[str, Any]]) -> int:
     if not blocks:
         return 0
     
+    # Use bulk operations for better performance
+    blocks_to_insert = []
+    
     for block_data in blocks:
         # Check if block exists
-        existing_block = db_session.query(Block).filter_by(
-            block_id=block_data["block_id"]
+        existing_block = db_session.query(Block).filter(
+            Block.block_id == block_data["block_id"]
         ).first()
         
         if existing_block:
@@ -94,9 +97,12 @@ def upsert_blocks(db_session: Session, blocks: List[Dict[str, Any]]) -> int:
             for key, value in block_data.items():
                 setattr(existing_block, key, value)
         else:
-            # Create new block
-            new_block = Block(**block_data)
-            db_session.add(new_block)
+            # Add to bulk insert list
+            blocks_to_insert.append(Block(**block_data))
+    
+    # Bulk insert new blocks
+    if blocks_to_insert:
+        db_session.bulk_save_objects(blocks_to_insert)
     
     db_session.commit()
     logger.info(f"Upserted {len(blocks)} blocks")
