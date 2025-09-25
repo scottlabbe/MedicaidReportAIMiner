@@ -1818,7 +1818,10 @@ def register_routes(app):
             query_embedding = get_embedding(query)
             
             # Perform vector search using pgvector
-            # Using raw SQL for now for simplicity
+            # Format embedding as PostgreSQL array string
+            query_vec_str = '[' + ','.join(str(x) for x in query_embedding) + ']'
+            
+            # Using parameterized query with proper casting
             sql_query = """
                 SELECT 
                     c.chunk_id,
@@ -1826,17 +1829,18 @@ def register_routes(app):
                     c.page,
                     r.report_title,
                     r.id as report_id,
-                    1 - (c.embedding <=> :query_vec::vector) as similarity
+                    1 - (c.embedding <=> %(query_vec)s::vector) as similarity
                 FROM chunks c
                 JOIN reports r ON c.report_pk = r.id
-                ORDER BY c.embedding <=> :query_vec::vector
-                LIMIT :limit
+                WHERE c.embedding IS NOT NULL
+                ORDER BY c.embedding <=> %(query_vec)s::vector
+                LIMIT %(limit)s
             """
             
             results = db.session.execute(
                 text(sql_query),
                 {
-                    'query_vec': str(query_embedding),
+                    'query_vec': query_vec_str,
                     'limit': limit
                 }
             ).fetchall()
