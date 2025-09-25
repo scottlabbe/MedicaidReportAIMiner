@@ -1,12 +1,33 @@
 import logging
 from app import app
-from routes import register_routes
+
+# Import all blueprints
+import sys
+import os
+
+# Add app directory to path so we can import from routes as a package
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'app'))
+
+# Now import from routes package
+from routes import (
+    main_bp,
+    report_bp,
+    comparison_bp,
+    keyword_api_bp,
+    scraping_bp,
+    rag_bp
+)
 
 # Setup logging
 logging.basicConfig(level=logging.DEBUG)
 
-# Register routes
-register_routes(app)
+# Register all blueprints
+app.register_blueprint(main_bp)
+app.register_blueprint(report_bp)
+app.register_blueprint(comparison_bp)
+app.register_blueprint(keyword_api_bp)
+app.register_blueprint(scraping_bp)
+app.register_blueprint(rag_bp)
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
