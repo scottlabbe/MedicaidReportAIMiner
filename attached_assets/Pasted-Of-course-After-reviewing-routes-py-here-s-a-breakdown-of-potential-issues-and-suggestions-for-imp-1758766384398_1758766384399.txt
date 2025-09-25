@@ -1,0 +1,81 @@
+Of course. After reviewing routes.py, here's a breakdown of potential issues and suggestions for improvement.
+
+The file is quite large and handles many distinct areas of your application. You should definitely break it up. The most critical issue is a SQL injection vulnerability in the RAG search route.
+
+Breaking Up the File (Using Blueprints)
+Your routes.py file has grown to over 1,500 lines and covers at least six distinct functional areas: core navigation, report management, comparison tools, keyword management, a scraping queue, and RAG/vector search functionality. This makes the file difficult to navigate and maintain.
+
+The best practice in Flask for organizing a large application is to use Blueprints. A Blueprint is an object that allows you to define application routes in a modular way. You can think of it as a "mini-app" within your main app.
+
+How to Refactor with Blueprints
+
+I recommend splitting your routes into the following blueprints:
+
+main_routes.py: For core pages like the dashboard (/).
+
+report_routes.py: For all routes starting with /report and the main /reports list, plus /upload and /review.
+
+comparison_routes.py: For all parser and chunking comparison routes (/compare-*, /chunking-*).
+
+keyword_api_routes.py: For the keyword and mapping API endpoints (/api/popular-keywords, /api/mapping-review/*).
+
+scraping_routes.py: For the audit search and queue management routes (/audit-search, /queue-review, and related APIs).
+
+rag_routes.py: For the RAG-specific routes (/rag-* and /api/rag/*).
+
+Example: report_routes.py
+
+Here's how you might structure the routes for report management:
+
+Python
+# app/routes/report_routes.py
+
+from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
+from app import db
+from models import Report
+# ... other necessary imports
+
+# Create a Blueprint object
+report_bp = Blueprint('report_bp', __name__)
+
+@report_bp.route('/reports')
+def reports():
+    # Your existing reports logic here...
+    pass
+
+@report_bp.route('/report/<int:report_id>')
+def report_detail(report_id):
+    # Your existing report_detail logic here...
+    pass
+
+@report_bp.route('/upload', methods=['GET', 'POST'])
+def upload():
+    # Your existing upload logic here...
+    pass
+
+# ... add all other report-related routes here
+Registering the Blueprints
+
+In your main application factory (likely in app/__init__.py), you would register these blueprints:
+
+Python
+# app/__init__.py
+
+from flask import Flask
+
+def create_app():
+    app = Flask(__name__)
+    # ... your app configuration ...
+    
+    # Import and register blueprints
+    from .routes.main_routes import main_bp
+    from .routes.report_routes import report_bp
+    # ... import other blueprints
+    
+    app.register_blueprint(main_bp)
+    app.register_blueprint(report_bp)
+    # ... register other blueprints
+    
+    return app
+This modular structure will make your codebase significantly easier to manage, test, and scale.
+
