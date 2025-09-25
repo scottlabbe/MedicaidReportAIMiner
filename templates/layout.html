@@ -22,7 +22,7 @@
     <header>
         <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
             <div class="container-fluid">
-                <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+                <a class="navbar-brand" href="{{ url_for('main.dashboard') }}">
                     <i class="fas fa-file-medical-alt me-2"></i>
                     Medicaid Audit Report Analyzer
                 </a>
@@ -32,53 +32,56 @@
                 <div class="collapse navbar-collapse" id="navbarNav">
                     <ul class="navbar-nav">
                         <li class="nav-item">
-                            <a class="nav-link {% if request.path == url_for('dashboard') %}active{% endif %}" href="{{ url_for('dashboard') }}">
+                            <a class="nav-link {% if request.path == url_for('main.dashboard') %}active{% endif %}" href="{{ url_for('main.dashboard') }}">
                                 <i class="fas fa-tachometer-alt me-1"></i> Dashboard
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {% if request.path == url_for('upload') %}active{% endif %}" href="{{ url_for('upload') }}">
+                            <a class="nav-link {% if request.path == url_for('report.upload') %}active{% endif %}" href="{{ url_for('report.upload') }}">
                                 <i class="fas fa-upload me-1"></i> Upload
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {% if request.path == url_for('reports') %}active{% endif %}" href="{{ url_for('reports') }}">
+                            <a class="nav-link {% if request.path == url_for('report.reports') %}active{% endif %}" href="{{ url_for('report.reports') }}">
                                 <i class="fas fa-folder-open me-1"></i> Reports
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {% if request.path == url_for('audit_search_page') %}active{% endif %}" href="{{ url_for('audit_search_page') }}">
+                            <a class="nav-link {% if request.path == url_for('scraping.audit_search_page') %}active{% endif %}" href="{{ url_for('scraping.audit_search_page') }}">
                                 <i class="fas fa-search me-1"></i> Search & Queue
                             </a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link {% if request.path == url_for('queue_review') %}active{% endif %}" href="{{ url_for('queue_review') }}">
+                            <a class="nav-link {% if request.path == url_for('scraping.queue_review') %}active{% endif %}" href="{{ url_for('scraping.queue_review') }}">
                                 <i class="fas fa-list-check me-1"></i> Review Queue
                             </a>
                         </li>
+                        <!-- Commenting out temporarily - mapping_review_dashboard needs to be migrated -->
+                        <!--
                         <li class="nav-item">
-                            <a class="nav-link {% if request.path.startswith(url_for('mapping_review_dashboard')) %}active{% endif %}" href="{{ url_for('mapping_review_dashboard') }}">
+                            <a class="nav-link" href="#">
                                 <i class="fas fa-tags me-1"></i> Keyword Mapping
                             </a>
                         </li>
+                        -->
                         <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle {% if request.path == url_for('parse_review') or request.path == url_for('compare_upload') %}active{% endif %}" 
+                            <a class="nav-link dropdown-toggle {% if request.path == url_for('report.parse_review') or request.path == url_for('comparison.compare_upload') %}active{% endif %}" 
                                href="#" id="pdfToolsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-file-pdf me-1"></i> PDF Tools
                             </a>
                             <ul class="dropdown-menu" aria-labelledby="pdfToolsDropdown">
                                 <li>
-                                    <a class="dropdown-item {% if request.path == url_for('parse_review') %}active{% endif %}" href="{{ url_for('parse_review') }}">
+                                    <a class="dropdown-item {% if request.path == url_for('report.parse_review') %}active{% endif %}" href="{{ url_for('report.parse_review') }}">
                                         <i class="fas fa-file-alt me-1"></i> PDF Parse Review
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item {% if request.path == url_for('compare_upload') %}active{% endif %}" href="{{ url_for('compare_upload') }}">
+                                    <a class="dropdown-item {% if request.path == url_for('comparison.compare_upload') %}active{% endif %}" href="{{ url_for('comparison.compare_upload') }}">
                                         <i class="fas fa-exchange-alt me-1"></i> Parser Comparison
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item {% if request.path == url_for('chunking_upload') %}active{% endif %}" href="{{ url_for('chunking_upload') }}">
+                                    <a class="dropdown-item {% if request.path == url_for('comparison.chunking_upload') %}active{% endif %}" href="{{ url_for('comparison.chunking_upload') }}">
                                         <i class="fas fa-layer-group me-1"></i> Chunking Comparison
                                     </a>
                                 </li>
