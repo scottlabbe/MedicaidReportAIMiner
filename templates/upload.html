@@ -44,7 +44,7 @@
                     <strong>New Unified Workflow:</strong> Uploaded files now join the Review Queue alongside discovered reports. 
                     This gives you cost control by letting you approve files before AI processing.
                 </div>
-                <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
+                <form action="{{ url_for('report.upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     <div class="mb-4">
                         <div class="drop-zone" id="dropZone">
                             <div class="drop-zone-text">

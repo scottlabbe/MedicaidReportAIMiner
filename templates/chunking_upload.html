@@ -15,7 +15,7 @@
             <h5 class="mb-0">Upload PDF & Select Strategies</h5>
         </div>
         <div class="card-body">
-            <form action="{{ url_for('chunking_process') }}" method="post" enctype="multipart/form-data">
+            <form action="{{ url_for('comparison.chunking_process') }}" method="post" enctype="multipart/form-data">
                 <div class="mb-4">
                     <label for="pdf_file" class="form-label">Select PDF file</label>
                     <input class="form-control" type="file" id="pdf_file" name="pdf_file" accept=".pdf" required>
