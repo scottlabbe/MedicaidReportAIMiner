@@ -1812,6 +1812,7 @@ def register_routes(app):
             
             # Import search module
             from ingest.embedder import get_embedding
+            from sqlalchemy import text
             
             # Generate query embedding
             query_embedding = get_embedding(query)
@@ -1833,7 +1834,7 @@ def register_routes(app):
             """
             
             results = db.session.execute(
-                sql_query,
+                text(sql_query),
                 {
                     'query_vec': str(query_embedding),
                     'limit': limit
