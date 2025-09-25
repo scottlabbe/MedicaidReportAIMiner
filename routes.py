@@ -1786,10 +1786,12 @@ def register_routes(app):
         total_chunks = Chunk.query.count()
         total_blocks = Block.query.count()
         
-        # Get recent ingestions
-        recent_reports = db.session.query(Report).join(Chunk).order_by(
-            Report.id.desc()
-        ).limit(5).all()
+        # Get recent reports that have chunks
+        # Use a subquery to get distinct report IDs that have chunks
+        reports_with_chunks = db.session.query(Chunk.report_pk).distinct().subquery()
+        recent_reports = db.session.query(Report).filter(
+            Report.id.in_(db.session.query(reports_with_chunks.c.report_pk))
+        ).order_by(Report.id.desc()).limit(5).all()
         
         return render_template('rag_test.html',
                               total_reports=total_reports_with_chunks,
