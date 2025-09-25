@@ -1821,29 +1821,26 @@ def register_routes(app):
             # Format embedding as PostgreSQL array string
             query_vec_str = '[' + ','.join(str(x) for x in query_embedding) + ']'
             
-            # Using parameterized query with SQLAlchemy's :param syntax
-            sql_query = """
+            # Use direct connection for pgvector query
+            from sqlalchemy.sql import text
+            
+            # Simple query without complex parameter substitution
+            sql_query = f"""
                 SELECT 
                     c.chunk_id,
                     c.text,
                     c.page,
                     r.report_title,
                     r.id as report_id,
-                    1 - (c.embedding <=> CAST(:query_vec AS vector)) as similarity
+                    1 - (c.embedding <=> '{query_vec_str}'::vector) as similarity
                 FROM chunks c
                 JOIN reports r ON c.report_pk = r.id
                 WHERE c.embedding IS NOT NULL
-                ORDER BY c.embedding <=> CAST(:query_vec AS vector)
-                LIMIT :limit
+                ORDER BY c.embedding <=> '{query_vec_str}'::vector
+                LIMIT {int(limit)}
             """
             
-            results = db.session.execute(
-                text(sql_query),
-                {
-                    'query_vec': query_vec_str,
-                    'limit': limit
-                }
-            ).fetchall()
+            results = db.session.execute(text(sql_query)).fetchall()
             
             # Format results
             search_results = []
