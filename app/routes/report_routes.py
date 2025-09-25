@@ -305,8 +305,7 @@ def reports():
     # Paginate results
     page = request.args.get('page', 1, type=int)
     per_page = 20  # Show 20 reports per page
-    pagination = query.paginate(page=page, per_page=per_page, error_out=False)
-    reports_list = pagination.items
+    reports = query.paginate(page=page, per_page=per_page, error_out=False)
     
     # Get stats
     total_reports = Report.query.count()
@@ -314,8 +313,8 @@ def reports():
     featured_count = Report.query.filter(Report.featured == True).count()
     
     return render_template('reports.html', 
-                         reports=reports_list,
-                         pagination=pagination,
+                         reports=reports,
+                         pagination=reports,
                          total_reports=total_reports,
                          hidden_count=hidden_count,
                          featured_count=featured_count,
