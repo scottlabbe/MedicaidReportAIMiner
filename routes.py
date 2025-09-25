@@ -1844,23 +1844,27 @@ def register_routes(app):
             # Use direct connection for pgvector query
             from sqlalchemy.sql import text
             
-            # Simple query without complex parameter substitution
-            sql_query = f"""
+            # Use parameterized query to prevent SQL injection
+            sql_query = """
                 SELECT 
                     c.chunk_id,
                     c.text,
                     c.page,
                     r.report_title,
                     r.id as report_id,
-                    1 - (c.embedding <=> '{query_vec_str}'::vector) as similarity
+                    1 - (c.embedding <=> :query_vec::vector) as similarity
                 FROM chunks c
                 JOIN reports r ON c.report_pk = r.id
                 WHERE c.embedding IS NOT NULL
-                ORDER BY c.embedding <=> '{query_vec_str}'::vector
-                LIMIT {int(limit)}
+                ORDER BY c.embedding <=> :query_vec::vector
+                LIMIT :limit
             """
             
-            results = db.session.execute(text(sql_query)).fetchall()
+            # Execute with proper parameter binding
+            results = db.session.execute(
+                text(sql_query), 
+                {'query_vec': query_vec_str, 'limit': int(limit)}
+            ).fetchall()
             print(f"[RAG SEARCH] Found {len(results)} matching chunks")
             
             # Format results
