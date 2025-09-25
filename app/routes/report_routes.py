@@ -361,13 +361,12 @@ def report_edit(report_id):
     report_data = {
         "report_title": report.report_title,
         "state": report.state,
-        "issuing_agency": report.issuing_agency,
-        "audit_period": report.audit_period,
-        "summary": report.summary,
-        "findings": [{"text": f.text} for f in report.findings],
-        "recommendations": [{"text": r.text} for r in report.recommendations],
-        "objectives": [{"text": o.text} for o in report.objectives],
-        "keywords": [k.text for k in report.keywords]
+        "audit_organization": report.audit_organization,
+        "overall_conclusion": report.overall_conclusion,
+        "findings": [{"text": f.finding_text} for f in report.findings],
+        "recommendations": [{"text": r.recommendation_text} for r in report.recommendations],
+        "objectives": [{"text": o.objective_text} for o in report.objectives],
+        "keywords": [k.keyword_text for k in report.keywords]
     }
     
     # Get AI processing log if exists
@@ -375,8 +374,8 @@ def report_edit(report_id):
     
     # Prepare file metadata
     file_metadata = {
-        "filename": report.file_name,
-        "file_size": report.file_size,
+        "filename": report.original_filename,
+        "file_size": report.file_size_bytes,
         "file_hash": report.file_hash
     }
     
