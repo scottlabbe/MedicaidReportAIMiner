@@ -275,7 +275,7 @@ def reports():
     
     # Apply filters
     if not show_hidden:
-        query = query.filter(Report.is_hidden == False)
+        query = query.filter(Report.hidden == False)
     
     if featured_only:
         query = query.filter(Report.featured == True)
@@ -286,7 +286,7 @@ def reports():
         query = query.filter(
             db.or_(
                 Report.report_title.ilike(search_pattern),
-                Report.file_name.ilike(search_pattern)
+                Report.original_filename.ilike(search_pattern)
             )
         )
     
@@ -310,7 +310,7 @@ def reports():
     
     # Get stats
     total_reports = Report.query.count()
-    hidden_count = Report.query.filter(Report.is_hidden == True).count()
+    hidden_count = Report.query.filter(Report.hidden == True).count()
     featured_count = Report.query.filter(Report.featured == True).count()
     
     return render_template('reports.html', 
@@ -410,7 +410,7 @@ def hide_report(report_id):
     """Hide a report (soft delete)"""
     try:
         report = Report.query.get_or_404(report_id)
-        report.is_hidden = True
+        report.hidden = True
         db.session.commit()
         
         flash(f'Report hidden successfully!', 'success')
@@ -437,7 +437,7 @@ def unhide_report(report_id):
     """Unhide a report (restore from soft delete)"""
     try:
         report = Report.query.get_or_404(report_id)
-        report.is_hidden = False
+        report.hidden = False
         db.session.commit()
         
         flash(f'Report restored successfully!', 'success')
