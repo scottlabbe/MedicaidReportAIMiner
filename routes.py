@@ -1703,21 +1703,26 @@ def register_routes(app):
                 
                 try:
                     # Read file content
+                    print(f"\n[RAG UPLOAD] Processing file: {file.filename}")
                     pdf_bytes = file.read()
                     file_size = len(pdf_bytes)
+                    print(f"[RAG UPLOAD] File size: {file_size:,} bytes")
                     
                     # Link to existing report or create new
+                    print(f"[RAG UPLOAD] Checking if report exists in database...")
                     report_pk, file_sha, content_sha = get_or_link_report_pk(
                         db.session,
                         raw_pdf=pdf_bytes,
                         original_filename=secure_filename(file.filename),
                         file_size_bytes=file_size
                     )
+                    print(f"[RAG UPLOAD] Report ID: {report_pk}, Content SHA: {content_sha[:16]}...")
                     
                     # Check if this report already has chunks (already processed)
                     existing_chunks = db.session.query(Chunk).filter_by(report_pk=report_pk).count()
                     
                     if existing_chunks > 0:
+                        print(f"[RAG UPLOAD] Report {report_pk} already has {existing_chunks} chunks - skipping processing")
                         upload_results.append({
                             'filename': file.filename,
                             'status': 'existing',
@@ -1729,32 +1734,45 @@ def register_routes(app):
                         continue
                     
                     # Extract blocks from PDF
+                    print(f"[RAG UPLOAD] Extracting text blocks from PDF...")
                     blocks = extract_blocks_from_pdf(pdf_bytes, report_pk)
+                    print(f"[RAG UPLOAD] Extracted {len(blocks)} blocks from PDF")
                     
                     # Create default section
                     section_id = create_default_section(db.session, report_pk)
+                    print(f"[RAG UPLOAD] Created section: {section_id}")
                     
                     # Add section_id to all blocks
                     for block in blocks:
                         block['section_id'] = section_id
                     
                     # Upsert blocks to database (limit for performance)
-                    blocks_count = upsert_blocks(db.session, blocks[:500])  # Process max 500 blocks
+                    blocks_to_process = blocks[:500]  # Process max 500 blocks
+                    print(f"[RAG UPLOAD] Storing {len(blocks_to_process)} blocks to database...")
+                    blocks_count = upsert_blocks(db.session, blocks_to_process)
                     
                     # Generate chunks from blocks (limit for performance)
+                    print(f"[RAG UPLOAD] Generating chunks from blocks...")
                     all_chunks = []
-                    for block in blocks[:100]:  # Process first 100 blocks for now
+                    blocks_for_chunks = blocks[:100]  # Process first 100 blocks for now
+                    for i, block in enumerate(blocks_for_chunks):
                         chunks = list(make_chunks_for_block(block))
                         all_chunks.extend(chunks[:5])  # Max 5 chunks per block
+                        if (i + 1) % 20 == 0:
+                            print(f"[RAG UPLOAD] Processed {i + 1}/{len(blocks_for_chunks)} blocks for chunking...")
                     
                     # Limit total chunks to avoid timeout
                     all_chunks = all_chunks[:50]  # Process max 50 chunks
+                    print(f"[RAG UPLOAD] Generated {len(all_chunks)} chunks (limited to 50 for demo)")
                     
                     # Generate embeddings and save chunks
                     if all_chunks:
+                        print(f"[RAG UPLOAD] Starting embedding generation for {len(all_chunks)} chunks...")
                         chunks_count = upsert_chunks_with_embeddings(db.session, all_chunks)
+                        print(f"[RAG UPLOAD] Successfully stored {chunks_count} chunks with embeddings")
                     else:
                         chunks_count = 0
+                        print(f"[RAG UPLOAD] No chunks to process")
                     
                     upload_results.append({
                         'filename': file.filename,
@@ -1815,7 +1833,9 @@ def register_routes(app):
             from sqlalchemy import text
             
             # Generate query embedding
+            print(f"[RAG SEARCH] Generating embedding for query: {query[:50]}...")
             query_embedding = get_embedding(query)
+            print(f"[RAG SEARCH] Query embedding generated successfully")
             
             # Perform vector search using pgvector
             # Format embedding as PostgreSQL array string
@@ -1841,6 +1861,7 @@ def register_routes(app):
             """
             
             results = db.session.execute(text(sql_query)).fetchall()
+            print(f"[RAG SEARCH] Found {len(results)} matching chunks")
             
             # Format results
             search_results = []

@@ -32,13 +32,17 @@ def get_embedding(text: str, model: Optional[str] = None) -> List[float]:
     try:
         # Use OpenAI directly
         client = OpenAI()
+        text_preview = text[:50] + "..." if len(text) > 50 else text
+        print(f"[EMBEDDER] Generating embedding for text: {text_preview}")
         response = client.embeddings.create(
             model=model,
             input=text
         )
+        print(f"[EMBEDDER] Successfully generated embedding (dim={len(response.data[0].embedding)})")
         return response.data[0].embedding
     except Exception as e:
         logger.error(f"Error generating embedding: {e}")
+        print(f"[EMBEDDER] ERROR: Failed to generate embedding: {e}")
         raise
 
 
@@ -64,8 +68,14 @@ def batch_generate_embeddings(
     embeddings = []
     client = OpenAI()
     
+    print(f"[EMBEDDER] Starting batch embedding generation for {len(texts)} texts...")
+    
     for i in range(0, len(texts), batch_size):
         batch = texts[i:i + batch_size]
+        batch_num = (i // batch_size) + 1
+        total_batches = (len(texts) + batch_size - 1) // batch_size
+        
+        print(f"[EMBEDDER] Processing batch {batch_num}/{total_batches} ({len(batch)} texts)...")
         
         try:
             # OpenAI supports batch embedding
@@ -76,8 +86,10 @@ def batch_generate_embeddings(
             
             batch_embeddings = [item.embedding for item in response.data]
             embeddings.extend(batch_embeddings)
+            print(f"[EMBEDDER] Batch {batch_num} completed successfully")
         except Exception as e:
             logger.error(f"Error generating batch embeddings: {e}")
+            print(f"[EMBEDDER] Batch {batch_num} failed, falling back to individual generation: {e}")
             # Generate individually as fallback
             for text in batch:
                 try:
@@ -88,6 +100,7 @@ def batch_generate_embeddings(
                     # Use zero vector as last resort
                     embeddings.append([0.0] * 1536)
     
+    print(f"[EMBEDDER] Completed batch embedding generation: {len(embeddings)} embeddings created")
     return embeddings
 
 
@@ -124,11 +137,13 @@ def upsert_chunks_with_embeddings(
     
     # Extract texts for embedding
     texts = [chunk["text"] for chunk in chunk_rows]
+    print(f"[EMBEDDER] Preparing to generate embeddings for {len(texts)} chunks...")
     
     # Generate embeddings in batches
     embeddings = batch_generate_embeddings(texts, embedding_model)
     
     # Prepare chunks for database insertion
+    print(f"[EMBEDDER] Preparing chunks for database insertion...")
     chunks_to_insert = []
     for chunk, embedding_vector in zip(chunk_rows, embeddings):
         chunks_to_insert.append({
@@ -163,4 +178,5 @@ def upsert_chunks_with_embeddings(
     db_session.commit()
     
     logger.info(f"Upserted {len(chunks_to_insert)} chunks with embeddings")
+    print(f"[EMBEDDER] Successfully upserted {len(chunks_to_insert)} chunks with embeddings to database")
     return len(chunks_to_insert)
