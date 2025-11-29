@@ -7,52 +7,54 @@ import logging
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, current_app
 from werkzeug.utils import secure_filename
 from app import db
-from models import (
-    Report, Finding, Recommendation, Objective, Keyword, AIProcessingLog, 
-    KeywordMapping, report_keywords_association, ScrapingQueue
-)
-from utils.pdf_utils import (
-    extract_text_from_pdf_memory,
-    extract_keywords_from_pdf_metadata_memory,
-    process_keywords, process_uploaded_file_memory
-)
+from models import (Report, Finding, Recommendation, Objective, Keyword,
+                    AIProcessingLog, KeywordMapping,
+                    report_keywords_association, ScrapingQueue)
+from utils.pdf_utils import (extract_text_from_pdf_memory,
+                             extract_keywords_from_pdf_metadata_memory,
+                             process_keywords, process_uploaded_file_memory)
 from utils.ai_extraction import extract_data_with_openai
 from utils.db_utils import check_duplicate_report, save_report_to_db, update_report_in_db
-from sqlalchemy import func
+from sqlalchemy import asc, desc, func, or_
 
 report_bp = Blueprint('report', __name__)
+
 
 @report_bp.route('/parse-review', methods=['GET', 'POST'])
 def parse_review():
     """Page for reviewing raw PDF text extraction"""
     extracted_text = None
-    
+
     if request.method == 'POST' and 'pdf_file' in request.files:
         pdf_file = request.files['pdf_file']
-        
+
         if pdf_file.filename == '':
             flash('No file selected', 'error')
             return redirect(request.url)
-            
+
         if pdf_file:
             try:
                 # Process the uploaded file in memory
                 pdf_io = io.BytesIO(pdf_file.read())
-                
+
                 # Extract text using PyMuPDF
                 extracted_text = extract_text_from_pdf_memory(pdf_io)
-                
+
                 # Get file metadata for display
-                filename = secure_filename(pdf_file.filename) if pdf_file.filename else "unknown.pdf"
+                filename = secure_filename(
+                    pdf_file.filename) if pdf_file.filename else "unknown.pdf"
                 file_size = len(pdf_io.getvalue())
-                
-                flash(f'Successfully extracted text from {filename} ({file_size/1024:.1f} KB)', 'success')
-                
+
+                flash(
+                    f'Successfully extracted text from {filename} ({file_size/1024:.1f} KB)',
+                    'success')
+
             except Exception as e:
                 flash(f'Error extracting text: {str(e)}', 'error')
                 logging.error(f"PDF extraction error: {str(e)}")
-    
+
     return render_template('parse_review.html', extracted_text=extracted_text)
+
 
 @report_bp.route('/upload', methods=['GET', 'POST'])
 def upload():
@@ -62,23 +64,23 @@ def upload():
         if 'files' not in request.files:
             flash('No files selected', 'danger')
             return redirect(request.url)
-        
+
         files = request.files.getlist('files')
-        
+
         # If no files were selected
         if len(files) == 0 or files[0].filename == '':
             flash('No files selected', 'danger')
             return redirect(request.url)
-        
+
         # Select the AI model
         ai_model = request.form.get('ai_model', 'openai')
-        
+
         upload_results = []
-        
+
         for file in files:
             if file.filename == '':
                 continue
-            
+
             # Check if the file is a PDF
             if not file.filename.lower().endswith('.pdf'):
                 upload_results.append({
@@ -87,63 +89,87 @@ def upload():
                     'message': 'Only PDF files are allowed'
                 })
                 continue
-            
+
             try:
                 # Process the file in memory without saving to disk
-                filename, file_size, file_hash, file_content = process_uploaded_file_memory(file)
-                
+                filename, file_size, file_hash, file_content = process_uploaded_file_memory(
+                    file)
+
                 # Check for duplicates in both existing reports and queue
-                is_duplicate, existing_report, reason, is_hidden = check_duplicate_report(file_hash, filename)
-                
+                is_duplicate, existing_report, reason, is_hidden = check_duplicate_report(
+                    file_hash, filename)
+
                 if is_duplicate:
                     # Handle based on duplication reason
                     if reason == 'file_hash':
                         if is_hidden:
                             upload_results.append({
-                                'filename': file.filename,
-                                'status': 'hidden_duplicate',
-                                'message': f'Report already exists but is hidden (ID: {existing_report.id if existing_report else "N/A"}). Would you like to restore it?',
-                                'report_id': existing_report.id if existing_report else None,
-                                'can_restore': True
+                                'filename':
+                                file.filename,
+                                'status':
+                                'hidden_duplicate',
+                                'message':
+                                f'Report already exists but is hidden (ID: {existing_report.id if existing_report else "N/A"}). Would you like to restore it?',
+                                'report_id':
+                                existing_report.id
+                                if existing_report else None,
+                                'can_restore':
+                                True
                             })
                         else:
                             upload_results.append({
-                                'filename': file.filename,
-                                'status': 'duplicate',
-                                'message': f'Report with same content already exists (ID: {existing_report.id if existing_report else "N/A"})',
-                                'report_id': existing_report.id if existing_report else None
+                                'filename':
+                                file.filename,
+                                'status':
+                                'duplicate',
+                                'message':
+                                f'Report with same content already exists (ID: {existing_report.id if existing_report else "N/A"})',
+                                'report_id':
+                                existing_report.id if existing_report else None
                             })
                     else:  # filename match
                         if is_hidden:
                             upload_results.append({
-                                'filename': file.filename,
-                                'status': 'hidden_warning',
-                                'message': f'Hidden report with same filename exists (ID: {existing_report.id if existing_report else "N/A"}). Content may be different.',
-                                'report_id': existing_report.id if existing_report else None,
-                                'can_restore': True
+                                'filename':
+                                file.filename,
+                                'status':
+                                'hidden_warning',
+                                'message':
+                                f'Hidden report with same filename exists (ID: {existing_report.id if existing_report else "N/A"}). Content may be different.',
+                                'report_id':
+                                existing_report.id
+                                if existing_report else None,
+                                'can_restore':
+                                True
                             })
                         else:
                             upload_results.append({
-                                'filename': file.filename,
-                                'status': 'warning',
-                                'message': f'Report with same filename already exists (ID: {existing_report.id if existing_report else "N/A"}). Content is different.',
-                                'report_id': existing_report.id if existing_report else None
+                                'filename':
+                                file.filename,
+                                'status':
+                                'warning',
+                                'message':
+                                f'Report with same filename already exists (ID: {existing_report.id if existing_report else "N/A"}). Content is different.',
+                                'report_id':
+                                existing_report.id if existing_report else None
                             })
                     continue
-                
+
                 # Check for duplicates in the queue (by URL which we'll use as file hash for uploads)
                 upload_url = f"upload://{file_hash}"  # Create unique identifier for uploads
-                existing_queue_item = ScrapingQueue.query.filter_by(url=upload_url).first()
-                
+                existing_queue_item = ScrapingQueue.query.filter_by(
+                    url=upload_url).first()
+
                 if existing_queue_item:
                     upload_results.append({
                         'filename': file.filename,
                         'status': 'duplicate',
-                        'message': f'File already in queue (ID: {existing_queue_item.id})',
+                        'message':
+                        f'File already in queue (ID: {existing_queue_item.id})',
                         'queue_id': existing_queue_item.id
                     })
                     continue
-                
+
                 # Create queue item for uploaded file
                 queue_item = ScrapingQueue(
                     url=upload_url,
@@ -155,10 +181,12 @@ def upload():
                         'file_hash': file_hash,
                         'upload_source': 'manual_upload',
                         'original_filename': file.filename,
-                        'file_content': file_content.hex()  # Store as hex string
+                        'file_content':
+                        file_content.hex()  # Store as hex string
                     },
                     ai_classification={
-                        'is_medicaid_audit': True,  # User-selected, assume it's an audit
+                        'is_medicaid_audit':
+                        True,  # User-selected, assume it's an audit
                         'confidence': 1.0,
                         'source': 'manual_upload',
                         'reasoning': 'File manually uploaded by user'
@@ -166,17 +194,17 @@ def upload():
                     status='pending_review',  # Goes to review queue
                     user_override=True  # Mark as user-vetted
                 )
-                
+
                 db.session.add(queue_item)
                 db.session.commit()
-                
+
                 upload_results.append({
                     'filename': file.filename,
                     'status': 'queued',
                     'message': 'File added to review queue successfully',
                     'queue_id': queue_item.id
                 })
-            
+
             except Exception as e:
                 logging.error(f"Error processing file {file.filename}: {e}")
                 upload_results.append({
@@ -184,144 +212,207 @@ def upload():
                     'status': 'error',
                     'message': str(e)
                 })
-        
+
         # Handle upload results
-        queued_count = len([r for r in upload_results if r['status'] == 'queued'])
-        duplicate_count = len([r for r in upload_results if r['status'] in ['duplicate', 'hidden_duplicate']])
-        warning_count = len([r for r in upload_results if r['status'] in ['warning', 'hidden_warning']])
-        error_count = len([r for r in upload_results if r['status'] == 'error'])
-        
+        queued_count = len(
+            [r for r in upload_results if r['status'] == 'queued'])
+        duplicate_count = len([
+            r for r in upload_results
+            if r['status'] in ['duplicate', 'hidden_duplicate']
+        ])
+        warning_count = len([
+            r for r in upload_results
+            if r['status'] in ['warning', 'hidden_warning']
+        ])
+        error_count = len(
+            [r for r in upload_results if r['status'] == 'error'])
+
         if queued_count > 0:
-            flash(f'Successfully added {queued_count} file{"s" if queued_count != 1 else ""} to review queue', 'success')
+            flash(
+                f'Successfully added {queued_count} file{"s" if queued_count != 1 else ""} to review queue',
+                'success')
             if duplicate_count > 0:
-                flash(f'{duplicate_count} duplicate file{"s" if duplicate_count != 1 else ""} skipped', 'info')
+                flash(
+                    f'{duplicate_count} duplicate file{"s" if duplicate_count != 1 else ""} skipped',
+                    'info')
             if error_count > 0:
-                flash(f'{error_count} file{"s" if error_count != 1 else ""} had errors', 'warning')
-            
+                flash(
+                    f'{error_count} file{"s" if error_count != 1 else ""} had errors',
+                    'warning')
+
             # Redirect to review queue to see uploaded files
             return redirect(url_for('scraping.queue_review'))
         else:
             # No files queued - show results with errors/duplicates
             if duplicate_count > 0:
-                flash(f'All {duplicate_count} file{"s" if duplicate_count != 1 else ""} were duplicates', 'info')
+                flash(
+                    f'All {duplicate_count} file{"s" if duplicate_count != 1 else ""} were duplicates',
+                    'info')
             if error_count > 0:
-                flash(f'All {error_count} file{"s" if error_count != 1 else ""} had errors', 'danger')
-            
+                flash(
+                    f'All {error_count} file{"s" if error_count != 1 else ""} had errors',
+                    'danger')
+
             return render_template('upload.html', results=upload_results)
-    
+
     # GET request - show upload form
     return render_template('upload.html')
+
 
 @report_bp.route('/review/<temp_id>', methods=['GET', 'POST'])
 def review(temp_id):
     """Page for reviewing and editing extracted data"""
     # Get extraction data from session
     extraction_data = current_app.config.get(f'temp_extraction_{temp_id}')
-    
+
     if not extraction_data:
         flash('Extraction data not found or expired', 'danger')
         return redirect(url_for('report.upload'))
-    
+
     report_data = extraction_data['report_data']
     ai_log = extraction_data['ai_log']
     file_metadata = extraction_data['file_metadata']
-    
+
     if request.method == 'POST':
         try:
             # Get updated data from form
             updated_data = request.form.get('report_data')
             if not updated_data:
                 raise ValueError("No report data provided")
-            
+
             # Parse JSON data
             updated_data = json.loads(updated_data)
-            
+
             # Save to database
-            report = save_report_to_db(
-                updated_data,
-                file_metadata,
-                ai_log
-            )
-            
+            report = save_report_to_db(updated_data, file_metadata, ai_log)
+
             # Clean up temp data
             del current_app.config[f'temp_extraction_{temp_id}']
-            
+
             flash('Report saved successfully!', 'success')
-            return redirect(url_for('report.report_detail', report_id=report.id))
-            
+            return redirect(
+                url_for('report.report_detail', report_id=report.id))
+
         except Exception as e:
             flash(f'Error saving report: {str(e)}', 'danger')
             logging.error(f"Error saving report: {str(e)}")
             return redirect(request.url)
-    
+
     # GET request - show review form
-    return render_template('review.html', 
-                         report_data=report_data,
-                         ai_log=ai_log,
-                         file_metadata=file_metadata,
-                         temp_id=temp_id)
+    return render_template('review.html',
+                           report_data=report_data,
+                           ai_log=ai_log,
+                           file_metadata=file_metadata,
+                           temp_id=temp_id)
+
 
 @report_bp.route('/reports')
 def reports():
     """Page listing all reports"""
-    # Get filter parameters
+
+    # ---- filters & search ----
     show_hidden = request.args.get('show_hidden', 'false').lower() == 'true'
-    featured_only = request.args.get('featured_only', 'false').lower() == 'true'
-    search_query = request.args.get('search', '').strip()
-    sort_by = request.args.get('sort', 'created_at_desc')
-    
-    # Build query
+    featured_only = request.args.get('featured_only',
+                                     'false').lower() == 'true'
+    search_query = (request.args.get('search') or "").strip()
+
+    # Pagination (defaults are sane)
+    page = request.args.get('page', 1, type=int)
+    per_page = request.args.get('per_page', 25, type=int)
+
+    # ---- sort parsing (supports both styles) ----
+    # Style A: ?sort=title_asc
+    sort_token = request.args.get('sort')
+
+    # Style B: ?sort_by=title&sort_dir=asc
+    sort_by_arg = request.args.get('sort_by')
+    sort_dir_arg = request.args.get('sort_dir')
+
+    if not sort_token and sort_by_arg:
+        sort_token = f"{sort_by_arg}_{(sort_dir_arg or 'asc').lower()}"
+
+    # default if nothing provided
+    if not sort_token:
+        sort_token = "created_at_desc"
+
+    # normalize and validate
+    try:
+        sort_key, sort_dir = sort_token.rsplit("_", 1)
+    except ValueError:
+        sort_key, sort_dir = "created_at", "desc"
+
+    sort_key = (sort_key or "created_at").lower()
+    sort_dir = "desc" if (sort_dir or "desc").lower() not in (
+        "asc", "desc") else sort_dir.lower()
+
+    # ---- build safe sort expressions ----
+    # publication date as YYYYMM (year may be NULL on some rows; treat as 0)
+    pub_ym = (func.coalesce(Report.publication_year, 0) * 100 +
+              func.coalesce(Report.publication_month, 1))
+
+    # Map friendly keys -> actual columns/expressions
+    sort_map = {
+        "title": Report.report_title,
+        "organization": Report.audit_organization,
+        "state": Report.state,
+        "featured": Report.featured,
+        "publication_date": pub_ym,
+        "created_at": Report.created_at,
+        # add more here if you add columns to the UI
+    }
+
+    order_expr = sort_map.get(sort_key, Report.created_at)
+    direction = desc if sort_dir == "desc" else asc
+
+    # ---- base query ----
     query = Report.query
-    
-    # Apply filters
+
     if not show_hidden:
         query = query.filter(Report.hidden == False)
-    
+
     if featured_only:
         query = query.filter(Report.featured == True)
-    
+
     if search_query:
-        # Search in title and filename
-        search_pattern = f'%{search_query}%'
+        # tweak these fields as you see fit
+        like = f"%{search_query}%"
         query = query.filter(
-            db.or_(
-                Report.report_title.ilike(search_pattern),
-                Report.original_filename.ilike(search_pattern)
-            )
-        )
-    
-    # Apply sorting
-    if sort_by == 'created_at_desc':
-        query = query.order_by(Report.created_at.desc())
-    elif sort_by == 'created_at_asc':
-        query = query.order_by(Report.created_at.asc())
-    elif sort_by == 'title_asc':
-        query = query.order_by(func.lower(Report.report_title).asc())
-    elif sort_by == 'title_desc':
-        query = query.order_by(func.lower(Report.report_title).desc())
-    else:
-        query = query.order_by(Report.created_at.desc())
-    
-    # Paginate results
-    page = request.args.get('page', 1, type=int)
-    per_page = 20  # Show 20 reports per page
+            or_(
+                Report.report_title.ilike(like),
+                Report.audit_organization.ilike(like),
+                Report.state.ilike(like),
+                # Report.summary.ilike(like),  # uncomment if you have this field
+            ))
+
+    # ---- apply sort (with stable tiebreaker) ----
+    query = query.order_by(direction(order_expr), desc(Report.id))
+
+    # ---- paginate ----
     reports = query.paginate(page=page, per_page=per_page, error_out=False)
-    
-    # Get stats
+
+    # ---- counts for UI ----
     total_reports = Report.query.count()
     hidden_count = Report.query.filter(Report.hidden == True).count()
     featured_count = Report.query.filter(Report.featured == True).count()
-    
-    return render_template('reports.html', 
-                         reports=reports,
-                         pagination=reports,
-                         total_reports=total_reports,
-                         hidden_count=hidden_count,
-                         featured_count=featured_count,
-                         show_hidden=show_hidden,
-                         featured_only=featured_only,
-                         search_query=search_query,
-                         sort_by=sort_by)
+
+    # expose both styles so your current template links keep working
+    return render_template(
+        "reports.html",
+        reports=reports,
+        pagination=reports,
+        total_reports=total_reports,
+        hidden_count=hidden_count,
+        featured_count=featured_count,
+        show_hidden=show_hidden,
+        featured_only=featured_only,
+        search_query=search_query,
+        # unified sort token and split parts
+        sort=f"{sort_key}_{sort_dir}",
+        sort_by=sort_key,
+        sort_dir=sort_dir,
+        per_page=per_page,
+    )
+
 
 @report_bp.route('/report/<int:report_id>')
 def report_detail(report_id):
@@ -329,61 +420,74 @@ def report_detail(report_id):
     report = Report.query.get_or_404(report_id)
     return render_template('report_detail.html', report=report)
 
+
 @report_bp.route('/report/<int:report_id>/edit', methods=['GET', 'POST'])
 def report_edit(report_id):
     """Page for editing a report"""
     report = Report.query.get_or_404(report_id)
-    
+
     if request.method == 'POST':
         try:
             # Get updated data from form
             updated_data = request.form.get('report_data')
             if not updated_data:
                 raise ValueError("No report data provided")
-            
+
             # Parse JSON data
             updated_data = json.loads(updated_data)
-            
+
             # Update report in database
             update_report_in_db(report, updated_data)
-            
+
             flash('Report updated successfully!', 'success')
-            return redirect(url_for('report.report_detail', report_id=report.id))
-            
+            return redirect(
+                url_for('report.report_detail', report_id=report.id))
+
         except Exception as e:
             flash(f'Error updating report: {str(e)}', 'danger')
             logging.error(f"Error updating report {report_id}: {str(e)}")
             return redirect(request.url)
-    
+
     # GET request - prepare data for editing
     # Convert report to the expected format for the review template
     report_data = {
-        "report_title": report.report_title,
-        "state": report.state,
-        "audit_organization": report.audit_organization,
-        "overall_conclusion": report.overall_conclusion,
-        "findings": [{"text": f.finding_text} for f in report.findings],
-        "recommendations": [{"text": r.recommendation_text} for r in report.recommendations],
-        "objectives": [{"text": o.objective_text} for o in report.objectives],
+        "report_title":
+        report.report_title,
+        "state":
+        report.state,
+        "audit_organization":
+        report.audit_organization,
+        "overall_conclusion":
+        report.overall_conclusion,
+        "findings": [{
+            "text": f.finding_text
+        } for f in report.findings],
+        "recommendations": [{
+            "text": r.recommendation_text
+        } for r in report.recommendations],
+        "objectives": [{
+            "text": o.objective_text
+        } for o in report.objectives],
         "keywords": [k.keyword_text for k in report.keywords]
     }
-    
+
     # Get AI processing log if exists
     ai_log = AIProcessingLog.query.filter_by(report_id=report.id).first()
-    
+
     # Prepare file metadata
     file_metadata = {
         "filename": report.original_filename,
         "file_size": report.file_size_bytes,
         "file_hash": report.file_hash
     }
-    
-    return render_template('review.html', 
-                         report_data=report_data,
-                         ai_log=ai_log,
-                         file_metadata=file_metadata,
-                         report_id=report_id,
-                         is_edit=True)
+
+    return render_template('review.html',
+                           report_data=report_data,
+                           ai_log=ai_log,
+                           file_metadata=file_metadata,
+                           report_id=report_id,
+                           is_edit=True)
+
 
 @report_bp.route('/report/<int:report_id>/toggle_featured', methods=['POST'])
 def toggle_featured(report_id):
@@ -392,16 +496,18 @@ def toggle_featured(report_id):
         report = Report.query.get_or_404(report_id)
         report.featured = not report.featured
         db.session.commit()
-        
+
         status = "featured" if report.featured else "unfeatured"
         flash(f'Report {status} successfully!', 'success')
-        
+
         return jsonify({'success': True, 'featured': report.featured})
-        
+
     except Exception as e:
         db.session.rollback()
-        logging.error(f"Error toggling featured status for report {report_id}: {str(e)}")
+        logging.error(
+            f"Error toggling featured status for report {report_id}: {str(e)}")
         return jsonify({'success': False, 'error': str(e)}), 500
+
 
 @report_bp.route('/report/<int:report_id>/hide', methods=['POST'])
 def hide_report(report_id):
@@ -410,25 +516,26 @@ def hide_report(report_id):
         report = Report.query.get_or_404(report_id)
         report.hidden = True
         db.session.commit()
-        
+
         flash(f'Report hidden successfully!', 'success')
-        
+
         # Return JSON for AJAX requests
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return jsonify({'success': True, 'hidden': True})
-        
+
         # Otherwise redirect back
         return redirect(request.referrer or url_for('report.reports'))
-        
+
     except Exception as e:
         db.session.rollback()
         logging.error(f"Error hiding report {report_id}: {str(e)}")
-        
+
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return jsonify({'success': False, 'error': str(e)}), 500
-        
+
         flash(f'Error hiding report: {str(e)}', 'danger')
         return redirect(request.referrer or url_for('report.reports'))
+
 
 @report_bp.route('/report/<int:report_id>/unhide', methods=['POST'])
 def unhide_report(report_id):
@@ -437,22 +544,22 @@ def unhide_report(report_id):
         report = Report.query.get_or_404(report_id)
         report.hidden = False
         db.session.commit()
-        
+
         flash(f'Report restored successfully!', 'success')
-        
+
         # Return JSON for AJAX requests
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return jsonify({'success': True, 'hidden': False})
-        
+
         # Otherwise redirect back
         return redirect(request.referrer or url_for('report.reports'))
-        
+
     except Exception as e:
         db.session.rollback()
         logging.error(f"Error unhiding report {report_id}: {str(e)}")
-        
+
         if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
             return jsonify({'success': False, 'error': str(e)}), 500
-        
+
         flash(f'Error restoring report: {str(e)}', 'danger')
         return redirect(request.referrer or url_for('report.reports'))
