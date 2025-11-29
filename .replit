@@ -37,9 +37,5 @@ externalPort = 80
 localPort = 38893
 externalPort = 3000
 
-[[ports]]
-localPort = 41591
-externalPort = 3001
-
 [agent]
 integrations = ["python_gemini==1.0.0"]
