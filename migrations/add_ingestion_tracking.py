@@ -7,7 +7,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from app import app, db
-from models import Report, Finding, Recommendation, Objective, Chunk
+from models import Report, Finding, Recommendation, Objective, Chunk, AIProcessingLog
 from sqlalchemy import text
 import logging
 
@@ -55,13 +55,20 @@ def populate_tracking_fields():
         has_recommendations = db.session.query(Recommendation).filter_by(report_id=report.id).first() is not None
         has_objectives = db.session.query(Objective).filter_by(report_id=report.id).first() is not None
         
-        has_real_title = (
-            report.report_title and 
-            not report.report_title.startswith("Report ") or
-            len(report.report_title) > 20
-        )
+        has_ai_log = db.session.query(AIProcessingLog).filter_by(
+            report_id=report.id, 
+            extraction_status='completed'
+        ).first() is not None
         
-        report_has_summary = has_findings or has_recommendations or has_objectives or has_real_title
+        title = report.report_title or ""
+        is_placeholder_title = (
+            title.startswith("Report ") and 
+            len(title) <= 16 and 
+            title[7:].replace("-", "").isalnum()
+        )
+        has_real_title = bool(title) and not is_placeholder_title
+        
+        report_has_summary = has_findings or has_recommendations or has_objectives or has_ai_log or has_real_title
         
         has_chunks = db.session.query(Chunk).filter_by(report_pk=report.id).first() is not None
         

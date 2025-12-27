@@ -256,7 +256,7 @@ class IngestionService:
             report.summary_status = 'processing'
             self.db_session.commit()
             
-            from utils.ai_extractor import extract_data_with_ai
+            from utils.ai_extraction import extract_data_with_ai
             
             report_data, ai_log = extract_data_with_ai(raw_text, provider=ai_provider, model=ai_model)
             
@@ -271,6 +271,10 @@ class IngestionService:
                 report.audit_scope = report_data.get('audit_scope')
                 report.llm_insight = report_data.get('llm_insight')
                 report.potential_objective_summary = report_data.get('potential_objective_summary')
+                
+                self.db_session.query(Finding).filter_by(report_id=report.id).delete()
+                self.db_session.query(Recommendation).filter_by(report_id=report.id).delete()
+                self.db_session.query(Objective).filter_by(report_id=report.id).delete()
                 
                 for finding_text in report_data.get('findings', []):
                     if isinstance(finding_text, dict):
