@@ -19,6 +19,12 @@
     .drop-zone.active {
         border-color: #198754;
     }
+    
+    .processing-options {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+    }
 </style>
 {% endblock %}
 
@@ -41,8 +47,8 @@
             <div class="card-body">
                 <div class="alert alert-info mb-4">
                     <i class="fas fa-info-circle"></i>
-                    <strong>New Unified Workflow:</strong> Uploaded files now join the Review Queue alongside discovered reports. 
-                    This gives you cost control by letting you approve files before AI processing.
+                    <strong>Unified Processing:</strong> Upload PDFs to extract summaries AND generate searchable embeddings in one step.
+                    The system automatically detects duplicates and only runs missing pipelines.
                 </div>
                 <form action="{{ url_for('report.upload') }}" method="POST" enctype="multipart/form-data" id="uploadForm">
                     <div class="mb-4">
@@ -60,21 +66,56 @@
                         <ul class="list-group" id="fileList"></ul>
                     </div>
                     
-                    <div class="mb-4">
-                        <label for="aiModel" class="form-label">Select AI Model for Extraction:</label>
-                        <select class="form-select" id="aiModel" name="ai_model">
-                            <option value="openai" selected>OpenAI (GPT-4.1-nano)</option>
-                            <option value="gemini" disabled>Google Gemini (Coming Soon)</option>
-                        </select>
-                        <div class="form-text">Choose the AI model to extract structured data from your PDFs.</div>
+                    <div class="processing-options mb-4">
+                        <h6 class="mb-3"><i class="fas fa-cogs me-2"></i>Processing Options</h6>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="runSummary" name="run_summary" value="true" checked>
+                                    <label class="form-check-label" for="runSummary">
+                                        <strong>Extract Summary</strong>
+                                        <small class="d-block text-muted">AI extracts title, findings, recommendations (uses API credits)</small>
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="runEmbeddings" name="run_embeddings" value="true" checked>
+                                    <label class="form-check-label" for="runEmbeddings">
+                                        <strong>Generate Embeddings</strong>
+                                        <small class="d-block text-muted">Creates searchable chunks for RAG queries</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <hr class="my-3">
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="aiModel" class="form-label">AI Model for Summary:</label>
+                                <select class="form-select form-select-sm" id="aiModel" name="ai_model">
+                                    <option value="openai" selected>OpenAI (GPT-4.1-nano)</option>
+                                    <option value="gemini" disabled>Google Gemini (Coming Soon)</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
                     
                     <div class="d-grid gap-2">
-                        <button type="submit" class="btn btn-primary" id="uploadButton" disabled>
-                            <i class="fas fa-cloud-upload-alt me-1"></i> Add Files to Review Queue
+                        <button type="submit" class="btn btn-primary btn-lg" id="uploadButton" disabled>
+                            <i class="fas fa-cloud-upload-alt me-1"></i> Process Files
                         </button>
                     </div>
                 </form>
+                
+                <div class="mt-3 text-center">
+                    <small class="text-muted">
+                        Want to review before processing? 
+                        <a href="{{ url_for('report.upload_queue') }}">Use the Queue Upload</a>
+                    </small>
+                </div>
             </div>
         </div>
     </div>
@@ -85,7 +126,7 @@
     <div class="col-lg-8 mx-auto">
         <div class="card">
             <div class="card-header bg-info">
-                <h5 class="mb-0">Upload Results</h5>
+                <h5 class="mb-0">Processing Results</h5>
             </div>
             <div class="card-body">
                 <div class="table-responsive">
@@ -94,7 +135,7 @@
                             <tr>
                                 <th>Filename</th>
                                 <th>Status</th>
-                                <th>Message</th>
+                                <th>Details</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -106,20 +147,34 @@
                                     {% if result.status == 'success' %}
                                     <span class="badge bg-success">Success</span>
                                     {% elif result.status == 'duplicate' %}
-                                    <span class="badge bg-warning">Duplicate</span>
+                                    <span class="badge bg-warning">Already Processed</span>
                                     {% elif result.status == 'warning' %}
                                     <span class="badge bg-warning">Warning</span>
                                     {% else %}
                                     <span class="badge bg-danger">Error</span>
                                     {% endif %}
                                 </td>
-                                <td>{{ result.message }}</td>
                                 <td>
-                                    {% if result.status == 'success' and result.temp_id %}
-                                    <a href="{{ url_for('review', temp_id=result.temp_id) }}" class="btn btn-sm btn-primary">
-                                        <i class="fas fa-check-circle me-1"></i> Review
-                                    </a>
-                                    {% elif result.status in ('duplicate', 'warning') and result.report_id %}
+                                    {{ result.message }}
+                                    {% if result.has_summary is defined or result.has_embeddings is defined %}
+                                    <br>
+                                    <small class="text-muted">
+                                        {% if result.has_summary %}
+                                        <i class="fas fa-check text-success"></i> Summary
+                                        {% else %}
+                                        <i class="fas fa-times text-danger"></i> Summary
+                                        {% endif %}
+                                        |
+                                        {% if result.has_embeddings %}
+                                        <i class="fas fa-check text-success"></i> Embeddings
+                                        {% else %}
+                                        <i class="fas fa-times text-danger"></i> Embeddings
+                                        {% endif %}
+                                    </small>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if result.report_id %}
                                     <a href="{{ url_for('report.report_detail', report_id=result.report_id) }}" class="btn btn-sm btn-info">
                                         <i class="fas fa-eye me-1"></i> View
                                     </a>
@@ -146,8 +201,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const fileList = document.getElementById('fileList');
     const selectedFiles = document.getElementById('selectedFiles');
     const uploadButton = document.getElementById('uploadButton');
+    const runSummary = document.getElementById('runSummary');
+    const runEmbeddings = document.getElementById('runEmbeddings');
     
-    // Handle drag & drop events
     ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
         dropZone.addEventListener(eventName, preventDefaults, false);
     });
@@ -173,7 +229,6 @@ document.addEventListener('DOMContentLoaded', function() {
         dropZone.classList.remove('active');
     }
     
-    // Handle file drop
     dropZone.addEventListener('drop', handleDrop, false);
     
     function handleDrop(e) {
@@ -183,12 +238,10 @@ document.addEventListener('DOMContentLoaded', function() {
         updateFileList();
     }
     
-    // Handle click to browse
     dropZone.addEventListener('click', function() {
         fileInput.click();
     });
     
-    // Handle file selection
     fileInput.addEventListener('change', updateFileList);
     
     function updateFileList() {
@@ -221,13 +274,25 @@ document.addEventListener('DOMContentLoaded', function() {
                 fileList.appendChild(fileItem);
             }
             
-            // Enable upload button only if all files are PDFs
-            uploadButton.disabled = !allPdfFiles;
+            updateButtonState(allPdfFiles);
         } else {
             selectedFiles.style.display = 'none';
             uploadButton.disabled = true;
         }
     }
+    
+    function updateButtonState(hasFiles) {
+        const atLeastOneOption = runSummary.checked || runEmbeddings.checked;
+        uploadButton.disabled = !hasFiles || !atLeastOneOption;
+    }
+    
+    runSummary.addEventListener('change', function() {
+        updateButtonState(fileInput.files.length > 0);
+    });
+    
+    runEmbeddings.addEventListener('change', function() {
+        updateButtonState(fileInput.files.length > 0);
+    });
 });
 </script>
 {% endblock %}

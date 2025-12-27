@@ -58,22 +58,28 @@ def parse_review():
 
 @report_bp.route('/upload', methods=['GET', 'POST'])
 def upload():
-    """Page for uploading PDF reports"""
+    """Unified upload page for PDF reports - handles both summary extraction and embeddings"""
     if request.method == 'POST':
-        # Check if files were uploaded
         if 'files' not in request.files:
             flash('No files selected', 'danger')
             return redirect(request.url)
 
         files = request.files.getlist('files')
 
-        # If no files were selected
         if len(files) == 0 or files[0].filename == '':
             flash('No files selected', 'danger')
             return redirect(request.url)
 
-        # Select the AI model
-        ai_model = request.form.get('ai_model', 'openai')
+        ai_provider = request.form.get('ai_model', 'openai')
+        run_summary = request.form.get('run_summary', 'true') == 'true'
+        run_embeddings = request.form.get('run_embeddings', 'true') == 'true'
+        
+        if not run_summary and not run_embeddings:
+            flash('Please select at least one processing option', 'danger')
+            return redirect(request.url)
+
+        from services.ingestion_service import get_ingestion_service, IngestionAction
+        ingestion_service = get_ingestion_service()
 
         upload_results = []
 
@@ -81,7 +87,6 @@ def upload():
             if file.filename == '':
                 continue
 
-            # Check if the file is a PDF
             if not file.filename.lower().endswith('.pdf'):
                 upload_results.append({
                     'filename': file.filename,
@@ -91,86 +96,138 @@ def upload():
                 continue
 
             try:
-                # Process the file in memory without saving to disk
-                filename, file_size, file_hash, file_content = process_uploaded_file_memory(
-                    file)
+                result = ingestion_service.ingest_pdf(
+                    file_obj=file,
+                    filename=file.filename,
+                    run_summary=run_summary,
+                    run_embeddings=run_embeddings,
+                    ai_provider=ai_provider
+                )
 
-                # Check for duplicates in both existing reports and queue
-                is_duplicate, existing_report, reason, is_hidden = check_duplicate_report(
-                    file_hash, filename)
+                if result.success:
+                    if result.action_taken == IngestionAction.SKIP_DUPLICATE:
+                        upload_results.append({
+                            'filename': file.filename,
+                            'status': 'duplicate',
+                            'message': f'Report already fully processed (ID: {result.report_id})',
+                            'report_id': result.report_id,
+                            'has_summary': result.summary_completed,
+                            'has_embeddings': result.embeddings_completed
+                        })
+                    else:
+                        actions = []
+                        if result.summary_completed:
+                            actions.append('summary extracted')
+                        if result.embeddings_completed:
+                            actions.append('embeddings generated')
+                        action_str = ' and '.join(actions) if actions else 'processed'
+                        
+                        upload_results.append({
+                            'filename': file.filename,
+                            'status': 'success',
+                            'message': f'Successfully {action_str}',
+                            'report_id': result.report_id,
+                            'has_summary': result.summary_completed,
+                            'has_embeddings': result.embeddings_completed,
+                            'was_duplicate': result.was_duplicate
+                        })
+                else:
+                    upload_results.append({
+                        'filename': file.filename,
+                        'status': 'error',
+                        'message': result.error_message or 'Unknown error'
+                    })
+
+            except Exception as e:
+                logging.error(f"Error processing file {file.filename}: {e}")
+                upload_results.append({
+                    'filename': file.filename,
+                    'status': 'error',
+                    'message': str(e)
+                })
+
+        success_count = len([r for r in upload_results if r['status'] == 'success'])
+        duplicate_count = len([r for r in upload_results if r['status'] == 'duplicate'])
+        error_count = len([r for r in upload_results if r['status'] == 'error'])
+
+        if success_count > 0:
+            flash(f'Successfully processed {success_count} file{"s" if success_count != 1 else ""}', 'success')
+        if duplicate_count > 0:
+            flash(f'{duplicate_count} file{"s" if duplicate_count != 1 else ""} already fully processed', 'info')
+        if error_count > 0:
+            flash(f'{error_count} file{"s" if error_count != 1 else ""} had errors', 'warning')
+
+        return render_template('upload.html', results=upload_results)
+
+    return render_template('upload.html')
+
+
+@report_bp.route('/upload-queue', methods=['GET', 'POST'])
+def upload_queue():
+    """Legacy upload page that adds to review queue (for manual review before processing)"""
+    if request.method == 'POST':
+        if 'files' not in request.files:
+            flash('No files selected', 'danger')
+            return redirect(request.url)
+
+        files = request.files.getlist('files')
+
+        if len(files) == 0 or files[0].filename == '':
+            flash('No files selected', 'danger')
+            return redirect(request.url)
+
+        ai_model = request.form.get('ai_model', 'openai')
+
+        upload_results = []
+
+        for file in files:
+            if file.filename == '':
+                continue
+
+            if not file.filename.lower().endswith('.pdf'):
+                upload_results.append({
+                    'filename': file.filename,
+                    'status': 'error',
+                    'message': 'Only PDF files are allowed'
+                })
+                continue
+
+            try:
+                filename, file_size, file_hash, file_content = process_uploaded_file_memory(file)
+
+                is_duplicate, existing_report, reason, is_hidden = check_duplicate_report(file_hash, filename)
 
                 if is_duplicate:
-                    # Handle based on duplication reason
                     if reason == 'file_hash':
-                        if is_hidden:
-                            upload_results.append({
-                                'filename':
-                                file.filename,
-                                'status':
-                                'hidden_duplicate',
-                                'message':
-                                f'Report already exists but is hidden (ID: {existing_report.id if existing_report else "N/A"}). Would you like to restore it?',
-                                'report_id':
-                                existing_report.id
-                                if existing_report else None,
-                                'can_restore':
-                                True
-                            })
-                        else:
-                            upload_results.append({
-                                'filename':
-                                file.filename,
-                                'status':
-                                'duplicate',
-                                'message':
-                                f'Report with same content already exists (ID: {existing_report.id if existing_report else "N/A"})',
-                                'report_id':
-                                existing_report.id if existing_report else None
-                            })
-                    else:  # filename match
-                        if is_hidden:
-                            upload_results.append({
-                                'filename':
-                                file.filename,
-                                'status':
-                                'hidden_warning',
-                                'message':
-                                f'Hidden report with same filename exists (ID: {existing_report.id if existing_report else "N/A"}). Content may be different.',
-                                'report_id':
-                                existing_report.id
-                                if existing_report else None,
-                                'can_restore':
-                                True
-                            })
-                        else:
-                            upload_results.append({
-                                'filename':
-                                file.filename,
-                                'status':
-                                'warning',
-                                'message':
-                                f'Report with same filename already exists (ID: {existing_report.id if existing_report else "N/A"}). Content is different.',
-                                'report_id':
-                                existing_report.id if existing_report else None
-                            })
+                        upload_results.append({
+                            'filename': file.filename,
+                            'status': 'hidden_duplicate' if is_hidden else 'duplicate',
+                            'message': f'Report already exists (ID: {existing_report.id if existing_report else "N/A"})',
+                            'report_id': existing_report.id if existing_report else None,
+                            'can_restore': is_hidden
+                        })
+                    else:
+                        upload_results.append({
+                            'filename': file.filename,
+                            'status': 'hidden_warning' if is_hidden else 'warning',
+                            'message': f'Report with same filename exists (ID: {existing_report.id if existing_report else "N/A"})',
+                            'report_id': existing_report.id if existing_report else None,
+                            'can_restore': is_hidden
+                        })
                     continue
 
-                # Check for duplicates in the queue (by URL which we'll use as file hash for uploads)
-                upload_url = f"upload://{file_hash}"  # Create unique identifier for uploads
-                existing_queue_item = ScrapingQueue.query.filter_by(
-                    url=upload_url).first()
+                upload_url = f"upload://{file_hash}"
+                existing_queue_item = ScrapingQueue.query.filter_by(url=upload_url).first()
 
                 if existing_queue_item:
                     upload_results.append({
                         'filename': file.filename,
                         'status': 'duplicate',
-                        'message':
-                        f'File already in queue (ID: {existing_queue_item.id})',
+                        'message': f'File already in queue (ID: {existing_queue_item.id})',
                         'queue_id': existing_queue_item.id
                     })
                     continue
 
-                # Create queue item for uploaded file
                 queue_item = ScrapingQueue(
                     url=upload_url,
                     title=filename,
@@ -181,18 +238,16 @@ def upload():
                         'file_hash': file_hash,
                         'upload_source': 'manual_upload',
                         'original_filename': file.filename,
-                        'file_content':
-                        file_content.hex()  # Store as hex string
+                        'file_content': file_content.hex()
                     },
                     ai_classification={
-                        'is_medicaid_audit':
-                        True,  # User-selected, assume it's an audit
+                        'is_medicaid_audit': True,
                         'confidence': 1.0,
                         'source': 'manual_upload',
                         'reasoning': 'File manually uploaded by user'
                     },
-                    status='pending_review',  # Goes to review queue
-                    user_override=True  # Mark as user-vetted
+                    status='pending_review',
+                    user_override=True
                 )
 
                 db.session.add(queue_item)
@@ -213,50 +268,21 @@ def upload():
                     'message': str(e)
                 })
 
-        # Handle upload results
-        queued_count = len(
-            [r for r in upload_results if r['status'] == 'queued'])
-        duplicate_count = len([
-            r for r in upload_results
-            if r['status'] in ['duplicate', 'hidden_duplicate']
-        ])
-        warning_count = len([
-            r for r in upload_results
-            if r['status'] in ['warning', 'hidden_warning']
-        ])
-        error_count = len(
-            [r for r in upload_results if r['status'] == 'error'])
+        queued_count = len([r for r in upload_results if r['status'] == 'queued'])
+        duplicate_count = len([r for r in upload_results if r['status'] in ['duplicate', 'hidden_duplicate']])
+        error_count = len([r for r in upload_results if r['status'] == 'error'])
 
         if queued_count > 0:
-            flash(
-                f'Successfully added {queued_count} file{"s" if queued_count != 1 else ""} to review queue',
-                'success')
-            if duplicate_count > 0:
-                flash(
-                    f'{duplicate_count} duplicate file{"s" if duplicate_count != 1 else ""} skipped',
-                    'info')
-            if error_count > 0:
-                flash(
-                    f'{error_count} file{"s" if error_count != 1 else ""} had errors',
-                    'warning')
-
-            # Redirect to review queue to see uploaded files
+            flash(f'Successfully added {queued_count} file{"s" if queued_count != 1 else ""} to review queue', 'success')
             return redirect(url_for('scraping.queue_review'))
         else:
-            # No files queued - show results with errors/duplicates
             if duplicate_count > 0:
-                flash(
-                    f'All {duplicate_count} file{"s" if duplicate_count != 1 else ""} were duplicates',
-                    'info')
+                flash(f'All {duplicate_count} file{"s" if duplicate_count != 1 else ""} were duplicates', 'info')
             if error_count > 0:
-                flash(
-                    f'All {error_count} file{"s" if error_count != 1 else ""} had errors',
-                    'danger')
+                flash(f'All {error_count} file{"s" if error_count != 1 else ""} had errors', 'danger')
+            return render_template('upload_queue.html', results=upload_results)
 
-            return render_template('upload.html', results=upload_results)
-
-    # GET request - show upload form
-    return render_template('upload.html')
+    return render_template('upload_queue.html')
 
 
 @report_bp.route('/review/<temp_id>', methods=['GET', 'POST'])

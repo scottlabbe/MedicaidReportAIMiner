@@ -14,16 +14,14 @@ rag_bp = Blueprint('rag', __name__)
 
 @rag_bp.route('/rag-batch-upload', methods=['GET', 'POST'])
 def rag_batch_upload():
-    """Batch upload interface for RAG testing"""
+    """Batch upload interface for RAG - uses unified ingestion service"""
     if request.method == 'POST':
-        # Check if files were uploaded
         if 'files' not in request.files:
             flash('No files selected', 'danger')
             return redirect(request.url)
         
         files = request.files.getlist('files')
         
-        # Limit to 5 files
         if len(files) > 5:
             flash('Maximum 5 files allowed per batch', 'danger')
             return redirect(request.url)
@@ -32,19 +30,17 @@ def rag_batch_upload():
             flash('No files selected', 'danger')
             return redirect(request.url)
         
-        upload_results = []
+        run_summary = request.form.get('run_summary', 'false') == 'true'
         
-        # Import ingestion modules
-        from ingest.link_reports import get_or_link_report_pk
-        from ingest.structure import extract_blocks_from_pdf, upsert_blocks, create_default_section
-        from ingest.chunker import make_chunks_for_block
-        from ingest.embedder import upsert_chunks_with_embeddings
+        from services.ingestion_service import get_ingestion_service, IngestionAction
+        ingestion_service = get_ingestion_service()
+        
+        upload_results = []
         
         for file in files:
             if file.filename == '':
                 continue
                 
-            # Check if the file is a PDF
             if file.filename and not file.filename.lower().endswith('.pdf'):
                 upload_results.append({
                     'filename': file.filename,
@@ -54,42 +50,41 @@ def rag_batch_upload():
                 continue
                 
             try:
-                # Get or create report ID
-                report_pk = get_or_link_report_pk(db.session, file.filename or "unknown.pdf")
+                result = ingestion_service.ingest_pdf(
+                    file_obj=file,
+                    filename=file.filename or "unknown.pdf",
+                    run_summary=run_summary,
+                    run_embeddings=True
+                )
                 
-                # Process the uploaded file in memory
-                filename = secure_filename(file.filename) if file.filename else "unknown.pdf"
-                pdf_io = io.BytesIO(file.read())
-                
-                # Extract blocks from PDF
-                print(f"[RAG UPLOAD] Extracting blocks from {filename}...")
-                blocks = extract_blocks_from_pdf(pdf_io)
-                print(f"[RAG UPLOAD] Extracted {len(blocks)} blocks")
-                
-                # Create default section
-                section_id = create_default_section(db.session, report_pk)
-                
-                # Upsert blocks
-                print(f"[RAG UPLOAD] Upserting blocks...")
-                block_pks = upsert_blocks(db.session, blocks, section_id)
-                print(f"[RAG UPLOAD] Upserted {len(block_pks)} blocks")
-                
-                # Create chunks and embeddings
-                all_chunks = []
-                for block_pk in block_pks:
-                    chunks = make_chunks_for_block(db.session, block_pk)
-                    all_chunks.extend(chunks)
-                
-                print(f"[RAG UPLOAD] Creating embeddings for {len(all_chunks)} chunks...")
-                upsert_chunks_with_embeddings(db.session, all_chunks, report_pk)
-                print(f"[RAG UPLOAD] Successfully processed {filename}")
-                
-                upload_results.append({
-                    'filename': filename,
-                    'status': 'success',
-                    'message': f'Successfully processed: {len(blocks)} blocks, {len(all_chunks)} chunks',
-                    'report_id': report_pk
-                })
+                if result.success:
+                    if result.action_taken == IngestionAction.SKIP_DUPLICATE:
+                        upload_results.append({
+                            'filename': file.filename,
+                            'status': 'duplicate',
+                            'message': f'Report already has embeddings (ID: {result.report_id})',
+                            'report_id': result.report_id
+                        })
+                    else:
+                        actions = []
+                        if result.summary_completed:
+                            actions.append('summary extracted')
+                        if result.embeddings_completed:
+                            actions.append('embeddings generated')
+                        action_str = ' and '.join(actions) if actions else 'processed'
+                        
+                        upload_results.append({
+                            'filename': file.filename,
+                            'status': 'success',
+                            'message': f'Successfully {action_str}',
+                            'report_id': result.report_id
+                        })
+                else:
+                    upload_results.append({
+                        'filename': file.filename,
+                        'status': 'error',
+                        'message': result.error_message or 'Unknown error'
+                    })
                 
             except Exception as e:
                 logging.error(f"Error processing file {file.filename}: {e}")
@@ -99,19 +94,19 @@ def rag_batch_upload():
                     'message': str(e)
                 })
         
-        # Handle upload results
         success_count = len([r for r in upload_results if r['status'] == 'success'])
+        duplicate_count = len([r for r in upload_results if r['status'] == 'duplicate'])
         error_count = len([r for r in upload_results if r['status'] == 'error'])
         
         if success_count > 0:
             flash(f'Successfully processed {success_count} file{"s" if success_count != 1 else ""}', 'success')
+        if duplicate_count > 0:
+            flash(f'{duplicate_count} file{"s" if duplicate_count != 1 else ""} already had embeddings', 'info')
         if error_count > 0:
             flash(f'{error_count} file{"s" if error_count != 1 else ""} had errors', 'warning')
         
-        # Redirect to RAG test page
         return redirect(url_for('rag.rag_test'))
     
-    # GET request - show upload form
     return render_template('rag_batch_upload.html')
 
 @rag_bp.route('/rag-test')
