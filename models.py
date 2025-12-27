@@ -48,6 +48,14 @@ class Report(db.Model):
     created_at = Column(DateTime, default=datetime.utcnow)
     updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     
+    # Unified ingestion tracking fields
+    has_summary = Column(Boolean, default=False)  # True if AI extraction completed successfully
+    has_embeddings = Column(Boolean, default=False)  # True if chunks/embeddings exist
+    summary_status = Column(String(20), default='pending')  # pending, processing, completed, failed
+    embedding_status = Column(String(20), default='pending')  # pending, processing, completed, failed
+    summary_error = Column(Text)  # Error message if summary extraction failed
+    embedding_error = Column(Text)  # Error message if embedding generation failed
+    
     # Relationships
     findings = relationship("Finding", back_populates="report", cascade="all, delete-orphan")
     recommendations = relationship("Recommendation", back_populates="report", cascade="all, delete-orphan")
