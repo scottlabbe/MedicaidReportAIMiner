@@ -74,6 +74,7 @@ def upload():
         run_summary = request.form.get('run_summary', 'true') == 'true'
         run_embeddings = request.form.get('run_embeddings', 'true') == 'true'
         force_update = request.form.get('force_update', 'false') == 'true'
+        allow_missing_only = request.form.get('allow_missing_only', 'false') == 'true'
         
         if not run_summary and not run_embeddings:
             flash('Please select at least one processing option', 'danger')
@@ -103,15 +104,20 @@ def upload():
                     run_summary=run_summary,
                     run_embeddings=run_embeddings,
                     ai_provider=ai_provider,
-                    force_update=force_update
+                    force_update=force_update,
+                    allow_missing_only=allow_missing_only
                 )
 
                 if result.success:
                     if result.action_taken == IngestionAction.SKIP_DUPLICATE:
+                        if allow_missing_only:
+                            message = f'Report fully processed (ID: {result.report_id}) - no missing pipelines to add.'
+                        else:
+                            message = f'Report exists (ID: {result.report_id}). Check "Add Missing Pipelines" or "Force Reprocess" to update.'
                         upload_results.append({
                             'filename': file.filename,
                             'status': 'duplicate',
-                            'message': f'Report already exists in database (ID: {result.report_id}). Check "Force Reprocess" to update.',
+                            'message': message,
                             'report_id': result.report_id,
                             'has_summary': result.summary_completed,
                             'has_embeddings': result.embeddings_completed
@@ -162,6 +168,84 @@ def upload():
         return render_template('upload.html', results=upload_results)
 
     return render_template('upload.html')
+
+
+@report_bp.route('/upload/precheck', methods=['POST'])
+def upload_precheck():
+    """
+    Pre-check uploaded files against database before processing.
+    Returns status for each file (new, existing with summary, existing with embeddings, etc.)
+    """
+    if 'files' not in request.files:
+        return jsonify({'error': 'No files provided'}), 400
+    
+    files = request.files.getlist('files')
+    
+    if len(files) == 0 or files[0].filename == '':
+        return jsonify({'error': 'No files selected'}), 400
+    
+    from services.ingestion_service import get_ingestion_service
+    ingestion_service = get_ingestion_service()
+    
+    file_statuses = []
+    
+    for file in files:
+        if file.filename == '':
+            continue
+            
+        if not file.filename.lower().endswith('.pdf'):
+            file_statuses.append({
+                'filename': file.filename,
+                'status': 'invalid',
+                'message': 'Only PDF files are allowed',
+                'is_new': False,
+                'has_summary': False,
+                'has_embeddings': False,
+                'report_id': None
+            })
+            continue
+        
+        try:
+            metadata = ingestion_service.extract_pdf_metadata(file, file.filename)
+            existing_report = ingestion_service.find_existing_report(metadata)
+            
+            if existing_report:
+                file_statuses.append({
+                    'filename': file.filename,
+                    'status': 'existing',
+                    'message': 'Report found in database',
+                    'is_new': False,
+                    'has_summary': existing_report.has_summary or False,
+                    'has_embeddings': existing_report.has_embeddings or False,
+                    'report_id': existing_report.id,
+                    'report_title': existing_report.report_title,
+                    'content_hash': metadata.content_hash
+                })
+            else:
+                file_statuses.append({
+                    'filename': file.filename,
+                    'status': 'new',
+                    'message': 'New report - will be processed',
+                    'is_new': True,
+                    'has_summary': False,
+                    'has_embeddings': False,
+                    'report_id': None,
+                    'content_hash': metadata.content_hash
+                })
+                
+        except Exception as e:
+            logging.error(f"Error checking file {file.filename}: {e}")
+            file_statuses.append({
+                'filename': file.filename,
+                'status': 'error',
+                'message': str(e),
+                'is_new': False,
+                'has_summary': False,
+                'has_embeddings': False,
+                'report_id': None
+            })
+    
+    return jsonify({'files': file_statuses})
 
 
 @report_bp.route('/upload-queue', methods=['GET', 'POST'])

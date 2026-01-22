@@ -95,14 +95,27 @@
                         
                         <div class="row mb-3">
                             <div class="col-12">
+                                <h6 class="mb-2">Duplicate Handling:</h6>
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input" type="checkbox" id="allowMissingOnly" name="allow_missing_only" value="true" checked>
+                                    <label class="form-check-label" for="allowMissingOnly">
+                                        <strong>Add Missing Pipelines</strong>
+                                        <small class="d-block text-muted">If a report exists but is missing summary or embeddings, run only the missing pipeline</small>
+                                    </label>
+                                </div>
                                 <div class="form-check">
                                     <input class="form-check-input" type="checkbox" id="forceUpdate" name="force_update" value="true">
                                     <label class="form-check-label" for="forceUpdate">
-                                        <strong>Force Reprocess Existing Reports</strong>
-                                        <small class="d-block text-muted">If unchecked, existing reports will be skipped (duplicate protection enabled)</small>
+                                        <strong>Force Full Reprocess</strong>
+                                        <small class="d-block text-muted">Overwrite existing data (re-run summary and embeddings even if already done)</small>
                                     </label>
                                 </div>
                             </div>
+                        </div>
+                        
+                        <div id="precheckResults" class="mb-3" style="display: none;">
+                            <h6 class="mb-2"><i class="fas fa-search me-1"></i> File Status:</h6>
+                            <div id="precheckList" class="list-group list-group-flush"></div>
                         </div>
                         
                         <hr class="my-3">
@@ -218,6 +231,10 @@ document.addEventListener('DOMContentLoaded', function() {
     const uploadButton = document.getElementById('uploadButton');
     const runSummary = document.getElementById('runSummary');
     const runEmbeddings = document.getElementById('runEmbeddings');
+    const precheckResults = document.getElementById('precheckResults');
+    const precheckList = document.getElementById('precheckList');
+    const forceUpdate = document.getElementById('forceUpdate');
+    const allowMissingOnly = document.getElementById('allowMissingOnly');
     
     ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
         dropZone.addEventListener(eventName, preventDefaults, false);
@@ -290,10 +307,105 @@ document.addEventListener('DOMContentLoaded', function() {
             }
             
             updateButtonState(allPdfFiles);
+            
+            if (allPdfFiles && files.length > 0) {
+                runPrecheck();
+            }
         } else {
             selectedFiles.style.display = 'none';
+            precheckResults.style.display = 'none';
             uploadButton.disabled = true;
         }
+    }
+    
+    async function runPrecheck() {
+        precheckResults.style.display = 'block';
+        precheckList.innerHTML = '<div class="list-group-item text-muted"><i class="fas fa-spinner fa-spin me-2"></i>Checking files against database...</div>';
+        
+        const formData = new FormData();
+        for (let i = 0; i < fileInput.files.length; i++) {
+            formData.append('files', fileInput.files[i]);
+        }
+        
+        try {
+            const response = await fetch('{{ url_for("report.upload_precheck") }}', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (!response.ok) {
+                throw new Error('Precheck failed');
+            }
+            
+            const data = await response.json();
+            displayPrecheckResults(data.files);
+        } catch (error) {
+            precheckList.innerHTML = '<div class="list-group-item text-warning"><i class="fas fa-exclamation-triangle me-2"></i>Could not check files - will proceed with upload</div>';
+        }
+    }
+    
+    function displayPrecheckResults(files) {
+        precheckList.innerHTML = '';
+        
+        files.forEach(file => {
+            const item = document.createElement('div');
+            item.className = 'list-group-item';
+            
+            let statusIcon, statusBadge, statusText;
+            
+            if (file.status === 'new') {
+                statusIcon = '<i class="fas fa-plus-circle text-success me-2"></i>';
+                statusBadge = '<span class="badge bg-success">New</span>';
+                statusText = 'Will be processed';
+            } else if (file.status === 'existing') {
+                const hasSummary = file.has_summary;
+                const hasEmbeddings = file.has_embeddings;
+                
+                if (hasSummary && hasEmbeddings) {
+                    statusIcon = '<i class="fas fa-check-double text-info me-2"></i>';
+                    statusBadge = '<span class="badge bg-info">Complete</span>';
+                    statusText = 'Fully processed - will be skipped unless Force Reprocess is checked';
+                } else {
+                    statusIcon = '<i class="fas fa-exclamation-circle text-warning me-2"></i>';
+                    statusBadge = '<span class="badge bg-warning text-dark">Partial</span>';
+                    const missing = [];
+                    if (!hasSummary) missing.push('Summary');
+                    if (!hasEmbeddings) missing.push('Embeddings');
+                    statusText = `Missing: ${missing.join(', ')} - will be added if "Add Missing Pipelines" is checked`;
+                }
+            } else if (file.status === 'invalid') {
+                statusIcon = '<i class="fas fa-times-circle text-danger me-2"></i>';
+                statusBadge = '<span class="badge bg-danger">Invalid</span>';
+                statusText = file.message;
+            } else {
+                statusIcon = '<i class="fas fa-question-circle text-secondary me-2"></i>';
+                statusBadge = '<span class="badge bg-secondary">Error</span>';
+                statusText = file.message;
+            }
+            
+            item.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        ${statusIcon}
+                        <strong>${file.filename}</strong>
+                        ${file.report_title && file.status === 'existing' ? `<small class="text-muted d-block ms-4">${file.report_title}</small>` : ''}
+                    </div>
+                    ${statusBadge}
+                </div>
+                <small class="text-muted ms-4">${statusText}</small>
+                ${file.status === 'existing' ? `
+                <div class="mt-1 ms-4">
+                    <small>
+                        ${file.has_summary ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-danger"></i>'} Summary
+                        <span class="mx-1">|</span>
+                        ${file.has_embeddings ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-danger"></i>'} Embeddings
+                    </small>
+                </div>
+                ` : ''}
+            `;
+            
+            precheckList.appendChild(item);
+        });
     }
     
     function updateButtonState(hasFiles) {
@@ -307,6 +419,18 @@ document.addEventListener('DOMContentLoaded', function() {
     
     runEmbeddings.addEventListener('change', function() {
         updateButtonState(fileInput.files.length > 0);
+    });
+    
+    forceUpdate.addEventListener('change', function() {
+        if (forceUpdate.checked) {
+            allowMissingOnly.checked = false;
+        }
+    });
+    
+    allowMissingOnly.addEventListener('change', function() {
+        if (allowMissingOnly.checked) {
+            forceUpdate.checked = false;
+        }
     });
 });
 </script>

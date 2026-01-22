@@ -143,7 +143,8 @@ class IngestionService:
         existing_report: Optional[Report],
         run_summary: bool = True,
         run_embeddings: bool = True,
-        force_update: bool = False
+        force_update: bool = False,
+        allow_missing_only: bool = False
     ) -> Tuple[IngestionAction, Dict[str, bool]]:
         """
         Determine what ingestion actions are needed.
@@ -152,35 +153,48 @@ class IngestionService:
             existing_report: Existing report if found
             run_summary: Whether to run summary extraction
             run_embeddings: Whether to run embedding generation
-            force_update: Whether to force re-processing (user approval required)
+            force_update: Whether to force full re-processing (overwrites existing data)
+            allow_missing_only: Whether to allow running only missing pipelines on existing reports
             
         Returns:
             Tuple of (action, needs_dict) where needs_dict has 'summary' and 'embeddings' keys
             
         Note:
-            Existing reports are ALWAYS skipped unless force_update is True.
-            This ensures no reprocessing occurs without explicit user approval.
+            - New reports: always process requested pipelines
+            - Existing reports with force_update: re-run requested pipelines (overwrites)
+            - Existing reports with allow_missing_only: run only missing pipelines
+            - Existing reports with neither flag: skip entirely (duplicate protection)
         """
         if existing_report is None:
-            return IngestionAction.RUN_BOTH, {"summary": run_summary, "embeddings": run_embeddings}
-        
-        if not force_update:
-            return IngestionAction.SKIP_DUPLICATE, {"summary": False, "embeddings": False}
+            if run_summary and run_embeddings:
+                return IngestionAction.RUN_BOTH, {"summary": True, "embeddings": True}
+            elif run_summary:
+                return IngestionAction.RUN_SUMMARY_ONLY, {"summary": True, "embeddings": False}
+            elif run_embeddings:
+                return IngestionAction.RUN_EMBEDDINGS_ONLY, {"summary": False, "embeddings": True}
+            else:
+                return IngestionAction.SKIP_DUPLICATE, {"summary": False, "embeddings": False}
         
         has_summary = existing_report.has_summary or False
         has_embeddings = existing_report.has_embeddings or False
         
-        needs_summary = run_summary and not has_summary
-        needs_embeddings = run_embeddings and not has_embeddings
+        if force_update:
+            return IngestionAction.UPDATE_BOTH, {"summary": run_summary, "embeddings": run_embeddings}
         
-        if not needs_summary and not needs_embeddings:
-            return IngestionAction.SKIP_DUPLICATE, {"summary": False, "embeddings": False}
-        elif needs_summary and needs_embeddings:
-            return IngestionAction.RUN_BOTH, {"summary": True, "embeddings": True}
-        elif needs_summary:
-            return IngestionAction.RUN_SUMMARY_ONLY, {"summary": True, "embeddings": False}
-        else:
-            return IngestionAction.RUN_EMBEDDINGS_ONLY, {"summary": False, "embeddings": True}
+        if allow_missing_only:
+            needs_summary = run_summary and not has_summary
+            needs_embeddings = run_embeddings and not has_embeddings
+            
+            if not needs_summary and not needs_embeddings:
+                return IngestionAction.SKIP_DUPLICATE, {"summary": False, "embeddings": False}
+            elif needs_summary and needs_embeddings:
+                return IngestionAction.RUN_BOTH, {"summary": True, "embeddings": True}
+            elif needs_summary:
+                return IngestionAction.RUN_SUMMARY_ONLY, {"summary": True, "embeddings": False}
+            else:
+                return IngestionAction.RUN_EMBEDDINGS_ONLY, {"summary": False, "embeddings": True}
+        
+        return IngestionAction.SKIP_DUPLICATE, {"summary": False, "embeddings": False}
     
     def get_or_create_report(
         self,
@@ -391,7 +405,8 @@ class IngestionService:
         run_embeddings: bool = True,
         ai_provider: str = "openai",
         ai_model: Optional[str] = None,
-        force_update: bool = False
+        force_update: bool = False,
+        allow_missing_only: bool = False
     ) -> IngestionResult:
         """
         Main entry point for unified PDF ingestion.
@@ -404,7 +419,8 @@ class IngestionService:
             run_embeddings: Whether to run embedding generation
             ai_provider: AI provider for summary extraction
             ai_model: Specific AI model to use
-            force_update: Whether to force re-processing
+            force_update: Whether to force re-processing (overwrites existing)
+            allow_missing_only: Whether to allow running only missing pipelines on existing reports
             
         Returns:
             IngestionResult with details of what was done
@@ -419,7 +435,8 @@ class IngestionService:
                 existing_report,
                 run_summary=run_summary,
                 run_embeddings=run_embeddings,
-                force_update=force_update
+                force_update=force_update,
+                allow_missing_only=allow_missing_only
             )
             
             logger.info(f"Determined action: {action.value}, needs_summary={needs['summary']}, needs_embeddings={needs['embeddings']}")
