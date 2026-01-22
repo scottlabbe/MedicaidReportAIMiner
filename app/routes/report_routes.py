@@ -713,7 +713,14 @@ def view_chunks(report_id):
     pagination = db.paginate(stmt, page=page, per_page=per_page, error_out=False)
     
     chunk_data = []
-    for idx, (chunk, block) in enumerate(pagination.items):
+    for idx, row in enumerate(pagination.items):
+        # Handle both tuple and Row object formats from db.paginate
+        if hasattr(row, '__iter__') and not isinstance(row, Chunk):
+            chunk, block = row[0], row[1]
+        else:
+            chunk = row
+            block = None
+        
         chunk_info = {
             'index': (page - 1) * per_page + idx + 1,
             'chunk_id': chunk.chunk_id,
