@@ -132,28 +132,26 @@ def rag_test():
 
 @rag_bp.route('/api/rag/search', methods=['POST'])
 def rag_search():
-    """Basic RAG search endpoint for testing (with SQL injection fix)"""
+    """RAG search endpoint with similarity threshold filtering"""
     try:
         data = request.get_json()
         query = data.get('query', '')
         limit = data.get('limit', 10)
+        min_similarity = data.get('min_similarity', 0.3)
         
         if not query:
             return jsonify({'error': 'Query is required'}), 400
         
-        # Import search module
         from ingest.embedder import get_embedding
         
-        # Generate query embedding
-        print(f"[RAG SEARCH] Generating embedding for query: {query[:50]}...")
+        logging.info(f"[RAG SEARCH] Generating embedding for query: {query[:50]}...")
         query_embedding = get_embedding(query)
-        print(f"[RAG SEARCH] Query embedding generated successfully")
+        logging.info(f"[RAG SEARCH] Query embedding generated successfully")
         
-        # Perform vector search using pgvector
-        # Format embedding as PostgreSQL array string
         query_vec_str = '[' + ','.join(str(x) for x in query_embedding) + ']'
         
-        # Use parameterized query to prevent SQL injection
+        max_distance = 1.0 - min_similarity
+        
         sql_query = """
             SELECT 
                 c.chunk_id,
@@ -165,18 +163,17 @@ def rag_search():
             FROM chunks c
             JOIN reports r ON c.report_pk = r.id
             WHERE c.embedding IS NOT NULL
+              AND (c.embedding <=> CAST(:query_vec AS vector)) < :max_distance
             ORDER BY c.embedding <=> CAST(:query_vec AS vector)
             LIMIT :limit
         """
         
-        # Execute with proper parameter binding to prevent SQL injection
         results = db.session.execute(
             text(sql_query), 
-            {'query_vec': query_vec_str, 'limit': int(limit)}
+            {'query_vec': query_vec_str, 'limit': int(limit), 'max_distance': max_distance}
         ).fetchall()
-        print(f"[RAG SEARCH] Found {len(results)} matching chunks")
+        logging.info(f"[RAG SEARCH] Found {len(results)} matching chunks (min_similarity: {min_similarity})")
         
-        # Format results
         search_results = []
         for row in results:
             search_results.append({
@@ -191,9 +188,49 @@ def rag_search():
         return jsonify({
             'query': query,
             'results': search_results,
-            'count': len(search_results)
+            'count': len(search_results),
+            'min_similarity': min_similarity
         })
         
     except Exception as e:
         logging.error(f"RAG search error: {str(e)}")
+        return jsonify({'error': str(e)}), 500
+
+
+@rag_bp.route('/api/rag/stats')
+def rag_stats():
+    """Get RAG index statistics for monitoring"""
+    try:
+        stats = db.session.execute(text("""
+            SELECT 
+                COUNT(*) as total_chunks,
+                COUNT(DISTINCT report_pk) as total_reports,
+                AVG(LENGTH(text)) as avg_chunk_length,
+                COUNT(*) FILTER (WHERE embedding IS NULL) as missing_embeddings
+            FROM chunks
+        """)).fetchone()
+        
+        recent_reports = db.session.execute(text("""
+            SELECT r.id, r.report_title, COUNT(c.chunk_id) as chunk_count
+            FROM reports r
+            JOIN chunks c ON r.id = c.report_pk
+            WHERE c.embedding IS NOT NULL
+            GROUP BY r.id, r.report_title
+            ORDER BY r.id DESC
+            LIMIT 5
+        """)).fetchall()
+        
+        return jsonify({
+            'total_chunks': stats[0] if stats else 0,
+            'total_reports': stats[1] if stats else 0,
+            'avg_chunk_length': float(stats[2]) if stats and stats[2] else 0,
+            'missing_embeddings': stats[3] if stats else 0,
+            'recent_reports': [
+                {'id': r[0], 'title': r[1], 'chunk_count': r[2]} 
+                for r in recent_reports
+            ] if recent_reports else []
+        })
+        
+    except Exception as e:
+        logging.error(f"RAG stats error: {str(e)}")
         return jsonify({'error': str(e)}), 500
