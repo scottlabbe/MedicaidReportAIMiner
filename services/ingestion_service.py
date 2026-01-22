@@ -356,7 +356,7 @@ class IngestionService:
             self.db_session.commit()
             
             from ingest.structure import extract_blocks_from_pdf, upsert_blocks, create_default_section
-            from ingest.chunker import make_chunks_for_block
+            from ingest.chunker import merge_and_chunk_blocks
             from ingest.embedder import upsert_chunks_with_embeddings
             from models import Block
             
@@ -370,12 +370,9 @@ class IngestionService:
             
             upsert_blocks(self.db_session, blocks)
             
-            all_chunks = []
-            for block_data in blocks:
-                chunks = list(make_chunks_for_block(block_data))
-                all_chunks.extend(chunks)
+            all_chunks = list(merge_and_chunk_blocks(blocks, target_tokens=400, overlap_tokens=100))
             
-            logger.info(f"Created {len(all_chunks)} chunks for report {report.id}")
+            logger.info(f"Created {len(all_chunks)} chunks for report {report.id} (merged from {len(blocks)} blocks)")
             
             if all_chunks:
                 upsert_chunks_with_embeddings(self.db_session, all_chunks)
