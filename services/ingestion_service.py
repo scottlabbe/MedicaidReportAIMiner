@@ -358,7 +358,13 @@ class IngestionService:
             from ingest.structure import extract_blocks_from_pdf, upsert_blocks, create_default_section
             from ingest.chunker import merge_and_chunk_blocks
             from ingest.embedder import upsert_chunks_with_embeddings
-            from models import Block
+            from models import Block, Chunk
+            
+            existing_chunks = self.db_session.query(Chunk).filter(Chunk.report_pk == report.id).count()
+            if existing_chunks > 0:
+                self.db_session.query(Chunk).filter(Chunk.report_pk == report.id).delete()
+                self.db_session.commit()
+                logger.info(f"Deleted {existing_chunks} existing chunks for report {report.id}")
             
             section_id = create_default_section(self.db_session, report.id)
             
