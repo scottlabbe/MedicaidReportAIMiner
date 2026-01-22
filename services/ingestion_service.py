@@ -378,7 +378,7 @@ class IngestionService:
             logger.info(f"Created {len(all_chunks)} chunks for report {report.id}")
             
             if all_chunks:
-                upsert_chunks_with_embeddings(self.db_session, all_chunks, report.id)
+                upsert_chunks_with_embeddings(self.db_session, all_chunks)
             
             report.has_embeddings = True
             report.embedding_status = 'completed'
