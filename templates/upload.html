@@ -400,7 +400,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         <span class="mx-1">|</span>
                         ${file.has_embeddings ? '<i class="fas fa-check text-success"></i>' : '<i class="fas fa-times text-danger"></i>'} Embeddings
                     </small>
-                    ${file.report_id ? `<a href="/reports/${file.report_id}" class="btn btn-sm btn-outline-info"><i class="fas fa-eye me-1"></i>View Report</a>` : ''}
+                    ${file.report_id ? `<a href="/report/${file.report_id}" class="btn btn-sm btn-outline-info"><i class="fas fa-eye me-1"></i>View Report</a>` : ''}
                 </div>
                 ` : ''}
             `;
