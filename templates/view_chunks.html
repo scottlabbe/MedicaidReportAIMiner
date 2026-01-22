@@ -1,0 +1,287 @@
+{% extends "layout.html" %}
+
+{% block title %}View Chunks - {{ report.report_title }}{% endblock %}
+
+{% block head_content %}
+<style>
+    .chunk-card {
+        margin-bottom: 1rem;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 0.5rem;
+        transition: box-shadow 0.2s;
+    }
+    
+    .chunk-card:hover {
+        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.1);
+    }
+    
+    .chunk-header {
+        background-color: var(--bs-tertiary-bg);
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--bs-border-color);
+        border-radius: 0.5rem 0.5rem 0 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .chunk-body {
+        padding: 1rem;
+        max-height: 300px;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: var(--bs-font-monospace);
+        font-size: 0.875rem;
+        line-height: 1.5;
+        background-color: var(--bs-body-bg);
+    }
+    
+    .chunk-meta {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .chunk-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-size: 0.8rem;
+        color: var(--bs-secondary-color);
+    }
+    
+    .chunk-index {
+        font-weight: bold;
+        font-size: 1rem;
+        color: var(--bs-primary);
+    }
+    
+    .summary-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .stat-card {
+        background-color: var(--bs-tertiary-bg);
+        padding: 1rem;
+        border-radius: 0.5rem;
+        text-align: center;
+    }
+    
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: var(--bs-primary);
+    }
+    
+    .stat-label {
+        font-size: 0.8rem;
+        color: var(--bs-secondary-color);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 3rem;
+        color: var(--bs-secondary-color);
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+        opacity: 0.5;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>
+            <i class="fas fa-list me-2"></i>
+            View Chunks
+        </h1>
+        <a href="{{ url_for('report.report_detail', report_id=report.id) }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i> Back to Report
+        </a>
+    </div>
+    
+    <div class="card mb-4">
+        <div class="card-header bg-primary">
+            <h5 class="mb-0">{{ report.report_title }}</h5>
+        </div>
+        <div class="card-body">
+            {% if has_embeddings %}
+            <div class="summary-stats">
+                <div class="stat-card">
+                    <div class="stat-value">{{ total_chunks }}</div>
+                    <div class="stat-label">Total Chunks</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ embedding_model or 'N/A' }}</div>
+                    <div class="stat-label">Embedding Model</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ pagination.pages if pagination else 0 }}</div>
+                    <div class="stat-label">Pages</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">{{ pagination.per_page if pagination else 50 }}</div>
+                    <div class="stat-label">Per Page</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    {% if not has_embeddings %}
+    <div class="card">
+        <div class="card-body empty-state">
+            <i class="fas fa-cubes"></i>
+            <h4>No Chunks Available</h4>
+            <p>This report hasn't been processed for embeddings yet.</p>
+            <a href="{{ url_for('report.upload') }}" class="btn btn-primary">
+                <i class="fas fa-upload me-1"></i> Go to Upload to Process
+            </a>
+        </div>
+    </div>
+    {% elif chunks|length == 0 %}
+    <div class="card">
+        <div class="card-body empty-state">
+            <i class="fas fa-search"></i>
+            <h4>No Chunks Found</h4>
+            <p>No chunks were found for this report on this page.</p>
+        </div>
+    </div>
+    {% else %}
+    
+    {% if pagination and pagination.pages > 1 %}
+    <nav aria-label="Chunk pagination" class="mb-4">
+        <ul class="pagination justify-content-center">
+            {% if pagination.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('report.view_chunks', report_id=report.id, page=pagination.prev_num) }}">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link"><i class="fas fa-chevron-left"></i> Previous</span>
+            </li>
+            {% endif %}
+            
+            {% for p in pagination.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                {% if p %}
+                    {% if p == pagination.page %}
+                    <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('report.view_chunks', report_id=report.id, page=p) }}">{{ p }}</a></li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if pagination.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('report.view_chunks', report_id=report.id, page=pagination.next_num) }}">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Next <i class="fas fa-chevron-right"></i></span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    <div class="chunks-list">
+        {% for chunk in chunks %}
+        <div class="chunk-card">
+            <div class="chunk-header">
+                <span class="chunk-index">#{{ chunk.index }}</span>
+                <div class="chunk-meta">
+                    <span class="chunk-meta-item">
+                        <i class="fas fa-file-alt"></i>
+                        Page {{ chunk.page or 'N/A' }}
+                    </span>
+                    <span class="chunk-meta-item">
+                        <i class="fas fa-cube"></i>
+                        {{ chunk.block_type|capitalize }}
+                    </span>
+                    <span class="chunk-meta-item">
+                        <i class="fas fa-text-width"></i>
+                        {{ chunk.token_count }} tokens
+                    </span>
+                    <span class="chunk-meta-item">
+                        <i class="fas fa-font"></i>
+                        {{ chunk.char_count }} chars
+                    </span>
+                    {% if chunk.is_table %}
+                    <span class="badge bg-info">Table</span>
+                    {% endif %}
+                    {% if chunk.has_embedding %}
+                    <span class="badge bg-success">
+                        <i class="fas fa-check"></i> Embedded
+                    </span>
+                    {% else %}
+                    <span class="badge bg-warning">No Embedding</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="chunk-body">{{ chunk.text }}</div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if pagination and pagination.pages > 1 %}
+    <nav aria-label="Chunk pagination" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if pagination.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('report.view_chunks', report_id=report.id, page=pagination.prev_num) }}">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link"><i class="fas fa-chevron-left"></i> Previous</span>
+            </li>
+            {% endif %}
+            
+            {% for p in pagination.iter_pages(left_edge=2, left_current=2, right_current=3, right_edge=2) %}
+                {% if p %}
+                    {% if p == pagination.page %}
+                    <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                    {% else %}
+                    <li class="page-item"><a class="page-link" href="{{ url_for('report.view_chunks', report_id=report.id, page=p) }}">{{ p }}</a></li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">...</span></li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if pagination.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('report.view_chunks', report_id=report.id, page=pagination.next_num) }}">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Next <i class="fas fa-chevron-right"></i></span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    {% endif %}
+</div>
+{% endblock %}

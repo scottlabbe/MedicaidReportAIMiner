@@ -9,13 +9,13 @@ from werkzeug.utils import secure_filename
 from app import db
 from models import (Report, Finding, Recommendation, Objective, Keyword,
                     AIProcessingLog, KeywordMapping,
-                    report_keywords_association, ScrapingQueue)
+                    report_keywords_association, ScrapingQueue, Chunk, Block)
 from utils.pdf_utils import (extract_text_from_pdf_memory,
                              extract_keywords_from_pdf_metadata_memory,
                              process_keywords, process_uploaded_file_memory)
 from utils.ai_extraction import extract_data_with_openai
 from utils.db_utils import check_duplicate_report, save_report_to_db, update_report_in_db
-from sqlalchemy import asc, desc, func, or_
+from sqlalchemy import asc, desc, func, or_, select
 
 report_bp = Blueprint('report', __name__)
 
@@ -675,3 +675,66 @@ def unhide_report(report_id):
 
         flash(f'Error restoring report: {str(e)}', 'danger')
         return redirect(request.referrer or url_for('report.reports'))
+
+
+@report_bp.route('/reports/<int:report_id>/chunks')
+def view_chunks(report_id):
+    """View all chunks for a report in document order"""
+    from ingest.chunker import count_tokens
+    
+    report = Report.query.get_or_404(report_id)
+    
+    page = request.args.get('page', 1, type=int)
+    per_page = 50
+    
+    if not report.has_embeddings:
+        return render_template('view_chunks.html',
+                             report=report,
+                             chunks=[],
+                             pagination=None,
+                             total_chunks=0,
+                             has_embeddings=False)
+    
+    stmt = (
+        select(Chunk, Block)
+        .outerjoin(Block, Chunk.block_id == Block.block_id)
+        .where(Chunk.report_pk == report_id)
+        .order_by(
+            Chunk.page.asc().nullslast(),
+            Block.block_index.asc().nullslast(),
+            Chunk.chunk_id.asc()
+        )
+    )
+    
+    total_chunks = db.session.execute(
+        select(func.count()).select_from(Chunk).where(Chunk.report_pk == report_id)
+    ).scalar()
+    
+    pagination = db.paginate(stmt, page=page, per_page=per_page, error_out=False)
+    
+    chunk_data = []
+    for idx, (chunk, block) in enumerate(pagination.items):
+        chunk_info = {
+            'index': (page - 1) * per_page + idx + 1,
+            'chunk_id': chunk.chunk_id,
+            'text': chunk.text,
+            'page': chunk.page,
+            'is_table': chunk.is_table,
+            'block_type': block.block_type if block else 'unknown',
+            'block_index': block.block_index if block else None,
+            'token_count': count_tokens(chunk.text) if chunk.text else 0,
+            'char_count': len(chunk.text) if chunk.text else 0,
+            'embedding_model': chunk.embedding_model,
+            'has_embedding': chunk.embedding is not None
+        }
+        chunk_data.append(chunk_info)
+    
+    embedding_model = chunk_data[0]['embedding_model'] if chunk_data else None
+    
+    return render_template('view_chunks.html',
+                         report=report,
+                         chunks=chunk_data,
+                         pagination=pagination,
+                         total_chunks=total_chunks,
+                         has_embeddings=True,
+                         embedding_model=embedding_model)
