@@ -152,19 +152,23 @@ class IngestionService:
             existing_report: Existing report if found
             run_summary: Whether to run summary extraction
             run_embeddings: Whether to run embedding generation
-            force_update: Whether to force re-processing even if complete
+            force_update: Whether to force re-processing (user approval required)
             
         Returns:
             Tuple of (action, needs_dict) where needs_dict has 'summary' and 'embeddings' keys
+            
+        Note:
+            Existing reports are ALWAYS skipped unless force_update is True.
+            This ensures no reprocessing occurs without explicit user approval.
         """
         if existing_report is None:
             return IngestionAction.RUN_BOTH, {"summary": run_summary, "embeddings": run_embeddings}
         
+        if not force_update:
+            return IngestionAction.SKIP_DUPLICATE, {"summary": False, "embeddings": False}
+        
         has_summary = existing_report.has_summary or False
         has_embeddings = existing_report.has_embeddings or False
-        
-        if force_update:
-            return IngestionAction.UPDATE_BOTH, {"summary": run_summary, "embeddings": run_embeddings}
         
         needs_summary = run_summary and not has_summary
         needs_embeddings = run_embeddings and not has_embeddings

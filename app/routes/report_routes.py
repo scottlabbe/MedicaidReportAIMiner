@@ -73,6 +73,7 @@ def upload():
         ai_provider = request.form.get('ai_model', 'openai')
         run_summary = request.form.get('run_summary', 'true') == 'true'
         run_embeddings = request.form.get('run_embeddings', 'true') == 'true'
+        force_update = request.form.get('force_update', 'false') == 'true'
         
         if not run_summary and not run_embeddings:
             flash('Please select at least one processing option', 'danger')
@@ -101,7 +102,8 @@ def upload():
                     filename=file.filename,
                     run_summary=run_summary,
                     run_embeddings=run_embeddings,
-                    ai_provider=ai_provider
+                    ai_provider=ai_provider,
+                    force_update=force_update
                 )
 
                 if result.success:
@@ -109,7 +111,7 @@ def upload():
                         upload_results.append({
                             'filename': file.filename,
                             'status': 'duplicate',
-                            'message': f'Report already fully processed (ID: {result.report_id})',
+                            'message': f'Report already exists in database (ID: {result.report_id}). Check "Force Reprocess" to update.',
                             'report_id': result.report_id,
                             'has_summary': result.summary_completed,
                             'has_embeddings': result.embeddings_completed
