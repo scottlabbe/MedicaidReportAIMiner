@@ -26,31 +26,47 @@ def api_classifier_status():
 
 @scraping_bp.route('/api/audit-search', methods=['POST'])
 def execute_audit_search():
-    """Execute an audit search based on query parameters"""
+    """Execute an audit search - supports both time-based and query-based search"""
     try:
-        # Get search parameters from request
         data = request.get_json() if request.get_json() else {}
-        query = data.get('query', '').strip()
         
-        if not query:
-            return jsonify({'error': 'Query is required'}), 400
-        
-        # Initialize the search service
         service = AuditSearchService(current_app)
         
-        # Execute the search
-        results = service.search(
-            query=query,
-            state=data.get('state'),
-            start_date=data.get('start_date'),
-            num_results=data.get('num_results', 10)
-        )
+        query = data.get('query', '').strip() if data.get('query') else None
+        days_back = data.get('days_back')
         
-        return jsonify(results)
+        if query:
+            results = service.search(
+                query=query,
+                state=data.get('state'),
+                start_date=data.get('start_date'),
+                num_results=data.get('num_results', 10)
+            )
+            return jsonify(results)
+        elif days_back:
+            results = service.search_and_classify(days_back=int(days_back))
+            
+            audit_count = sum(1 for r in results if r.get('ai_classification', {}).get('is_medicaid_audit'))
+            duplicate_count = sum(1 for r in results if r.get('is_duplicate'))
+            error_count = sum(1 for r in results if not r.get('ai_classification', {}).get('success', True))
+            
+            return jsonify({
+                'success': True,
+                'results': results,
+                'count': len(results),
+                'stats': {
+                    'total': len(results),
+                    'audits': audit_count,
+                    'duplicates': duplicate_count,
+                    'errors': error_count
+                }
+            })
+        else:
+            return jsonify({'error': 'Either query or days_back parameter is required'}), 400
         
     except Exception as e:
         logging.error(f"Error executing audit search: {e}")
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 @scraping_bp.route('/api/queue/add', methods=['POST'])
 def add_to_scraping_queue():
