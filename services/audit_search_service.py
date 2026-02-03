@@ -1,4 +1,5 @@
 # services/audit_search_service.py
+import logging
 import threading
 from datetime import datetime
 from scraper.search import MedicaidAuditSearcher
@@ -6,11 +7,80 @@ from scraper.classifier import MedicaidAuditClassifier
 from models import Report, ScrapingQueue, SearchHistory
 from app import db
 
+logger = logging.getLogger(__name__)
+
 
 class AuditSearchService:
-    def __init__(self):
+    """Service for searching and managing audit report discovery."""
+    
+    def __init__(self, app=None):
+        """Initialize the service. App parameter is optional for Flask context."""
+        self.app = app
         self.searcher = MedicaidAuditSearcher()
         self.classifier = MedicaidAuditClassifier()
+    
+    def get_classifier_status(self):
+        """Get the current status of the classifier service."""
+        try:
+            return {
+                'available': True,
+                'classifier_type': 'MedicaidAuditClassifier',
+                'searcher_type': 'MedicaidAuditSearcher',
+                'status': 'ready'
+            }
+        except Exception as e:
+            logger.error(f"Error getting classifier status: {e}")
+            return {
+                'available': False,
+                'error': str(e),
+                'status': 'error'
+            }
+    
+    def search(self, query, state=None, start_date=None, num_results=10):
+        """
+        Execute a search for audit reports.
+        
+        Args:
+            query: Search query string
+            state: Optional state filter
+            start_date: Optional start date filter
+            num_results: Maximum number of results
+            
+        Returns:
+            Dict with search results and metadata
+        """
+        try:
+            results = self.searcher.search_by_query(
+                query=query,
+                state=state,
+                start_date=start_date,
+                max_results=num_results
+            )
+            
+            classified_results = self.classifier.classify_batch(results)
+            
+            for result in classified_results:
+                result['is_duplicate'] = self._check_duplicate(result.get('url', ''))
+                if result['is_duplicate']:
+                    result['duplicate_report'] = self._get_duplicate_info(result['url'])
+            
+            self._save_search_history(len(classified_results), query=query)
+            
+            return {
+                'success': True,
+                'results': classified_results,
+                'count': len(classified_results),
+                'query': query
+            }
+            
+        except Exception as e:
+            logger.error(f"Search error: {e}")
+            return {
+                'success': False,
+                'error': str(e),
+                'results': [],
+                'count': 0
+            }
         
     def search_and_classify(self, days_back=30):
         """Execute search with AI classification."""
@@ -165,10 +235,16 @@ class AuditSearchService:
         thread.daemon = True
         thread.start()
     
-    def _save_search_history(self, results_count, days_back):
+    def _save_search_history(self, results_count, days_back=None, query=None):
         """Save search to history."""
+        search_params = {}
+        if days_back is not None:
+            search_params['days_back'] = days_back
+        if query is not None:
+            search_params['query'] = query
+            
         history = SearchHistory(
-            search_params={'days_back': days_back},
+            search_params=search_params,
             results_count=results_count
         )
         db.session.add(history)

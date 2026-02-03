@@ -83,23 +83,41 @@ def queue_review():
 
 @scraping_bp.route('/api/queue/approve', methods=['POST'])
 def approve_queue_items():
-    """Approve queue items for processing"""
+    """Approve queue items for processing with new ingestion pipeline"""
     try:
         data = request.get_json() if request.get_json() else {}
         item_ids = data.get('item_ids', [])
+        run_summary = data.get('run_summary', True)
+        run_embeddings = data.get('run_embeddings', True)
+        ai_provider = data.get('ai_provider', 'openai')
         
         if not item_ids:
             return jsonify({'error': 'No items to approve'}), 400
         
-        # Update status of selected items
         updated_count = ScrapingQueue.query.filter(
             ScrapingQueue.id.in_(item_ids)
         ).update(
-            {'status': 'approved', 'user_override': True},
+            {'status': 'pending', 'user_override': True},
             synchronize_session=False
         )
         
+        for item_id in item_ids:
+            item = ScrapingQueue.query.get(item_id)
+            if item and item.document_metadata:
+                item.document_metadata['ai_provider'] = ai_provider
+                item.document_metadata['run_summary'] = run_summary
+                item.document_metadata['run_embeddings'] = run_embeddings
+            elif item:
+                item.document_metadata = {
+                    'ai_provider': ai_provider,
+                    'run_summary': run_summary,
+                    'run_embeddings': run_embeddings
+                }
+        
         db.session.commit()
+        
+        service = AuditSearchService()
+        service._start_background_processing()
         
         return jsonify({
             'success': True,

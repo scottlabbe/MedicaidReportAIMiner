@@ -89,6 +89,40 @@ class MedicaidAuditSearcher:
        # Accept if from .gov and mentions Medicaid
        return True
    
+   def search_by_query(self, query: str, state: str = None, start_date: str = None, max_results: int = 10) -> List[Dict[str, Any]]:
+       """
+       Search for audit reports by custom query.
+       
+       Args:
+           query: User-provided search query
+           state: Optional state filter
+           start_date: Optional start date filter
+           max_results: Maximum number of results to return
+           
+       Returns:
+           List of search results with PDF information
+       """
+       # Build the full query with site restrictions
+       base_query = self.build_query()
+       full_query = f"{base_query} {query}"
+       
+       if state:
+           full_query = f"{full_query} {state}"
+       
+       # Calculate date restriction from start_date if provided
+       date_restrict = None
+       if start_date:
+           try:
+               from datetime import datetime
+               start_dt = datetime.strptime(start_date, "%Y-%m-%d")
+               days_back = (datetime.now() - start_dt).days
+               date_restrict = f"d{days_back}" if days_back > 0 else None
+           except (ValueError, TypeError):
+               pass  # Skip date restriction if format is invalid
+       
+       console.print(f"[bold blue]Search Query:[/bold blue] {full_query}")
+       return self._execute_search(full_query, date_restrict, max_results)
+   
    def search(self, days_back: int = 30, max_results: int = 50) -> List[Dict[str, Any]]:
     """
     Search for Medicaid audit PDFs from the last N days.
