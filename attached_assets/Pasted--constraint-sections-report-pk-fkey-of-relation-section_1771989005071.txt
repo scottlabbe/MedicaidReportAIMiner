@@ -1,0 +1,347 @@
+:  constraint "sections_report_pk_fkey" of relation "sections" does not exist
+ERROR:  constraint "scraping_queue_report_id_fkey" of relation "scraping_queue" does not exist
+ERROR:  constraint "report_keywords_association_report_id_fkey" of relation "report_keywords_association" does not exist
+ERROR:  constraint "report_keywords_association_keyword_id_fkey" of relation "report_keywords_association" does not exist
+ERROR:  constraint "recommendations_report_id_fkey" of relation "recommendations" does not exist
+ERROR:  constraint "recommendations_related_finding_id_fkey" of relation "recommendations" does not exist
+ERROR:  constraint "objectives_report_id_fkey" of relation "objectives" does not exist
+ERROR:  constraint "findings_report_id_fkey" of relation "findings" does not exist
+ERROR:  constraint "entity_anchors_report_pk_fkey" of relation "entity_anchors" does not exist
+ERROR:  constraint "entity_anchors_chunk_id_fkey" of relation "entity_anchors" does not exist
+ERROR:  constraint "entity_anchors_block_id_fkey" of relation "entity_anchors" does not exist
+ERROR:  constraint "duplicate_checks_queue_item_id_fkey" of relation "duplicate_checks" does not exist
+ERROR:  constraint "duplicate_checks_existing_report_id_fkey" of relation "duplicate_checks" does not exist
+ERROR:  constraint "chunks_section_id_fkey" of relation "chunks" does not exist
+ERROR:  constraint "chunks_report_pk_fkey" of relation "chunks" does not exist
+ERROR:  constraint "chunks_block_id_fkey" of relation "chunks" does not exist
+ERROR:  constraint "chat_feedback_retrieval_id_fkey" of relation "chat_feedback" does not exist
+ERROR:  constraint "blocks_section_id_fkey" of relation "blocks" does not exist
+ERROR:  constraint "blocks_report_pk_fkey" of relation "blocks" does not exist
+ERROR:  constraint "ai_processing_logs_report_id_fkey" of relation "ai_processing_logs" does not exist
+ERROR:  index "idx_keyword_mappings_variation" does not exist
+ERROR:  index "idx_keyword_mappings_slug" does not exist
+ERROR:  index "idx_keyword_mappings_popularity" does not exist
+ERROR:  constraint "unique_variation_mapping" of relation "keyword_mappings" does not exist
+ERROR:  constraint "sections_pkey" of relation "sections" does not exist
+ERROR:  constraint "search_history_pkey" of relation "search_history" does not exist
+ERROR:  constraint "scraping_queue_url_key" of relation "scraping_queue" does not exist
+ERROR:  constraint "scraping_queue_pkey" of relation "scraping_queue" does not exist
+ERROR:  constraint "retrieval_results_pkey" of relation "retrieval_results" does not exist
+ERROR:  cannot drop constraint reports_pkey on table public.reports because other objects depend on it
+DETAIL:  constraint report_keywords_report_id_reports_id_fk on table public.report_keywords depends on index public.reports_pkey
+constraint report_programs_report_id_reports_id_fk on table public.report_programs depends on index public.reports_pkey
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+ERROR:  constraint "reports_file_hash_key" of relation "reports" does not exist
+ERROR:  constraint "reports_content_sha256_unique" of relation "reports" does not exist
+ERROR:  constraint "report_keywords_association_pkey" of relation "report_keywords_association" does not exist
+ERROR:  constraint "recommendations_pkey" of relation "recommendations" does not exist
+ERROR:  constraint "rag_config_pkey" of relation "rag_config" does not exist
+ERROR:  constraint "objectives_pkey" of relation "objectives" does not exist
+ERROR:  cannot drop constraint keywords_pkey on table public.keywords because other objects depend on it
+DETAIL:  constraint keyword_themes_keyword_id_keywords_id_fk on table public.keyword_themes depends on index public.keywords_pkey
+constraint report_keywords_keyword_id_keywords_id_fk on table public.report_keywords depends on index public.keywords_pkey
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+ERROR:  constraint "keywords_keyword_text_key" of relation "keywords" does not exist
+ERROR:  constraint "keyword_mappings_slug_key" of relation "keyword_mappings" does not exist
+ERROR:  constraint "keyword_mappings_pkey" of relation "keyword_mappings" does not exist
+ERROR:  constraint "findings_pkey" of relation "findings" does not exist
+ERROR:  constraint "entity_anchors_pkey" of relation "entity_anchors" does not exist
+ERROR:  constraint "duplicate_checks_pkey" of relation "duplicate_checks" does not exist
+ERROR:  constraint "chunks_pkey" of relation "chunks" does not exist
+ERROR:  constraint "chat_feedback_pkey" of relation "chat_feedback" does not exist
+ERROR:  constraint "blocks_pkey" of relation "blocks" does not exist
+ERROR:  constraint "ai_processing_logs_pkey" of relation "ai_processing_logs" does not exist
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+DROP TABLE
+DROP SEQUENCE
+DROP TABLE
+DROP SEQUENCE
+DROP TABLE
+DROP TABLE
+DROP SEQUENCE
+ERROR:  cannot drop table public.reports because other objects depend on it
+DETAIL:  constraint report_keywords_report_id_reports_id_fk on table public.report_keywords depends on table public.reports
+constraint report_programs_report_id_reports_id_fk on table public.report_programs depends on table public.reports
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP TABLE
+DROP SEQUENCE
+DROP TABLE
+DROP TABLE
+DROP SEQUENCE
+DROP TABLE
+DROP SEQUENCE
+ERROR:  cannot drop table public.keywords because other objects depend on it
+DETAIL:  constraint keyword_themes_keyword_id_keywords_id_fk on table public.keyword_themes depends on table public.keywords
+constraint report_keywords_keyword_id_keywords_id_fk on table public.report_keywords depends on table public.keywords
+HINT:  Use DROP ... CASCADE to drop the dependent objects too.
+DROP SEQUENCE
+DROP TABLE
+DROP SEQUENCE
+DROP TABLE
+DROP TABLE
+DROP SEQUENCE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP TABLE
+DROP SEQUENCE
+DROP TABLE
+DROP EXTENSION
+DROP EXTENSION
+CREATE EXTENSION
+COMMENT
+CREATE EXTENSION
+COMMENT
+SET
+SET
+CREATE TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+CREATE TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+ERROR:  relation "keywords" already exists
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+CREATE TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+ERROR:  relation "reports" already exists
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+CREATE TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+CREATE SEQUENCE
+ALTER SEQUENCE
+CREATE TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+ALTER TABLE
+COPY 111
+COPY 4612
+COPY 0
+COPY 1890
+COPY 0
+COPY 0
+COPY 636
+COPY 810
+ERROR:  column "keyword_text" of relation "keywords" does not exist
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "1"
+LINE 1: 1 medicaid
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "5"
+LINE 1: 5 6 to determine whether the Health and Human Services Commi...
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "1"
+LINE 1: 1 1 1 1 2025-09-20 02:48:01.405514 2025-09-20 02:48:01.40551...
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "17"
+LINE 1: 17 6 The Commission should continue to implement its perform...
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "ensure"
+LINE 1: ensure the CPSP section is consistently applied in reviews a...
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "coordinate"
+LINE 1: coordinate with local health jurisdictions to promote CPSP p...
+        ^
+ERROR:  syntax error at or near "implement"
+LINE 1: implement policies to ensure policies/standards are complete...
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "Implementation"
+LINE 1: Implementation Date: 12/2024. 
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "Implementation"
+LINE 1: Implementation Date: 08/2024. 
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "Implementation"
+LINE 1: Implementation Date: 08/2024. 
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "improve"
+LINE 1: improve annual redetermination processes and pursue recovery...
+        ^
+ERROR:  syntax error at or near "implement"
+LINE 1: implement automated notifications and systematic tracking to...
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "deactivate"
+LINE 1: deactivate eligibility when appropriate. 
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "verify"
+LINE 1: verify and adjust participant records and recover overpaymen...
+        ^
+ERROR:  syntax error at or near "ensure"
+LINE 1: ensure reviews occur in a timely manner;
+        ^
+ERROR:  syntax error at or near "continue"
+LINE 1: continue vendor collaboration and implement systematic track...
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "pursue"
+LINE 1: pursue recoupment as feasible. 
+        ^
+ERROR:  syntax error at or near "require"
+LINE 1: require newly added MCOs to conduct parity analyses;
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "conduct"
+LINE 1: conduct timely follow-up with MCOs. 
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "322"
+LINE 1: 322 49 2. improve its oversight and monitoring of providers;
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "323"
+LINE 1: 323 49 3. work with providers to improve their facilities, s...
+        ^
+ERROR:  syntax error at or near "recover"
+LINE 1: recover identified overpayments;
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "and"
+LINE 1: and ensure hospitals take steps to correct ongoing billing e...
+        ^
+ERROR:  syntax error at or near "cost"
+LINE 1: cost-sharing reimbursement rules for Part C claims;
+        ^
+ERROR:  syntax error at or near "that"
+LINE 1: that Part C benefits must be exhausted prior to billing Medi...
+        ^
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+backslash commands are restricted; only \unrestrict is allowed
+ERROR:  syntax error at or near "and"
+LINE 1: and to include all CARCs on Part C Plan EOBs. 
+        ^
+ERROR:  syntax error at or near "improve"
+LINE 1: improve its oversight and monitoring of all providers;
+        ^
+backslash commands are r
