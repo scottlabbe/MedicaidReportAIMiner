@@ -2,7 +2,7 @@ modules = ["python-3.11", "postgresql-16"]
 
 [nix]
 channel = "stable-24_05"
-packages = ["cargo", "freetype", "gumbo", "harfbuzz", "jbig2dec", "libiconv", "libjpeg_turbo", "libxcrypt", "libyaml", "mupdf", "openjpeg", "openssl", "postgresql", "rapidfuzz-cpp", "rustc", "swig", "taskflow", "xcbuild"]
+packages = ["cargo", "freetype", "gumbo", "harfbuzz", "jbig2dec", "libiconv", "libjpeg_turbo", "libxcrypt", "libyaml", "mupdf", "openjpeg", "openssl", "postgresql", "rapidfuzz-cpp", "rustc", "swig", "taskflow", "xcbuild", "postgresql_16"]
 
 [deployment]
 deploymentTarget = "autoscale"
