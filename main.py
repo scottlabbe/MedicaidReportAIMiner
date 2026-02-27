@@ -19,7 +19,7 @@ from routes import (
 )
 
 # Setup logging
-logging.basicConfig(level=logging.DEBUG)
+logging.basicConfig(level=logging.INFO)
 
 # Register all blueprints
 app.register_blueprint(main_bp)
@@ -30,4 +30,4 @@ app.register_blueprint(scraping_bp)
 app.register_blueprint(rag_bp)
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="127.0.0.1", port=5000, debug=True)

@@ -116,7 +116,7 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
         Your task is to extract specific data points from the provided report text and format them according to the specified schema.
         Focus on accuracy and be as detailed as possible. If some information is not present in the text, leave those fields empty or null.
         
-        Always generate a potential_objective_summary that builds on the reportt objectives of the audit for future audits in a concise paragraph.
+        Always generate a potential_objective_summary that builds on the report objectives of the audit for future audits in a concise paragraph.
         """
 
         # Prepare the user prompt
@@ -230,7 +230,7 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
                               output_cost=output_cost,
                               total_cost=total_cost,
                               processing_time_ms=processing_time,
-                              extraction_status="SUCCESS")
+                              extraction_status="completed")
         
         # Log successful extraction with full details
         TokenUsageLogger.log_extraction(
@@ -269,7 +269,7 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
                               output_cost=0.0,
                               total_cost=0.0,
                               processing_time_ms=processing_time,
-                              extraction_status="FAILURE",
+                              extraction_status="failed",
                               error_details=str(e))
         
         # Log the failure

@@ -142,9 +142,9 @@ uploads/
 temp_pdfs/
 
 # Replit specific files
-.replit - 
-.replit.nix - 
-replit.md 
+.replit
+replit.nix
+replit.md
 
 # AI model cache files
 .cache/
@@ -167,6 +167,10 @@ logs/
 # Backup files
 *.bak
 *.backup
+*.dump
+
+# Development artifacts
+attached_assets/
 
 # IDE and editor files
 *.swp

@@ -50,7 +50,7 @@ class TokenUsageLogger:
             "report_title": report_title
         }
         
-        if status == "SUCCESS":
+        if status.upper() == "SUCCESS":
             # Log successful extraction with full details
             logger.info(
                 f"AI Extraction Complete | Provider: {provider} | Model: {model} | "

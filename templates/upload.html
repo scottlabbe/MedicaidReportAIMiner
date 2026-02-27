@@ -121,12 +121,14 @@
                         <hr class="my-3">
                         
                         <div class="row">
-                            <div class="col-md-6">
-                                <label for="aiModel" class="form-label">AI Model for Summary:</label>
-                                <select class="form-select form-select-sm" id="aiModel" name="ai_model">
-                                    <option value="openai" selected>OpenAI (GPT-4.1-nano)</option>
-                                    <option value="gemini" disabled>Google Gemini (Coming Soon)</option>
+                            <div class="col-md-8">
+                                <label for="aiProviderModel" class="form-label">AI Provider & Model for Summary:</label>
+                                <select class="form-select form-select-sm" id="aiProviderModel" name="ai_provider_model">
+                                    <option value="openai_gpt5" selected>OpenAI GPT-5-nano (Recommended)</option>
+                                    <option value="openai_gpt41">OpenAI GPT-4.1-nano (Legacy)</option>
+                                    <option value="gemini">Google Gemini 2.5-flash</option>
                                 </select>
+                                <div class="form-text">Model choice applies only to summary extraction. Embeddings always use the configured embedding model.</div>
                             </div>
                         </div>
                     </div>

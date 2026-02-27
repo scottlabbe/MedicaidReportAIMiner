@@ -37,7 +37,10 @@ def get_embedding(text: str, model: Optional[str] = None) -> List[float]:
         model = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
     
     try:
-        client = OpenAI()
+        api_key = os.getenv("OPENAI_API_KEY")
+        if not api_key:
+            raise ValueError("OPENAI_API_KEY environment variable is not set. Required for embedding generation.")
+        client = OpenAI(api_key=api_key)
         text_preview = text[:50] + "..." if len(text) > 50 else text
         logger.debug(f"[EMBEDDER] Generating embedding for text: {text_preview}")
         response = client.embeddings.create(
@@ -77,7 +80,10 @@ def batch_generate_embeddings(
     embeddings = []
     failed_indices = []
     failure_count = 0
-    client = OpenAI()
+    api_key = os.getenv("OPENAI_API_KEY")
+    if not api_key:
+        raise ValueError("OPENAI_API_KEY environment variable is not set. Required for embedding generation.")
+    client = OpenAI(api_key=api_key)
     
     dim = EMBEDDING_DIMS.get(model, 1536)
     
@@ -150,7 +156,7 @@ def upsert_chunks_with_embeddings(
             embedding_version=1
         )
         db_session.add(rag_config)
-        db_session.commit()
+        db_session.flush()
     
     embedding_model = os.getenv("EMBEDDING_MODEL", "text-embedding-3-small")
     
@@ -203,7 +209,6 @@ def upsert_chunks_with_embeddings(
     )
     
     db_session.execute(stmt)
-    db_session.commit()
     
     logger.info(f"[EMBEDDER] Successfully upserted {len(chunks_to_insert)} chunks with embeddings to database")
     return len(chunks_to_insert)

@@ -14,10 +14,43 @@ from utils.pdf_utils import (extract_text_from_pdf_memory,
                              extract_keywords_from_pdf_metadata_memory,
                              process_keywords, process_uploaded_file_memory)
 from utils.ai_extraction import extract_data_with_openai
-from utils.db_utils import check_duplicate_report, save_report_to_db, update_report_in_db
+from utils.db_utils import check_duplicate_report, update_report_in_db
 from sqlalchemy import asc, desc, func, or_, select
 
 report_bp = Blueprint('report', __name__)
+
+
+def _parse_ai_selection(form_data):
+    """
+    Parse provider/model selection from forms.
+
+    Supports:
+    - New combined field: ai_provider_model (e.g. openai_gpt5, openai_gpt41, gemini)
+    - Legacy fields: ai_provider, ai_model
+    """
+    selection = form_data.get('ai_provider_model')
+    if selection == 'openai_gpt41':
+        return ('openai', 'gpt-4.1-nano')
+    if selection == 'gemini':
+        return ('gemini', None)
+    if selection == 'openai_gpt5':
+        return ('openai', 'gpt-5-nano')
+
+    ai_provider = form_data.get('ai_provider')
+    ai_model = form_data.get('ai_model')
+
+    # Legacy compatibility: ui previously used ai_model=openai|gemini as provider selector.
+    if ai_provider is None and ai_model in ('openai', 'gemini'):
+        ai_provider = ai_model
+        ai_model = None
+
+    ai_provider = ai_provider or 'openai'
+    if ai_provider == 'openai':
+        ai_model = ai_model or 'gpt-5-nano'
+    else:
+        ai_model = None
+
+    return (ai_provider, ai_model)
 
 
 @report_bp.route('/parse-review', methods=['GET', 'POST'])
@@ -70,7 +103,7 @@ def upload():
             flash('No files selected', 'danger')
             return redirect(request.url)
 
-        ai_provider = request.form.get('ai_model', 'openai')
+        ai_provider, ai_model = _parse_ai_selection(request.form)
         run_summary = request.form.get('run_summary', 'true') == 'true'
         run_embeddings = request.form.get('run_embeddings', 'true') == 'true'
         force_update = request.form.get('force_update', 'false') == 'true'
@@ -104,6 +137,7 @@ def upload():
                     run_summary=run_summary,
                     run_embeddings=run_embeddings,
                     ai_provider=ai_provider,
+                    ai_model=ai_model,
                     force_update=force_update,
                     allow_missing_only=allow_missing_only
                 )
@@ -262,7 +296,7 @@ def upload_queue():
             flash('No files selected', 'danger')
             return redirect(request.url)
 
-        ai_model = request.form.get('ai_model', 'openai')
+        ai_provider, ai_model = _parse_ai_selection(request.form)
 
         upload_results = []
 
@@ -324,7 +358,9 @@ def upload_queue():
                         'file_hash': file_hash,
                         'upload_source': 'manual_upload',
                         'original_filename': file.filename,
-                        'file_content': file_content.hex()
+                        'file_content': file_content.hex(),
+                        'ai_provider': ai_provider,
+                        'ai_model': ai_model
                     },
                     ai_classification={
                         'is_medicaid_audit': True,
@@ -373,7 +409,7 @@ def upload_queue():
 
 @report_bp.route('/review/<temp_id>', methods=['GET', 'POST'])
 def review(temp_id):
-    """Page for reviewing and editing extracted data"""
+    """Legacy review route kept for backwards compatibility (ingestion disabled)."""
     # Get extraction data from session
     extraction_data = current_app.config.get(f'temp_extraction_{temp_id}')
 
@@ -386,29 +422,14 @@ def review(temp_id):
     file_metadata = extraction_data['file_metadata']
 
     if request.method == 'POST':
-        try:
-            # Get updated data from form
-            updated_data = request.form.get('report_data')
-            if not updated_data:
-                raise ValueError("No report data provided")
-
-            # Parse JSON data
-            updated_data = json.loads(updated_data)
-
-            # Save to database
-            report = save_report_to_db(updated_data, file_metadata, ai_log)
-
-            # Clean up temp data
-            del current_app.config[f'temp_extraction_{temp_id}']
-
-            flash('Report saved successfully!', 'success')
-            return redirect(
-                url_for('report.report_detail', report_id=report.id))
-
-        except Exception as e:
-            flash(f'Error saving report: {str(e)}', 'danger')
-            logging.error(f"Error saving report: {str(e)}")
-            return redirect(request.url)
+        message = (
+            "Legacy review ingestion is disabled. "
+            "Use /upload so all writes go through the unified ingestion pipeline."
+        )
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'error': message}), 410
+        flash(message, 'warning')
+        return redirect(url_for('report.upload'))
 
     # GET request - show review form
     return render_template('review.html',
@@ -549,7 +570,7 @@ def report_edit(report_id):
             updated_data = json.loads(updated_data)
 
             # Update report in database
-            update_report_in_db(report, updated_data)
+            update_report_in_db(report.id, updated_data)
 
             flash('Report updated successfully!', 'success')
             return redirect(
@@ -569,18 +590,28 @@ def report_edit(report_id):
         report.state,
         "audit_organization":
         report.audit_organization,
+        "publication_year":
+        report.publication_year,
+        "publication_month":
+        report.publication_month,
+        "publication_day":
+        report.publication_day,
         "overall_conclusion":
         report.overall_conclusion,
-        "findings": [{
-            "text": f.finding_text
-        } for f in report.findings],
-        "recommendations": [{
-            "text": r.recommendation_text
-        } for r in report.recommendations],
-        "objectives": [{
-            "text": o.objective_text
-        } for o in report.objectives],
-        "keywords": [k.keyword_text for k in report.keywords]
+        "llm_insight":
+        report.llm_insight,
+        "potential_objective_summary":
+        report.potential_objective_summary,
+        "original_report_source_url":
+        report.original_report_source_url,
+        "audit_scope":
+        report.audit_scope,
+        "findings": [f.finding_text for f in report.findings],
+        "recommendations": [r.recommendation_text for r in report.recommendations],
+        "objectives": [o.objective_text for o in report.objectives],
+        # Include both keys for template compatibility during transition.
+        "keywords": [k.keyword_text for k in report.keywords],
+        "extracted_keywords": [k.keyword_text for k in report.keywords]
     }
 
     # Get AI processing log if exists

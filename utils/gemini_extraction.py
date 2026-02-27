@@ -160,7 +160,7 @@ def extract_data_with_gemini(pdf_text: str, api_key: str) -> tuple[ReportData, A
             output_cost=output_cost,
             total_cost=total_cost,
             processing_time_ms=processing_time,
-            extraction_status="success",
+            extraction_status="completed",
             error_details=None
         )
         
@@ -221,23 +221,8 @@ def extract_data_with_gemini(pdf_text: str, api_key: str) -> tuple[ReportData, A
             error_details=error_message
         )
         
-        # Return minimal report data with fallbacks to prevent data loss
-        fallback_report = ReportData(
-            report_title="Failed to extract title",
-            audit_organization="Failed to extract organization", 
-            publication_year=datetime.now().year,
-            publication_month=1,
-            publication_day=None,
-            overall_conclusion=None,
-            llm_insight="Extraction failed - please review manually",
-            potential_objective_summary=None,
-            original_report_source_url=None,
-            state="US",  # Required field fallback
-            audit_scope="Extraction failed - please review manually",  # Required field fallback
-            extracted_keywords=[]
-        )
-        
-        return fallback_report, extraction_log
+        # Raise so the caller knows extraction failed (matches OpenAI error behavior)
+        raise ValueError(f"Failed to extract data with Gemini: {error_message}")
 
 def estimate_tokens(text: str) -> int:
     """

@@ -61,12 +61,13 @@
                     </div>
                     
                     <div class="mb-4">
-                        <label for="aiModel" class="form-label">Select AI Model for Extraction:</label>
-                        <select class="form-select" id="aiModel" name="ai_model">
-                            <option value="openai" selected>OpenAI (GPT-4.1-nano)</option>
-                            <option value="gemini" disabled>Google Gemini (Coming Soon)</option>
+                        <label for="aiProviderModel" class="form-label">Select AI Provider & Model for Extraction:</label>
+                        <select class="form-select" id="aiProviderModel" name="ai_provider_model">
+                            <option value="openai_gpt5" selected>OpenAI GPT-5-nano (Recommended)</option>
+                            <option value="openai_gpt41">OpenAI GPT-4.1-nano (Legacy)</option>
+                            <option value="gemini">Google Gemini 2.5-flash</option>
                         </select>
-                        <div class="form-text">Choose the AI model to extract structured data from your PDFs.</div>
+                        <div class="form-text">This preference is saved with the queue item and used when processing starts.</div>
                     </div>
                     
                     <div class="d-grid gap-2">

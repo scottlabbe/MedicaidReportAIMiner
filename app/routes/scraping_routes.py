@@ -217,34 +217,36 @@ def scraping_queue_status():
 
 @scraping_bp.route('/api/duplicates/<path:url>')
 def check_audit_duplicates(url):
-    """Check if URL has been seen before and mark it"""
+    """Check if URL already exists in reports or the scraping queue"""
     try:
-        # Check existing duplicate records
-        existing = DuplicateCheck.query.filter_by(url=url).first()
-        
-        if existing:
-            # URL has been seen before
-            existing.check_count += 1
-            db.session.commit()
-            
+        from models import Report
+
+        # Check if URL exists as a report source URL
+        existing_report = Report.query.filter_by(
+            original_report_source_url=url
+        ).first()
+
+        if existing_report:
             return jsonify({
                 'is_duplicate': True,
-                'check_count': existing.check_count,
-                'first_seen': existing.first_seen.isoformat() if existing.first_seen else None,
-                'last_seen': existing.last_seen.isoformat() if existing.last_seen else None
+                'source': 'report',
+                'report_id': existing_report.id,
+                'report_title': existing_report.report_title,
             })
-        else:
-            # New URL - record it
-            new_check = DuplicateCheck(url=url)
-            db.session.add(new_check)
-            db.session.commit()
-            
+
+        # Check if URL is already in the scraping queue
+        existing_queue = ScrapingQueue.query.filter_by(url=url).first()
+
+        if existing_queue:
             return jsonify({
-                'is_duplicate': False,
-                'check_count': 1,
-                'first_seen': new_check.first_seen.isoformat() if new_check.first_seen else None
+                'is_duplicate': True,
+                'source': 'queue',
+                'queue_id': existing_queue.id,
+                'status': existing_queue.status,
             })
-            
+
+        return jsonify({'is_duplicate': False})
+
     except Exception as e:
         logging.error(f"Error checking duplicate for URL: {url} - {e}")
         return jsonify({'error': str(e)}), 500

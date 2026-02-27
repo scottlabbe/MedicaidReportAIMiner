@@ -212,12 +212,35 @@ def update_report_in_db(report_id, updated_data):
         if not report:
             raise ValueError(f"Report with ID {report_id} not found")
 
-        # Update main report fields
+        # Update main report fields.
+        # Support both:
+        # - nested payload: {"report": {...}}
+        # - flat payload from review form: {"report_title": "...", ...}
+        editable_report_fields = {
+            'report_title',
+            'audit_organization',
+            'publication_year',
+            'publication_month',
+            'publication_day',
+            'overall_conclusion',
+            'llm_insight',
+            'potential_objective_summary',
+            'original_report_source_url',
+            'state',
+            'audit_scope',
+        }
         report_data = updated_data.get('report', {})
+        if not report_data:
+            report_data = {
+                key: updated_data[key]
+                for key in editable_report_fields
+                if key in updated_data
+            }
+
         if report_data:
             logging.info(f"Updating {len(report_data)} main report fields")
             for key, value in report_data.items():
-                if hasattr(report, key):
+                if key in editable_report_fields and hasattr(report, key):
                     setattr(report, key, value)
                     logging.debug(f"Updated field {key}")
                 else:
@@ -284,8 +307,13 @@ def update_report_in_db(report_id, updated_data):
                     db.session.add(recommendation)
 
         # Update keywords - with many-to-many relationship
+        keywords_data = None
         if 'keywords' in updated_data:
             keywords_data = updated_data['keywords']
+        elif 'extracted_keywords' in updated_data:
+            keywords_data = updated_data['extracted_keywords']
+
+        if keywords_data is not None:
             logging.info(f"Updating {len(keywords_data)} keywords")
 
             # Clear existing keyword associations

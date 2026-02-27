@@ -1,6 +1,6 @@
 from datetime import datetime
 from app import db
-from sqlalchemy import Column, Integer, String, Text, Boolean, Float, Date, ForeignKey, DateTime, Table, BigInteger, CheckConstraint
+from sqlalchemy import Column, Integer, String, Text, Boolean, Float, Date, ForeignKey, DateTime, Table, BigInteger, CheckConstraint, Index
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from pgvector.sqlalchemy import Vector
@@ -16,6 +16,14 @@ report_keywords_association = Table(
 
 class Report(db.Model):
     __tablename__ = 'reports'
+    __table_args__ = (
+        CheckConstraint(
+            "(status <> 'ready') OR (COALESCE(has_summary, FALSE) AND COALESCE(has_embeddings, FALSE))",
+            name='ck_reports_ready_requires_complete_pipelines',
+        ),
+        Index('ix_reports_content_sha256', 'content_sha256'),
+        Index('ix_reports_original_report_source_url', 'original_report_source_url'),
+    )
     
     id = Column(Integer, primary_key=True)
     report_title = Column(String(255), nullable=False)

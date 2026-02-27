@@ -109,7 +109,6 @@ def upsert_blocks(db_session: Session, blocks: List[Dict[str, Any]]) -> int:
         db_session.bulk_update_mappings(Block, blocks_to_update)
         logger.debug(f"Bulk updated {len(blocks_to_update)} existing blocks")
     
-    db_session.commit()
     logger.info(f"Upserted {len(blocks)} blocks ({len(blocks_to_insert)} new, {len(blocks_to_update)} updated)")
     return len(blocks)
 
@@ -139,6 +138,5 @@ def create_default_section(db_session: Session, report_pk: int) -> str:
             heading_text="Full Document"
         )
         db_session.add(section)
-        db_session.commit()
     
     return section_id

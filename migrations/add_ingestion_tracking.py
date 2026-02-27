@@ -55,9 +55,9 @@ def populate_tracking_fields():
         has_recommendations = db.session.query(Recommendation).filter_by(report_id=report.id).first() is not None
         has_objectives = db.session.query(Objective).filter_by(report_id=report.id).first() is not None
         
-        has_ai_log = db.session.query(AIProcessingLog).filter_by(
-            report_id=report.id, 
-            extraction_status='completed'
+        has_ai_log = db.session.query(AIProcessingLog).filter(
+            AIProcessingLog.report_id == report.id,
+            AIProcessingLog.extraction_status.in_(['completed', 'SUCCESS', 'success'])
         ).first() is not None
         
         title = report.report_title or ""

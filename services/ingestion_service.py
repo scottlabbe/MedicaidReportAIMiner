@@ -15,7 +15,7 @@ import fitz
 from sqlalchemy.orm import Session
 
 from app import db
-from models import Report, Finding, Recommendation, Objective, Chunk
+from models import Report, Finding, Recommendation, Objective, Chunk, Block, Section
 
 logger = logging.getLogger(__name__)
 
@@ -66,6 +66,72 @@ class IngestionService:
     
     def __init__(self, db_session: Session = None):
         self.db_session = db_session or db.session
+
+    @staticmethod
+    def _compute_final_success(
+        run_summary: bool,
+        run_embeddings: bool,
+        needs: Dict[str, bool],
+        summary_completed: bool,
+        embeddings_completed: bool,
+    ) -> bool:
+        requested_summary = run_summary and needs["summary"]
+        requested_embeddings = run_embeddings and needs["embeddings"]
+        return (not requested_summary or summary_completed) and (
+            not requested_embeddings or embeddings_completed
+        )
+
+    @staticmethod
+    def _build_error_message(
+        run_summary: bool,
+        run_embeddings: bool,
+        needs: Dict[str, bool],
+        summary_completed: bool,
+        embeddings_completed: bool,
+    ) -> Optional[str]:
+        failed_parts = []
+        if run_summary and needs["summary"] and not summary_completed:
+            failed_parts.append("summary extraction")
+        if run_embeddings and needs["embeddings"] and not embeddings_completed:
+            failed_parts.append("embedding generation")
+        if not failed_parts:
+            return None
+        return f"Pipeline failure: {', '.join(failed_parts)}"
+
+    @staticmethod
+    def _set_publish_state(report: Report) -> None:
+        if report.has_summary and report.has_embeddings:
+            report.status = "ready"
+            report.hidden = False
+            return
+
+        report.hidden = True
+        if report.summary_status == "failed" or report.embedding_status == "failed":
+            report.status = "failed"
+        else:
+            report.status = "processing"
+
+    @staticmethod
+    def _normalize_extraction_status(status: Optional[str]) -> str:
+        normalized = (status or "").strip().lower()
+        if normalized in {"completed", "success", "succeeded"}:
+            return "completed"
+        return "failed"
+
+    def _acquire_ingestion_lock(self, content_hash: str) -> None:
+        """
+        Acquire a transaction-scoped advisory lock for this content hash.
+
+        This prevents concurrent workers from ingesting the same document at the same time.
+        Lock is released automatically on commit/rollback.
+        """
+        lock_key = int(content_hash[:16], 16)
+        if lock_key >= 2**63:
+            lock_key -= 2**64
+        self.db_session.execute(
+            db.text("SELECT pg_advisory_xact_lock(:key)"),
+            {"key": lock_key},
+        )
     
     def extract_pdf_metadata(self, file_obj, filename: str = "unknown.pdf") -> PDFMetadata:
         """
@@ -225,7 +291,7 @@ class IngestionService:
                 existing.file_size_bytes = metadata.file_size
                 updated = True
             if updated:
-                self.db_session.commit()
+                self.db_session.flush()
             return existing, False
         
         new_report = Report(
@@ -240,15 +306,16 @@ class IngestionService:
             file_size_bytes=metadata.file_size,
             original_report_source_url=source_url,
             status='ingesting',
+            hidden=True,
             has_summary=False,
             has_embeddings=False,
             summary_status='pending',
             embedding_status='pending'
         )
-        
+
         self.db_session.add(new_report)
-        self.db_session.commit()
-        
+        self.db_session.flush()
+
         return new_report, True
     
     def run_summary_extraction(
@@ -272,68 +339,121 @@ class IngestionService:
         """
         try:
             report.summary_status = 'processing'
-            self.db_session.commit()
             
             from utils.ai_extraction import extract_data_with_ai
-            
+            from models import AIProcessingLog, Keyword
+
             report_data, ai_log = extract_data_with_ai(raw_text, provider=ai_provider, model=ai_model)
-            
+
             if report_data:
-                report.report_title = report_data.get('report_title', report.report_title)
-                report.audit_organization = report_data.get('audit_organization', report.audit_organization)
-                report.publication_year = report_data.get('publication_year', report.publication_year)
-                report.publication_month = report_data.get('publication_month', report.publication_month)
-                report.publication_day = report_data.get('publication_day')
-                report.overall_conclusion = report_data.get('overall_conclusion')
-                report.state = report_data.get('state')
-                report.audit_scope = report_data.get('audit_scope')
-                report.llm_insight = report_data.get('llm_insight')
-                report.potential_objective_summary = report_data.get('potential_objective_summary')
-                
+                # Convert Pydantic model to dict for .get() access
+                data = report_data.model_dump() if hasattr(report_data, 'model_dump') else report_data
+
+                report.report_title = data.get('report_title', report.report_title)
+                report.audit_organization = data.get('audit_organization', report.audit_organization)
+                report.publication_year = data.get('publication_year', report.publication_year)
+                report.publication_month = data.get('publication_month', report.publication_month)
+                report.publication_day = data.get('publication_day')
+                report.overall_conclusion = data.get('overall_conclusion')
+                report.state = data.get('state')
+                report.audit_scope = data.get('audit_scope')
+                report.llm_insight = data.get('llm_insight')
+                report.potential_objective_summary = data.get('potential_objective_summary')
+
                 self.db_session.query(Finding).filter_by(report_id=report.id).delete()
                 self.db_session.query(Recommendation).filter_by(report_id=report.id).delete()
                 self.db_session.query(Objective).filter_by(report_id=report.id).delete()
-                
-                for finding_text in report_data.get('findings', []):
+
+                for finding_text in data.get('findings', []):
                     if isinstance(finding_text, dict):
                         finding_text = finding_text.get('finding_text', '')
                     if finding_text:
                         finding = Finding(report_id=report.id, finding_text=finding_text)
                         self.db_session.add(finding)
-                
-                for rec_text in report_data.get('recommendations', []):
+
+                for rec_text in data.get('recommendations', []):
                     if isinstance(rec_text, dict):
                         rec_text = rec_text.get('recommendation_text', '')
                     if rec_text:
                         rec = Recommendation(report_id=report.id, recommendation_text=rec_text)
                         self.db_session.add(rec)
-                
-                for obj_text in report_data.get('objectives', []):
+
+                for obj_text in data.get('objectives', []):
                     if isinstance(obj_text, dict):
                         obj_text = obj_text.get('objective_text', '')
                     if obj_text:
                         obj = Objective(report_id=report.id, objective_text=obj_text)
                         self.db_session.add(obj)
-                
+
+                # Replace keyword associations with the latest extracted set.
+                raw_keywords = data.get('extracted_keywords', []) or []
+                normalized_keywords = []
+                seen = set()
+                for keyword_text in raw_keywords:
+                    if isinstance(keyword_text, dict):
+                        keyword_text = keyword_text.get('keyword_text', '')
+                    if not keyword_text:
+                        continue
+                    cleaned = " ".join(str(keyword_text).strip().split())
+                    if not cleaned:
+                        continue
+                    dedupe_key = cleaned.casefold()
+                    if dedupe_key in seen:
+                        continue
+                    seen.add(dedupe_key)
+                    normalized_keywords.append(cleaned)
+
+                report.keywords = []
+                for keyword_text in normalized_keywords:
+                    keyword = self.db_session.query(Keyword).filter_by(
+                        keyword_text=keyword_text
+                    ).first()
+                    if not keyword:
+                        keyword = Keyword(keyword_text=keyword_text)
+                        self.db_session.add(keyword)
+                        self.db_session.flush()
+                    report.keywords.append(keyword)
+
+                # Persist AI processing log (token usage, cost tracking)
+                log_data = ai_log.model_dump() if hasattr(ai_log, 'model_dump') else ai_log
+                if isinstance(log_data, dict):
+                    ai_processing_log = AIProcessingLog(
+                        report_id=report.id,
+                        model_name=log_data.get('model_name', 'unknown'),
+                        input_tokens=log_data.get('input_tokens', 0),
+                        output_tokens=log_data.get('output_tokens', 0),
+                        total_tokens=log_data.get('total_tokens', 0),
+                        input_cost=log_data.get('input_cost', 0.0),
+                        output_cost=log_data.get('output_cost', 0.0),
+                        total_cost=log_data.get('total_cost', 0.0),
+                        processing_time_ms=log_data.get('processing_time_ms', 0),
+                        extraction_status=self._normalize_extraction_status(
+                            log_data.get('extraction_status')
+                        ),
+                        error_details=log_data.get('error_details'),
+                    )
+                    self.db_session.add(ai_processing_log)
+
                 report.has_summary = True
                 report.summary_status = 'completed'
                 report.summary_error = None
-                report.status = 'ready' if report.has_embeddings else 'processing'
-                
-                self.db_session.commit()
+                self._set_publish_state(report)
+
                 logger.info(f"Summary extraction completed for report {report.id}")
                 return True
             else:
+                report.has_summary = False
                 report.summary_status = 'failed'
                 report.summary_error = "AI extraction returned no data"
-                self.db_session.commit()
+                self._set_publish_state(report)
                 return False
                 
         except Exception as e:
             logger.error(f"Summary extraction failed for report {report.id}: {e}")
+            report.has_summary = False
             report.summary_status = 'failed'
             report.summary_error = str(e)
-            self.db_session.commit()
+            self._set_publish_state(report)
             return False
     
     def run_embedding_generation(
@@ -353,18 +473,29 @@ class IngestionService:
         """
         try:
             report.embedding_status = 'processing'
-            self.db_session.commit()
             
             from ingest.structure import extract_blocks_from_pdf, upsert_blocks, create_default_section
             from ingest.chunker import merge_and_chunk_blocks
             from ingest.embedder import upsert_chunks_with_embeddings
-            from models import Block, Chunk
-            
+
             existing_chunks = self.db_session.query(Chunk).filter(Chunk.report_pk == report.id).count()
+            existing_blocks = self.db_session.query(Block).filter(Block.report_pk == report.id).count()
+            existing_sections = self.db_session.query(Section).filter(Section.report_pk == report.id).count()
+
             if existing_chunks > 0:
                 self.db_session.query(Chunk).filter(Chunk.report_pk == report.id).delete()
-                self.db_session.commit()
-                logger.info(f"Deleted {existing_chunks} existing chunks for report {report.id}")
+            if existing_blocks > 0:
+                self.db_session.query(Block).filter(Block.report_pk == report.id).delete()
+            if existing_sections > 0:
+                self.db_session.query(Section).filter(Section.report_pk == report.id).delete()
+            if existing_chunks or existing_blocks or existing_sections:
+                logger.info(
+                    "Deleted existing RAG rows for report %s: chunks=%s blocks=%s sections=%s",
+                    report.id,
+                    existing_chunks,
+                    existing_blocks,
+                    existing_sections,
+                )
             
             section_id = create_default_section(self.db_session, report.id)
             
@@ -383,20 +514,20 @@ class IngestionService:
             if all_chunks:
                 upsert_chunks_with_embeddings(self.db_session, all_chunks)
             
-            report.has_embeddings = True
-            report.embedding_status = 'completed'
-            report.embedding_error = None
-            report.status = 'ready' if report.has_summary else 'processing'
-            
-            self.db_session.commit()
+            report.has_embeddings = bool(all_chunks)
+            report.embedding_status = 'completed' if all_chunks else 'failed'
+            report.embedding_error = None if all_chunks else "No chunks generated for embedding pipeline"
+            self._set_publish_state(report)
+
             logger.info(f"Embedding generation completed for report {report.id}")
-            return True
+            return bool(all_chunks)
             
         except Exception as e:
             logger.error(f"Embedding generation failed for report {report.id}: {e}")
+            report.has_embeddings = False
             report.embedding_status = 'failed'
             report.embedding_error = str(e)
-            self.db_session.commit()
+            self._set_publish_state(report)
             return False
     
     def ingest_pdf(
@@ -428,9 +559,12 @@ class IngestionService:
         Returns:
             IngestionResult with details of what was done
         """
+        report = None
+        is_new = False
         try:
             metadata = self.extract_pdf_metadata(file_obj, filename)
             logger.info(f"Extracted metadata for {filename}: file_hash={metadata.file_hash[:8]}, content_hash={metadata.content_hash[:8]}, pages={metadata.page_count}")
+            self._acquire_ingestion_lock(metadata.content_hash)
             
             existing_report = self.find_existing_report(metadata, source_url)
             
@@ -445,6 +579,7 @@ class IngestionService:
             logger.info(f"Determined action: {action.value}, needs_summary={needs['summary']}, needs_embeddings={needs['embeddings']}")
             
             if action == IngestionAction.SKIP_DUPLICATE:
+                self.db_session.commit()
                 return IngestionResult(
                     success=True,
                     report_id=existing_report.id if existing_report else None,
@@ -468,21 +603,57 @@ class IngestionService:
                 embeddings_completed = self.run_embedding_generation(
                     report, metadata.raw_bytes
                 )
+
+            final_success = self._compute_final_success(
+                run_summary=run_summary,
+                run_embeddings=run_embeddings,
+                needs=needs,
+                summary_completed=summary_completed,
+                embeddings_completed=embeddings_completed,
+            )
+            error_message = self._build_error_message(
+                run_summary=run_summary,
+                run_embeddings=run_embeddings,
+                needs=needs,
+                summary_completed=summary_completed,
+                embeddings_completed=embeddings_completed,
+            )
+            self._set_publish_state(report)
+            self.db_session.commit()
             
             return IngestionResult(
-                success=True,
+                success=final_success,
                 report_id=report.id,
                 action_taken=action,
                 summary_completed=summary_completed,
                 embeddings_completed=embeddings_completed,
+                error_message=error_message,
                 was_duplicate=not is_new
             )
             
         except Exception as e:
             logger.error(f"Ingestion failed for {filename}: {e}")
+            self.db_session.rollback()
+
+            if report is not None:
+                try:
+                    report = self.db_session.query(Report).get(report.id)
+                    if report is not None:
+                        report.status = 'failed'
+                        report.hidden = True
+                        if run_summary and not report.has_summary:
+                            report.summary_status = 'failed'
+                            report.summary_error = str(e)
+                        if run_embeddings and not report.has_embeddings:
+                            report.embedding_status = 'failed'
+                            report.embedding_error = str(e)
+                        self.db_session.commit()
+                except Exception:
+                    self.db_session.rollback()
+
             return IngestionResult(
                 success=False,
-                report_id=None,
+                report_id=report.id if report is not None else None,
                 action_taken=IngestionAction.RUN_BOTH,
                 error_message=str(e)
             )
@@ -530,43 +701,72 @@ class IngestionService:
                 embeddings_completed=True,
                 was_duplicate=True
             )
-        
-        summary_completed = report.has_summary
-        embeddings_completed = report.has_embeddings
-        
-        if needs_summary:
-            if raw_text is None:
-                pdf_io = io.BytesIO(raw_bytes)
-                doc = fitz.open(stream=pdf_io, filetype="pdf")
-                raw_text = ""
-                for page in doc:
-                    raw_text += page.get_text()
-                doc.close()
-            
-            summary_completed = self.run_summary_extraction(
-                report, raw_text, ai_provider, ai_model
+
+        try:
+            summary_completed = report.has_summary
+            embeddings_completed = report.has_embeddings
+
+            if needs_summary:
+                if raw_text is None:
+                    pdf_io = io.BytesIO(raw_bytes)
+                    doc = fitz.open(stream=pdf_io, filetype="pdf")
+                    raw_text = ""
+                    for page in doc:
+                        raw_text += page.get_text()
+                    doc.close()
+
+                summary_completed = self.run_summary_extraction(
+                    report, raw_text, ai_provider, ai_model
+                )
+
+            if needs_embeddings:
+                embeddings_completed = self.run_embedding_generation(
+                    report, raw_bytes
+                )
+
+            if needs_summary and needs_embeddings:
+                action = IngestionAction.RUN_BOTH
+            elif needs_summary:
+                action = IngestionAction.RUN_SUMMARY_ONLY
+            else:
+                action = IngestionAction.RUN_EMBEDDINGS_ONLY
+
+            needs = {"summary": needs_summary, "embeddings": needs_embeddings}
+            final_success = self._compute_final_success(
+                run_summary=True,
+                run_embeddings=True,
+                needs=needs,
+                summary_completed=summary_completed,
+                embeddings_completed=embeddings_completed,
             )
-        
-        if needs_embeddings:
-            embeddings_completed = self.run_embedding_generation(
-                report, raw_bytes
+            error_message = self._build_error_message(
+                run_summary=True,
+                run_embeddings=True,
+                needs=needs,
+                summary_completed=summary_completed,
+                embeddings_completed=embeddings_completed,
             )
-        
-        if needs_summary and needs_embeddings:
-            action = IngestionAction.RUN_BOTH
-        elif needs_summary:
-            action = IngestionAction.RUN_SUMMARY_ONLY
-        else:
-            action = IngestionAction.RUN_EMBEDDINGS_ONLY
-        
-        return IngestionResult(
-            success=True,
-            report_id=report_id,
-            action_taken=action,
-            summary_completed=summary_completed,
-            embeddings_completed=embeddings_completed,
-            was_duplicate=True
-        )
+            self._set_publish_state(report)
+            self.db_session.commit()
+
+            return IngestionResult(
+                success=final_success,
+                report_id=report_id,
+                action_taken=action,
+                summary_completed=summary_completed,
+                embeddings_completed=embeddings_completed,
+                error_message=error_message,
+                was_duplicate=True
+            )
+        except Exception as e:
+            self.db_session.rollback()
+            return IngestionResult(
+                success=False,
+                report_id=report_id,
+                action_taken=IngestionAction.RUN_BOTH,
+                error_message=str(e),
+                was_duplicate=True,
+            )
 
 
 def get_ingestion_service() -> IngestionService:

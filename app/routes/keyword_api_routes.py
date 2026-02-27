@@ -55,7 +55,7 @@ def api_unmatched_keywords():
     try:
         # Find keywords that exist in reports but have no mapping (or only hidden mappings)
         unmatched = db.session.query(
-            Keyword.text,
+            Keyword.keyword_text,
             func.count(Report.id).label('report_count')
         ).join(
             report_keywords_association, Keyword.id == report_keywords_association.c.keyword_id
@@ -63,14 +63,14 @@ def api_unmatched_keywords():
             Report, report_keywords_association.c.report_id == Report.id
         ).outerjoin(
             KeywordMapping, db.and_(
-                func.lower(Keyword.text) == func.lower(KeywordMapping.variation),
+                func.lower(Keyword.keyword_text) == func.lower(KeywordMapping.variation),
                 KeywordMapping.hidden == False
             )
         ).filter(
-            Report.is_hidden == False,
+            Report.hidden == False,
             KeywordMapping.id.is_(None)
         ).group_by(
-            Keyword.text
+            Keyword.keyword_text
         ).order_by(
             func.count(Report.id).desc()
         ).all()
@@ -364,8 +364,8 @@ def api_refresh_report_counts():
             ).join(
                 Keyword, report_keywords_association.c.keyword_id == Keyword.id
             ).filter(
-                func.lower(Keyword.text) == func.lower(mapping.variation),
-                Report.is_hidden == False
+                func.lower(Keyword.keyword_text) == func.lower(mapping.variation),
+                Report.hidden == False
             ).count()
             
             # Update if different

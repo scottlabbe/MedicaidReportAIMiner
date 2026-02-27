@@ -1,168 +1,198 @@
-# Medicaid Audit Report Analyzer
+# Medicaid Audit Report AI Miner
 
-A comprehensive Flask-based application for processing, analyzing, and managing audit reports with AI-powered data extraction.
+An admin tool for uploading PDF audit reports, running AI-powered extraction, managing keywords, and populating the database that powers a separate public-facing app.
 
-## 📋 Overview
+This is a single-user tool designed to run locally on your Mac, connecting to a remote Neon PostgreSQL database.
 
-The Medicaid Audit Report Analyzer is an administrative tool designed to streamline the processing of PDF audit reports from various government agencies. It combines PDF parsing techniques with AI-powered analysis to extract structured data, identify key findings and recommendations, and manage report data efficiently.
+## Overview
 
-## ✨ Key Features
+The app processes Medicaid audit report PDFs through two pipelines:
 
-### 📄 Document Processing
-- **In-memory PDF processing** for secure handling of sensitive documents
-- **Multiple parsing strategies** including PyMuPDF and Unstructured.io integration
-- **Automatic duplicate detection** using SHA-256 hashing
-- **Batch upload support** for processing multiple reports simultaneously
+1. **AI Summary Extraction** -- Uses OpenAI or Google Gemini to extract structured data (title, findings, recommendations, keywords, etc.) from report text.
+2. **RAG Embedding Generation** -- Splits documents into chunks, generates OpenAI embeddings, and stores them with pgvector for semantic search.
 
-### 🤖 AI-Powered Analysis
-- **Structured data extraction** using OpenAI GPT and Google Gemini models
-- **Automatic classification** of audit documents
-- **Entity extraction** for findings, recommendations, and objectives
-- **Cost tracking** with actual token usage monitoring
-- **Smart fallback** between AI providers for reliability
+Both pipelines share a unified ingestion service with content-hash-based deduplication.
 
-### 🔍 Search & Discovery
-- **Automated audit discovery** using Google Custom Search API
-- **AI-powered document classification** to identify relevant reports
-- **Queue management system** with review workflow
-- **Duplicate detection** across reports and processing queue
+## Features
 
-### 📊 Data Management
-- **Comprehensive keyword mapping** system with normalization
-- **SEO-friendly URL slugs** for public-facing content
-- **Report relationship tracking** between findings and recommendations
-- **Statistical analysis** of extracted data
+- **PDF upload** with in-memory processing (no files written to disk)
+- **Dual AI providers** -- OpenAI GPT or Google Gemini (selected per upload)
+- **Audit search** -- Google Custom Search API integration to discover new reports
+- **AI classification** -- Automated classification of search results as Medicaid audits
+- **Queue management** -- Review, approve, or skip discovered reports before processing
+- **Keyword mapping** -- Normalize keyword variations to canonical terms with slugs
+- **RAG vector search** -- pgvector-powered semantic search over report chunks
+- **Dashboard** -- Statistics and recent activity overview
+- **Batch upload** -- Process multiple PDFs at once
+- **Duplicate detection** -- SHA-256 and content hash deduplication
 
-### 🛠 Administrative Tools
-- **Dashboard** with real-time statistics and recent activity
-- **Keyword mapping interface** for terminology standardization
-- **Comparison tools** for evaluating parsing strategies
-- **Text chunking analysis** with multiple strategies
-- **Report editing interface** for manual corrections
+## Tech Stack
 
-## 🏗 Technical Architecture
+| Layer | Technology |
+|-------|-----------|
+| Framework | Flask + SQLAlchemy |
+| Database | PostgreSQL on Neon (with pgvector) |
+| AI Extraction | OpenAI GPT, Google Gemini |
+| Embeddings | OpenAI text-embedding-3-small |
+| PDF Processing | PyMuPDF (in-memory) |
+| Structured Output | Instructor (OpenAI), native Pydantic (Gemini) |
+| Search | Google Custom Search API |
 
-### Backend Stack
-- **Flask** - Core web framework
-- **SQLAlchemy** - ORM for database operations
-- **PostgreSQL** - Primary database
-- **Gunicorn** - WSGI HTTP server
-
-### AI & NLP
-- **OpenAI API** - GPT models for text extraction
-- **Google Gemini API** - Alternative AI provider
-- **Instructor** - Structured output parsing
-- **LlamaIndex** - Semantic text processing
-
-### Document Processing
-- **PyMuPDF** - PDF text extraction
-- **Unstructured.io** - Advanced document parsing
-- **SHA-256** - Document fingerprinting
-
-### Frontend
-- **Bootstrap 5** - Responsive UI framework
-- **Dark theme** - Professional admin interface
-
-## 🚀 Getting Started
+## Local Setup
 
 ### Prerequisites
 
 - Python 3.11+
-- PostgreSQL database
-- API keys for:
-  - OpenAI API
-  - Google Gemini API
-  - Google Custom Search API (optional)
+- A Neon PostgreSQL database (or any PostgreSQL with pgvector)
+- API keys for OpenAI, and optionally Google Gemini and Google Custom Search
 
-### Environment Variables
-
-Create a `.env` file with the following variables:
+### 1. Clone and enter the repo
 
 ```bash
-DATABASE_URL=postgresql://username:password@localhost/dbname
-SESSION_SECRET=your-session-secret
-OPENAI_API_KEY=your-openai-key
-GEMINI_API_KEY=your-gemini-key
-GOOGLE_CSE_API_KEY=your-google-search-key (optional)
-GOOGLE_CSE_ENGINE_ID=your-search-engine-id (optional)
+git clone <your-repo-url>
+cd MedicaidReportAIMiner
 ```
 
-### Installation
+### 2. Create a virtual environment
 
-1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/medicaid-audit-analyzer.git
-cd medicaid-audit-analyzer
+python3 -m venv venv
+source venv/bin/activate
 ```
 
-2. Install dependencies:
+### 3. Install dependencies
+
 ```bash
-pip install -r requirements.txt
+# Option A: pip
+pip install -e .
+
+# Option B: uv (if installed)
+uv sync
 ```
 
-3. Initialize the database:
+No system-level dependencies are required on macOS -- PyMuPDF and psycopg2-binary ship pre-compiled wheels.
+
+### 4. Configure environment variables
+
 ```bash
-flask db init
-flask db migrate
-flask db upgrade
+cp .env.example .env
+# Edit .env with your actual values
 ```
 
-4. Run the application:
+Required variables:
+
+| Variable | Description |
+|----------|-------------|
+| `DATABASE_URL` | PostgreSQL connection string (must include `?sslmode=require` for Neon) |
+| `OPENAI_API_KEY` | OpenAI API key for extraction and embeddings |
+| `SESSION_SECRET` | Flask session signing key (auto-generated if unset) |
+
+Optional variables:
+
+| Variable | Description |
+|----------|-------------|
+| `GEMINI_API_KEY` | Google Gemini API key for alternative AI extraction |
+| `GOOGLE_API_KEY` | Google API key for audit search and Gemini classification |
+| `GOOGLE_CSE_ID` | Google Custom Search Engine ID |
+| `EMBEDDING_MODEL` | OpenAI embedding model (default: `text-embedding-3-small`) |
+
+See `.env.example` for a complete template.
+
+### 5. Run the app
+
 ```bash
-gunicorn main:app --bind 0.0.0.0:5000
+python main.py
 ```
 
-## 📱 Usage
+Open http://127.0.0.1:5000 in your browser.
+
+The app does **not** auto-create database tables on startup. Run migration scripts before starting the app.
+
+Example:
+
+```bash
+python migrations/add_ingestion_tracking.py
+python migrations/add_ready_constraints_and_indexes.py
+```
+
+## Usage
 
 ### Uploading Reports
 
-1. Navigate to the upload interface (`/upload`)
-2. Select one or more PDF files
-3. Choose AI provider (OpenAI or Gemini)
-4. Review extracted data
-5. Confirm and save to database
+1. Go to `/upload`
+2. Select one or more PDFs
+3. Choose AI provider (OpenAI or Gemini) and processing options
+4. The app extracts text, runs AI analysis, generates embeddings, and saves to the database
+5. Reports remain quarantined (`hidden=true`) until both summary and embeddings complete, then are released (`status=ready`, `hidden=false`)
+6. Duplicate reports are detected automatically by content hash
 
-### Managing Keywords
+### Pre-Ingestion Checklist
 
-1. Access keyword mapping dashboard (`/mapping-review`)
-2. Review unmatched keywords
-3. Create canonical mappings for terminology variations
-4. Monitor keyword usage across reports
+Before running a batch that feeds the public database:
 
-### Automated Search
+1. Confirm both processing options are enabled for the batch (`run_summary=true`, `run_embeddings=true`).
+2. Confirm required API keys are present (`OPENAI_API_KEY` and `GEMINI_API_KEY` if using Gemini).
+3. Confirm the upload path is `/upload` (legacy `/review/<temp_id>` ingestion writes are disabled).
+4. After batch run, verify failed items and only publish records with both `has_summary=true` and `has_embeddings=true`.
 
-1. Configure search parameters (`/audit-search`)
-2. Review AI-classified results
-3. Approve reports for processing
-4. Monitor queue status
+### Audit Search
 
-## 🔄 Workflow
+1. Go to `/audit-search`
+2. Enter a search query or set a time window
+3. Results are fetched via Google Custom Search and classified by AI
+4. Approve relevant results to add them to the processing queue
+5. Approved items are downloaded and processed in a background thread
+
+### Keyword Management
+
+1. Go to `/mapping-review` routes (accessible from the dashboard)
+2. Review unmatched keywords from reports
+3. Create canonical keyword mappings with URL-friendly slugs
+4. Refresh report counts to keep mappings current
+
+## Project Structure
 
 ```
-PDF Upload → Text Extraction → AI Analysis → Data Review → Database Storage
-                     ↓                              ↓
-              Duplicate Check              Keyword Extraction
-                                                    ↓
-                                           Mapping & Normalization
+.
+├── app.py                  # Flask app factory and DB config
+├── main.py                 # Entry point, blueprint registration
+├── models.py               # SQLAlchemy models (Report, Chunk, etc.)
+├── config.yaml             # Audit search site list and classifier config
+├── app/routes/             # Flask blueprints
+│   ├── main_routes.py      # Dashboard
+│   ├── report_routes.py    # Upload, edit, view reports
+│   ├── scraping_routes.py  # Audit search and queue
+│   ├── rag_routes.py       # RAG batch upload and vector search
+│   └── keyword_api_routes.py  # Keyword mapping API
+├── services/               # Business logic
+│   ├── ingestion_service.py   # Unified PDF ingestion orchestrator
+│   ├── audit_search_service.py # Google CSE integration
+│   └── queue_processor.py     # Background queue processing
+├── utils/                  # Helpers
+│   ├── ai_extraction.py    # OpenAI extraction
+│   ├── gemini_extraction.py # Gemini extraction
+│   ├── pdf_utils.py        # PDF text extraction (in-memory)
+│   └── db_utils.py         # Report save/update helpers
+├── ingest/                 # RAG pipeline
+│   ├── structure.py        # PDF block extraction
+│   ├── chunker.py          # Text chunking with tiktoken
+│   └── embedder.py         # OpenAI embedding generation
+├── scraper/                # Search and classification
+│   ├── search.py           # Google Custom Search client
+│   ├── classifier.py       # AI document classifier
+│   └── classifiers/        # OpenAI and Gemini classifier implementations
+├── templates/              # Jinja2 HTML templates
+└── static/                 # CSS and JS
 ```
 
-## 📈 API Endpoints
+## Important Notes
 
-- `GET /api/popular-keywords` - Returns normalized keywords with report counts
-- `GET /api/reports` - Paginated report listing
-- `POST /api/upload` - Report upload endpoint
-- `GET /api/queue/status` - Processing queue status
+- **Shared production database**: This app writes to the same database the public app reads from. Destructive operations (hiding reports, deleting keyword mappings) affect the live site.
+- **No authentication**: This is a local-only admin tool. Do not expose it to the network.
+- **Migrations required before startup**: The app expects the schema to be up to date and will fail fast if required tables are missing.
+- **In-memory PDF processing**: No temporary files are written to disk. PDFs are processed entirely in memory via BytesIO.
+- **Legacy review writes disabled**: `/review/<temp_id>` no longer writes reports to the database; all ingestion must go through the unified ingestion service.
 
-## 🛡 Security Features
+## License
 
-- In-memory PDF processing (no disk storage)
-- SHA-256 hash verification
-- Session-based authentication
-- SQL injection protection via SQLAlchemy ORM
-- Environment-based configuration
-
-## 📜 License
-
-This project is licensed under the MIT License
-
-**Note**: This application is designed for administrative use and requires appropriate API credentials for full functionality.
+MIT
