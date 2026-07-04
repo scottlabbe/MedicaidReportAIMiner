@@ -1,0 +1,70 @@
+{
+  "question_result": {
+    "question_id": "T4_geography_and_impact",
+    "hypothesis": "SELECT r.state, COUNT(f.id) AS finding_count, SUM(f.extracted_amount_cents)/100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity FROM findings f JOIN reports r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' GROUP BY r.state ORDER BY total_dollars DESC;",
+    "question": "How are findings distributed geographically by state? For each state provide number of findings, total financial impact, average severity_score, and the top 3 report_ids contributing the most financial impact.",
+    "status": "sparse_answered",
+    "best_relevance_score": 35.0,
+    "observations": [
+      "Task did not produce strong report-level evidence."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-17c5792f-8746-4515-99dc-0fc21379c2b3",
+      "QA-79eca2e0-a795-46ff-9fb7-ac4226dc17c9",
+      "QA-8c39cf34-1e82-4ca7-acc7-4ef8db888ee7",
+      "QA-2ba78973-38d5-4db6-9eff-d88ec4aea3ad"
+    ],
+    "limitations": []
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-17c5792f-8746-4515-99dc-0fc21379c2b3",
+      "question_id": "T4_geography_and_impact",
+      "attempt_index": 1,
+      "query_variant": "WITH filtered AS (SELECT r.state, f.id AS finding_id, f.report_id, COALESCE(f.extracted_amount_cents, 0) AS cents, f.severity_score FROM findings AS f JOIN reports AS r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05'), per_report AS (SELECT state, report_id, SUM(cents) AS report_cents FROM filtered GROUP BY state, report_id), top_reports AS (SELECT state, ARRAY(SELECT report_id FROM per_report AS pr2 WHERE pr2.state = pr1.state ORDER BY pr2.report_cents DESC, pr2.report_id LIMIT 3) AS top_report_ids, ARRAY(SELECT JSON_BUILD_OBJECT('report_id', report_id, 'dollars', report_cents / 100.0) FROM per_report AS pr2 WHERE pr2.state = pr1.state ORDER BY pr2.report_cents DESC, pr2.report_id LIMIT 3) AS top_report_contribs FROM per_report AS pr1 GROUP BY state) SELECT f.state, COUNT(f.finding_id) AS finding_count, SUM(f.cents) / 100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity_score, tr.top_report_ids, tr.top_report_contribs FROM filtered AS f LEFT JOIN top_reports AS tr ON tr.state = f.state GROUP BY f.state, tr.top_report_ids, tr.top_report_contribs ORDER BY total_dollars DESC NULLS LAST LIMIT 500",
+      "relevance_score": 0.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 345,
+      "error": "(psycopg2.errors.UndefinedFunction) could not identify an equality operator for type json[]\nLINE 1: ...te = f.state GROUP BY f.state, tr.top_report_ids, tr.top_rep...\n                                                             ^\n\n[SQL: WITH filtered AS (SELECT r.state, f.id AS finding_id, f.report_id, COALESCE(f.extracted_amount_cents, 0) AS cents, f.severity_score FROM findings AS f JOIN reports AS r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05'), per_report AS (SELECT state, report_id, SUM(cents) AS report_cents FROM filtered GROUP BY state, report_id), top_reports AS (SELECT state, ARRAY(SELECT report_id FROM per_report AS pr2 WHERE pr2.state = pr1.state ORDER BY pr2.report_cents DESC, pr2.report_id LIMIT 3) AS top_report_ids, ARRAY(SELECT JSON_BUILD_OBJECT('report_id', report_id, 'dollars', report_cents / 100.0) FROM per_report AS pr2 WHERE pr2.state = pr1.state ORDER BY pr2.report_cents DESC, pr2.report_id LIMIT 3) AS top_report_contribs FROM per_report AS pr1 GROUP BY state) SELECT f.state, COUNT(f.finding_id) AS finding_count, SUM(f.cents) / 100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity_score, tr.top_report_ids, tr.top_report_contribs FROM filtered AS f LEFT JOIN top_reports AS tr ON tr.state = f.state GROUP BY f.state, tr.top_report_ids, tr.top_report_contribs ORDER BY total_dollars DESC NULLS LAST LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "created_at": "2026-03-05 19:40:18.124390"
+    },
+    {
+      "attempt_id": "QA-79eca2e0-a795-46ff-9fb7-ac4226dc17c9",
+      "question_id": "T4_geography_and_impact",
+      "attempt_index": 2,
+      "query_variant": "WITH filtered AS (SELECT r.state, f.id AS finding_id, f.report_id, COALESCE(f.extracted_amount_cents, 0) AS cents, f.severity_score FROM findings AS f JOIN reports AS r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05'), per_state AS (SELECT state, COUNT(*) AS finding_count, SUM(cents) AS total_cents, AVG(severity_score) AS avg_severity_score FROM filtered GROUP BY state), per_report AS (SELECT state, report_id, SUM(cents) AS report_cents FROM filtered GROUP BY state, report_id), per_report_ranked AS (SELECT state, report_id, report_cents, ROW_NUMBER() OVER (PARTITION BY state ORDER BY report_cents DESC, report_id) AS rn FROM per_report), top3_arrays AS (SELECT state, ARRAY_AGG(report_id ORDER BY report_cents DESC, report_id) FILTER(WHERE rn <= 3) AS top_report_ids, ARRAY_AGG(report_cents / 100.0 ORDER BY report_cents DESC, report_id) FILTER(WHERE rn <= 3) AS top_report_dollars FROM per_report_ranked GROUP BY state) SELECT ps.state, ps.finding_count, ps.total_cents / 100.0 AS total_dollars, ps.avg_severity_score, t.top_report_ids, t.top_report_dollars FROM per_state AS ps LEFT JOIN top3_arrays AS t ON t.state = ps.state ORDER BY total_dollars DESC NULLS LAST, ps.state LIMIT 500",
+      "relevance_score": 35.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 334,
+      "error": null,
+      "created_at": "2026-03-05 19:42:03.473178"
+    },
+    {
+      "attempt_id": "QA-8c39cf34-1e82-4ca7-acc7-4ef8db888ee7",
+      "question_id": "T4_geography_and_impact",
+      "attempt_index": 3,
+      "query_variant": "WITH filtered AS (SELECT r.state, f.id AS finding_id, f.report_id, COALESCE(f.extracted_amount_cents, 0) AS cents, f.severity_score FROM findings AS f JOIN reports AS r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05'), per_state AS (SELECT state, COUNT(*) AS finding_count, SUM(cents) AS total_cents, AVG(severity_score) AS avg_severity_score FROM filtered GROUP BY state), per_report AS (SELECT state, report_id, SUM(cents) AS report_cents FROM filtered GROUP BY state, report_id), per_report_ranked AS (SELECT state, report_id, report_cents, ROW_NUMBER() OVER (PARTITION BY state ORDER BY report_cents DESC, report_id) AS rn FROM per_report), top3_arrays AS (SELECT state, ARRAY_AGG(report_id ORDER BY report_cents DESC, report_id) FILTER(WHERE rn <= 3) AS top_report_ids, ARRAY_AGG(report_cents / 100.0 ORDER BY report_cents DESC, report_id) FILTER(WHERE rn <= 3) AS top_report_dollars FROM per_report_ranked GROUP BY state) SELECT ps.state, ps.finding_count, ps.total_cents / 100.0 AS total_dollars, ps.avg_severity_score, t.top_report_ids, t.top_report_dollars FROM per_state AS ps LEFT JOIN top3_arrays AS t ON t.state = ps.state ORDER BY total_dollars DESC NULLS LAST, ps.state LIMIT 500",
+      "relevance_score": 35.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 843,
+      "error": null,
+      "created_at": "2026-03-05 19:43:58.122471"
+    },
+    {
+      "attempt_id": "QA-2ba78973-38d5-4db6-9eff-d88ec4aea3ad",
+      "question_id": "T4_geography_and_impact",
+      "attempt_index": 4,
+      "query_variant": "WITH filtered AS (SELECT r.state, f.id AS finding_id, f.report_id, COALESCE(f.extracted_amount_cents, 0) AS cents, f.severity_score FROM findings AS f JOIN reports AS r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05'), per_report AS (SELECT state, report_id, SUM(cents) AS report_cents FROM filtered GROUP BY state, report_id), per_report_ranked AS (SELECT state, report_id, report_cents, ROW_NUMBER() OVER (PARTITION BY state ORDER BY report_cents DESC, report_id) AS rn FROM per_report), top3 AS (SELECT state, ARRAY_AGG(report_id ORDER BY report_cents DESC, report_id) FILTER(WHERE rn <= 3) AS top_report_ids, ARRAY_AGG(report_cents / 100.0 ORDER BY report_cents DESC, report_id) FILTER(WHERE rn <= 3) AS top_report_dollars FROM per_report_ranked GROUP BY state), per_state AS (SELECT state, COUNT(*) AS finding_count, SUM(cents) AS total_cents, AVG(severity_score) AS avg_severity_score FROM filtered GROUP BY state) SELECT ps.state, ps.finding_count, ps.total_cents / 100.0 AS total_dollars, ps.avg_severity_score, t.top_report_ids, t.top_report_dollars FROM per_state AS ps LEFT JOIN top3 AS t USING (state) ORDER BY total_dollars DESC NULLS LAST, ps.state LIMIT 500",
+      "relevance_score": 35.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 334,
+      "error": null,
+      "created_at": "2026-03-05 19:45:25.160599"
+    }
+  ]
+}

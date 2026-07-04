@@ -1,0 +1,99 @@
+{
+  "intent": "Produce a reproducible research plan to summarize observations and cite specific reports for 'Managed care Medicaid audits' published between 2022-03-05 and 2026-03-05, maximizing coverage across trend, source, findings, severity, financial, recency, and geography.",
+  "tasks": [
+    {
+      "task_id": "T1_discover_reports",
+      "parent_task_id": null,
+      "depends_on": [],
+      "task_kind": "discovery",
+      "status": "completed",
+      "priority": 5,
+      "question": "Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?",
+      "rationale": "We need a definitive set of candidate reports (report_id, title, state, publication_date, source URL, pages) to ground all downstream extraction and analysis.",
+      "coverage_dimension": "source",
+      "sql_hypothesis": "SELECT id, report_title, state, publication_date, publication_year, original_report_source_url, audit_period_start_date, audit_period_end_date, pages FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (report_title ILIKE '%managed care%' OR report_title ILIKE '%Medicaid%' OR audit_scope ILIKE '%managed care%' OR audit_scope ILIKE '%Medicaid%') ORDER BY publication_date DESC;"
+    },
+    {
+      "task_id": "T2_extract_findings",
+      "parent_task_id": null,
+      "depends_on": [
+        "T1_discover_reports"
+      ],
+      "task_kind": "extraction",
+      "status": "skipped_time",
+      "priority": 5,
+      "question": "For the discovered reports, extract structured findings: finding_text, severity_label, severity_score, financial_impact (extracted_amount_cents/total_financial_impact), and linked section/page/report_id.",
+      "rationale": "Detailed finding-level data (text, severity, dollar amounts, page/section) is required to summarize common issues, estimate financial impact, and cite specific reports.",
+      "coverage_dimension": "findings",
+      "sql_hypothesis": "SELECT f.id AS finding_id, f.report_id, r.report_title, r.state, r.publication_date, f.finding_text, f.severity_label, f.severity_score, f.extracted_amount_cents, f.financial_impact FROM findings f JOIN reports r ON f.report_id = r.id WHERE f.report_id IN (/* list of ids from T1 */);"
+    },
+    {
+      "task_id": "T3_trend_and_severity_analysis",
+      "parent_task_id": null,
+      "depends_on": [
+        "T2_extract_findings"
+      ],
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "priority": 4,
+      "question": "What temporal trends and severity patterns appear across the period (2022-03-05 to 2026-03-05): counts by quarter/year, top recurring issue categories, and severity distribution over time?",
+      "rationale": "Trend and severity analysis will surface whether certain problems increased/decreased over time and whether severity profiles shifted, addressing the user's request for observations over the date range.",
+      "coverage_dimension": "trend",
+      "sql_hypothesis": "SELECT date_trunc('quarter', r.publication_date) AS quarter, f.severity_label, count(*) AS findings_count FROM findings f JOIN reports r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND f.report_id IN (/* T1 ids */) GROUP BY quarter, f.severity_label ORDER BY quarter;"
+    },
+    {
+      "task_id": "T4_financial_and_geography_analysis",
+      "parent_task_id": null,
+      "depends_on": [
+        "T2_extract_findings"
+      ],
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "priority": 4,
+      "question": "Aggregate financial impact and map it by state and issue type: total financial impact per state, top 10 reports by monetary impact, and per-issue-dollar summaries.",
+      "rationale": "Quantifying monetary impact and geographic concentration answers financial and geography coverage needs and identifies high-impact reports to cite.",
+      "coverage_dimension": "financial",
+      "sql_hypothesis": "SELECT r.state, SUM(COALESCE(f.extracted_amount_cents,0))/100.0 AS total_impact_usd, COUNT(DISTINCT f.report_id) AS affected_reports FROM findings f JOIN reports r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND f.report_id IN (/* T1 ids */) GROUP BY r.state ORDER BY total_impact_usd DESC;"
+    },
+    {
+      "task_id": "T5_compile_citations_and_examples",
+      "parent_task_id": null,
+      "depends_on": [
+        "T2_extract_findings",
+        "T4_financial_and_geography_analysis"
+      ],
+      "task_kind": "citation",
+      "status": "skipped_dependency",
+      "priority": 5,
+      "question": "Which specific reports and report sections best support each major observation (e.g., most common findings, largest-dollar impacts, highest-severity findings)? Produce report-level citation entries (report_id, title, state, publication_date, page/section, quote snippet).",
+      "rationale": "The user requested observations with specific report citations; this task creates the evidence-backed citations and quote snippets needed for the final summary.",
+      "coverage_dimension": "source",
+      "sql_hypothesis": "SELECT r.id AS report_id, r.report_title, r.state, r.publication_date, s.section_id, s.heading_text, substring(s.text from 1 for 400) AS quote_snippet FROM sections s JOIN reports r ON s.report_pk = r.id WHERE r.id IN (/* top report ids from T4 */) AND (s.text ILIKE '%managed care%' OR s.text ILIKE '%Medicaid%' OR s.text ILIKE '%contract%' OR s.text ILIKE '%capitation%');"
+    },
+    {
+      "task_id": "T6_coverage_gaps_and_confidence",
+      "parent_task_id": null,
+      "depends_on": [
+        "T1_discover_reports",
+        "T2_extract_findings"
+      ],
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "priority": 3,
+      "question": "Assess completeness and limitations: which states/time periods are under-represented, what percent of candidate reports had missing severity or dollar data, and confidence/limitations for each major observation.",
+      "rationale": "A gap/confidence assessment ensures transparent reporting of limitations (recency, geography, missing data) alongside observations.",
+      "coverage_dimension": "recency",
+      "sql_hypothesis": "SELECT r.state, COUNT(*) AS reports_count, SUM(CASE WHEN f.severity_label IS NULL THEN 1 ELSE 0 END) AS findings_missing_severity FROM reports r LEFT JOIN findings f ON r.id = f.report_id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%managed care%') GROUP BY r.state ORDER BY reports_count DESC;"
+    }
+  ],
+  "stop_reason_candidate": null,
+  "coverage_targets": [
+    "trend",
+    "source",
+    "findings",
+    "severity",
+    "financial",
+    "recency",
+    "geography"
+  ]
+}

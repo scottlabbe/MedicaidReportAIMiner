@@ -1,0 +1,59 @@
+{
+  "citations": [],
+  "quotes": [],
+  "claim_support": [
+    {
+      "claim_id": "claim-T3_time_trend_analysis-1",
+      "question_id": "T3_time_trend_analysis",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T4_geography_and_impact-1",
+      "question_id": "T4_geography_and_impact",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T6_severity_financial_risk_stratification-1",
+      "question_id": "T6_severity_financial_risk_stratification",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": []
+    }
+  ],
+  "claim_audit": [
+    {
+      "claim_id": "claim-T3_time_trend_analysis-1",
+      "section_id": "S1",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T4_geography_and_impact-1",
+      "section_id": "S2",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T6_severity_financial_risk_stratification-1",
+      "section_id": "S3",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T1.2_fetch_full_metadata",
+    "hypothesis": "Automated LIKE/ILIKE hits can be false positives; full text is needed to confirm the mention is substantive and relevant.",
+    "question": "For each report_id returned by T1.1, fetch full_text (or text-containing fields), section headers, and original_report_source_url so matches can be context-verified.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time, T1.1_run_corrected_query:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time, T1.1_run_corrected_query:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

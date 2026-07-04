@@ -1,0 +1,33 @@
+{
+  "question_result": {
+    "question_id": "T1_fetch_sources_03",
+    "hypothesis": "Confirming source documents and page counts is required to plan detailed extractions of findings and financial data.",
+    "question": "Download or confirm the original report sources (PDFs or web pages) for each candidate report and record the actual page count, and whether the document contains managed care/Medicaid sections.",
+    "status": "skipped_time",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Task did not produce strong report-level evidence."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-504f6722-8785-4b22-b02b-b518eb0e6323"
+    ],
+    "limitations": [
+      "Task stopped due to per-task wall-clock cap."
+    ]
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-504f6722-8785-4b22-b02b-b518eb0e6323",
+      "question_id": "T1_fetch_sources_03",
+      "attempt_index": 1,
+      "query_variant": "WITH sec AS (SELECT report_pk AS report_id, BOOL_OR(heading_text ILIKE '%medicaid%' OR heading_text ILIKE '%managed care%') AS sections_match, STRING_AGG(DISTINCT heading_text, ' || ' ORDER BY COALESCE(page_start, 0)) FILTER(WHERE heading_text ILIKE '%medicaid%' OR heading_text ILIKE '%managed care%') AS evidence_headings, MIN(page_start) FILTER(WHERE heading_text ILIKE '%medicaid%' OR heading_text ILIKE '%managed care%') AS evidence_first_page FROM sections GROUP BY report_pk) SELECT r.id AS report_id, r.report_title, r.audit_organization, r.state, r.publication_date, r.pages, r.original_report_source_url, r.pdf_storage_path, r.original_filename, r.file_size_bytes, (COALESCE(sec.sections_match, FALSE) OR r.report_title ILIKE '%medicaid%' OR r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%medicaid%' OR r.audit_scope ILIKE '%managed care%' OR r.potential_objective_summary ILIKE '%medicaid%' OR r.potential_objective_summary ILIKE '%managed care%') AS contains_medicaid_managedcare, sec.evidence_headings, sec.evidence_first_page, ARRAY_TO_STRING(ARRAY[CASE WHEN r.report_title ILIKE '%medicaid%' OR r.report_title ILIKE '%managed care%' THEN 'title' END, CASE WHEN r.audit_scope ILIKE '%medicaid%' OR r.audit_scope ILIKE '%managed care%' THEN 'scope' END, CASE WHEN r.potential_objective_summary ILIKE '%medicaid%' OR r.potential_objective_summary ILIKE '%managed care%' THEN 'summary' END, CASE WHEN COALESCE(sec.sections_match, FALSE) THEN 'sections' END], ',') AS matched_in_fields FROM reports AS r LEFT JOIN sec ON sec.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (r.report_title ILIKE '%medicaid%' OR r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%medicaid%' OR r.audit_scope ILIKE '%managed care%' OR r.potential_objective_summary ILIKE '%medicaid%' OR r.potential_objective_summary ILIKE '%managed care%' OR COALESCE(sec.sections_match, FALSE)) ORDER BY r.publication_date DESC, r.id LIMIT 500",
+      "relevance_score": 0.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 190,
+      "error": "(psycopg2.errors.InvalidColumnReference) in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list\nLINE 1: ...STRING_AGG(DISTINCT heading_text, ' || ' ORDER BY COALESCE(p...\n                                                             ^\n\n[SQL: WITH sec AS (SELECT report_pk AS report_id, BOOL_OR(heading_text ILIKE '%%medicaid%%' OR heading_text ILIKE '%%managed care%%') AS sections_match, STRING_AGG(DISTINCT heading_text, ' || ' ORDER BY COALESCE(page_start, 0)) FILTER(WHERE heading_text ILIKE '%%medicaid%%' OR heading_text ILIKE '%%managed care%%') AS evidence_headings, MIN(page_start) FILTER(WHERE heading_text ILIKE '%%medicaid%%' OR heading_text ILIKE '%%managed care%%') AS evidence_first_page FROM sections GROUP BY report_pk) SELECT r.id AS report_id, r.report_title, r.audit_organization, r.state, r.publication_date, r.pages, r.original_report_source_url, r.pdf_storage_path, r.original_filename, r.file_size_bytes, (COALESCE(sec.sections_match, FALSE) OR r.report_title ILIKE '%%medicaid%%' OR r.report_title ILIKE '%%managed care%%' OR r.audit_scope ILIKE '%%medicaid%%' OR r.audit_scope ILIKE '%%managed care%%' OR r.potential_objective_summary ILIKE '%%medicaid%%' OR r.potential_objective_summary ILIKE '%%managed care%%') AS contains_medicaid_managedcare, sec.evidence_headings, sec.evidence_first_page, ARRAY_TO_STRING(ARRAY[CASE WHEN r.report_title ILIKE '%%medicaid%%' OR r.report_title ILIKE '%%managed care%%' THEN 'title' END, CASE WHEN r.audit_scope ILIKE '%%medicaid%%' OR r.audit_scope ILIKE '%%managed care%%' THEN 'scope' END, CASE WHEN r.potential_objective_summary ILIKE '%%medicaid%%' OR r.potential_objective_summary ILIKE '%%managed care%%' THEN 'summary' END, CASE WHEN COALESCE(sec.sections_match, FALSE) THEN 'sections' END], ',') AS matched_in_fields FROM reports AS r LEFT JOIN sec ON sec.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (r.report_title ILIKE '%%medicaid%%' OR r.report_title ILIKE '%%managed care%%' OR r.audit_scope ILIKE '%%medicaid%%' OR r.audit_scope ILIKE '%%managed care%%' OR r.potential_objective_summary ILIKE '%%medicaid%%' OR r.potential_objective_summary ILIKE '%%managed care%%' OR COALESCE(sec.sections_match, FALSE)) ORDER BY r.publication_date DESC, r.id LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "created_at": "2026-03-06 12:54:38.892396"
+    }
+  ]
+}

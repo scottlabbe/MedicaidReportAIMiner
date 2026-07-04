@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T1.4_manual_verification",
+    "hypothesis": "Human review reduces inclusion of false positives and yields a high-confidence universe for downstream extraction.",
+    "question": "Manually review the matched reports and confirm which ones truly reference managed care in a substantive way. Produce a filtered list with report_id, title, pub_date, url, and a 1\u20132 sentence justification for inclusion.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time, T1.1_run_corrected_query:skipped_time, T1.2_fetch_full_metadata:skipped_dependency, T1.3_terms_review:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time, T1.1_run_corrected_query:skipped_time, T1.2_fetch_full_metadata:skipped_dependency, T1.3_terms_review:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

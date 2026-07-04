@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T2_validate_types",
+    "hypothesis": "Knowing exact column types will guide whether to cast in SQL or adjust schema/ETL to ensure stable joins and avoid repeated errors.",
+    "question": "Inspect and report the PostgreSQL data types (pg_typeof) for entity_anchors.entity_id, entity_anchors.report_pk, findings.id, reports.id, blocks.block_id, sections.section_id.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T105_extract_program_types_and_service_lines",
+    "hypothesis": "Program-level classification supports targeted remediation and helps identify which service lines drive most financial exposure.",
+    "question": "From each report, extract the Medicaid program types and service lines affected (e.g., managed long-term services and supports, behavioral health, pharmacy, maternity, duals), including any program-specific financial impacts.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_fetch_pdfs_02:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_fetch_pdfs_02:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

@@ -1,0 +1,191 @@
+{
+  "question_result": {
+    "question_id": "T1_discover_reports",
+    "hypothesis": "SELECT id, report_title, state, publication_date, publication_year, original_report_source_url, audit_period_start_date, audit_period_end_date, pages FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (report_title ILIKE '%managed care%' OR report_title ILIKE '%Medicaid%' OR audit_scope ILIKE '%managed care%' OR audit_scope ILIKE '%Medicaid%') ORDER BY publication_date DESC;",
+    "question": "Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?",
+    "status": "adequate_answered",
+    "best_relevance_score": 86.88,
+    "observations": [
+      "Top match for task 'Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 86.9.",
+      "Task matched 6 report(s)."
+    ],
+    "matched_reports": [
+      {
+        "report_id": 118,
+        "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+        "state": "US",
+        "publication_date": "2025-12-01",
+        "relevance_score": 86.88,
+        "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+      },
+      {
+        "report_id": 119,
+        "title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+        "state": "US",
+        "publication_date": "2025-12-01",
+        "relevance_score": 86.88,
+        "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+      },
+      {
+        "report_id": 123,
+        "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+        "state": "NY",
+        "publication_date": "2025-10-22",
+        "relevance_score": 86.88,
+        "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+        "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+      },
+      {
+        "report_id": 125,
+        "title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+        "state": "UT",
+        "publication_date": "2025-09-25",
+        "relevance_score": 86.88,
+        "audit_organization": "Office of the Legislative Auditor General",
+        "original_report_source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+      },
+      {
+        "report_id": 120,
+        "title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+        "state": "KY",
+        "publication_date": "2025-09-17",
+        "relevance_score": 86.88,
+        "audit_organization": "Kentucky Auditor of Public Accounts",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+      },
+      {
+        "report_id": 124,
+        "title": "Medicaid Program: Improper Premium Payments Made on Behalf of Managed Care Members Residing Outside the State",
+        "state": "NY",
+        "publication_date": "2025-09-09",
+        "relevance_score": 86.88,
+        "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+        "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-22s42.pdf"
+      }
+    ],
+    "attempt_ids": [
+      "QA-9b9fa2b4-5493-4a50-abb8-c249d9b01ec3"
+    ],
+    "limitations": []
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-9b9fa2b4-5493-4a50-abb8-c249d9b01ec3",
+      "question_id": "T1_discover_reports",
+      "attempt_index": 1,
+      "query_variant": "SELECT id AS report_id, report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_period_start_date, audit_period_end_date, audit_scope, llm_insight FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (report_title ILIKE '%managed care%' OR report_title ILIKE '%medicaid%' OR audit_scope ILIKE '%managed care%' OR audit_scope ILIKE '%medicaid%' OR COALESCE(llm_insight, '') ILIKE '%managed care%' OR COALESCE(llm_insight, '') ILIKE '%medicaid%' OR COALESCE(potential_objective_summary, '') ILIKE '%managed care%' OR COALESCE(potential_objective_summary, '') ILIKE '%medicaid%' OR COALESCE(overall_conclusion, '') ILIKE '%managed care%' OR COALESCE(overall_conclusion, '') ILIKE '%medicaid%') ORDER BY publication_date DESC, id ASC LIMIT 500",
+      "relevance_score": 86.88,
+      "matched_reports": [
+        {
+          "report_id": 118,
+          "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+          "state": "US",
+          "publication_date": "2025-12-01",
+          "relevance_score": 86.88,
+          "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+        },
+        {
+          "report_id": 119,
+          "title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+          "state": "US",
+          "publication_date": "2025-12-01",
+          "relevance_score": 86.88,
+          "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+        },
+        {
+          "report_id": 123,
+          "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+          "state": "NY",
+          "publication_date": "2025-10-22",
+          "relevance_score": 86.88,
+          "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+          "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+        },
+        {
+          "report_id": 125,
+          "title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+          "state": "UT",
+          "publication_date": "2025-09-25",
+          "relevance_score": 86.88,
+          "audit_organization": "Office of the Legislative Auditor General",
+          "original_report_source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+        },
+        {
+          "report_id": 120,
+          "title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+          "state": "KY",
+          "publication_date": "2025-09-17",
+          "relevance_score": 86.88,
+          "audit_organization": "Kentucky Auditor of Public Accounts",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+        },
+        {
+          "report_id": 124,
+          "title": "Medicaid Program: Improper Premium Payments Made on Behalf of Managed Care Members Residing Outside the State",
+          "state": "NY",
+          "publication_date": "2025-09-09",
+          "relevance_score": 86.88,
+          "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+          "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-22s42.pdf"
+        }
+      ],
+      "evidence_items": [
+        {
+          "report_id": 118,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "This audit highlights persistent vulnerability in Medicaid capitation payments to MCOs for deceased enrollees, emphasizing the need for robust DMF/T-MSIS data matching and quarterly death records checks under the OBBB Act; findings suppo...",
+          "source_type": "report"
+        },
+        {
+          "report_id": 119,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "The Illinois audit highlights gaps in inmate data integration and enrollment suspension controls that allow capitation payments for incarcerated enrollees to continue. Strengthening automated penalties and cross-agency data sharing can s...",
+          "source_type": "report"
+        },
+        {
+          "report_id": 123,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "The audit highlights systemic gaps in DOH's network adequacy oversight, primarily around data reliability, process consistency, and timely communication with MCOs, suggesting that strengthening PNDS governance and cross-agency collaborat...",
+          "source_type": "report"
+        },
+        {
+          "report_id": 125,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "This systemic performance audit identifies chronic governance, planning, and transparency gaps in Utah's OIG for Medicaid, revealing a reactive, under-resourced oversight model with uneven performance metrics. The findings suggest meanin...",
+          "source_type": "report"
+        },
+        {
+          "report_id": 120,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "The report identifies a systemic issue in cross-state Medicaid capitation payments driven by incomplete data access and fragmented processes; resolving it requires coordinated action across state agencies, MCO contracts, and federal data...",
+          "source_type": "report"
+        },
+        {
+          "report_id": 124,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "DOH relied on PARIS to identify out-of-state residency but faced data gaps and processing flaws, leading to potentially billions in improper managed-care premium payments. The audit highlights multiple corrective actions, including expan...",
+          "source_type": "report"
+        }
+      ],
+      "duration_ms": 596,
+      "error": null,
+      "created_at": "2026-03-06 12:52:27.505801"
+    }
+  ]
+}

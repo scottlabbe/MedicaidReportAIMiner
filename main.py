@@ -15,7 +15,8 @@ from routes import (
     comparison_bp,
     keyword_api_bp,
     scraping_bp,
-    rag_bp
+    rag_bp,
+    topic_review_bp
 )
 
 # Setup logging
@@ -28,6 +29,7 @@ app.register_blueprint(comparison_bp)
 app.register_blueprint(keyword_api_bp)
 app.register_blueprint(scraping_bp)
 app.register_blueprint(rag_bp)
+app.register_blueprint(topic_review_bp)
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000, debug=True)

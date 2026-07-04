@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T10_map_recommendation_implementation_status",
+    "hypothesis": "Implementation status contextualizes severity and policy impact; many state auditors include response sections or action plans that allow verification.",
+    "question": "For each recommendation captured, search the report (response sections), the issuing agency website, and follow-up audits to classify implementation status as: implemented, in-progress, not implemented, or undetermined; capture evidence URL, excerpt, and status_date when available.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T8_download_and_archive_pdfs:skipped_dependency, T9_nlp_extract_structured_findings:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T8_download_and_archive_pdfs:skipped_dependency, T9_nlp_extract_structured_findings:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

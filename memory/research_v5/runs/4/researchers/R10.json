@@ -1,0 +1,33 @@
+{
+  "question_result": {
+    "question_id": "T1_extract_metadata_01",
+    "hypothesis": "We need concrete identifiers and metadata for each candidate to confirm matches and proceed to validation and citation.",
+    "question": "Retrieve full metadata (report_id, title, publication_date, audit_organization, audit_scope, URL) for the 6 candidate reports returned by the discovery query.",
+    "status": "skipped_time",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Report-level evidence remained limited for this task."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-72369e2b-7f99-4989-968c-e14c27bb25a3"
+    ],
+    "limitations": [
+      "Task stopped due to per-task wall-clock cap."
+    ]
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-72369e2b-7f99-4989-968c-e14c27bb25a3",
+      "question_id": "T1_extract_metadata_01",
+      "attempt_index": 1,
+      "query_variant": "WITH candidates AS (SELECT CAST((JSONB_ARRAY_ELEMENTS_TEXT(%(candidate_ids_json)s)) AS INT) AS report_id) SELECT r.id AS report_id, r.report_title AS title, r.publication_date, r.audit_organization, r.audit_scope, r.original_report_source_url AS url FROM reports AS r JOIN candidates AS c ON r.id = c.report_id ORDER BY r.publication_date DESC, r.id LIMIT 500",
+      "relevance_score": 0.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 176,
+      "error": "(psycopg2.errors.SyntaxError) syntax error at or near \"%\"\nLINE 1: ...idates AS (SELECT CAST((JSONB_ARRAY_ELEMENTS_TEXT(%(candidat...\n                                                             ^\n\n[SQL: WITH candidates AS (SELECT CAST((JSONB_ARRAY_ELEMENTS_TEXT(%%(candidate_ids_json)s)) AS INT) AS report_id) SELECT r.id AS report_id, r.report_title AS title, r.publication_date, r.audit_organization, r.audit_scope, r.original_report_source_url AS url FROM reports AS r JOIN candidates AS c ON r.id = c.report_id ORDER BY r.publication_date DESC, r.id LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "created_at": "2026-03-06 17:03:15.187247"
+    }
+  ]
+}

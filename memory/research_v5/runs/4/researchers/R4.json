@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T103_extract_audit_methods_and_sampling",
+    "hypothesis": "Methodological details are needed to judge the reliability of findings and to compare materiality across audits.",
+    "question": "Extract audit methodology details from each report: sampling approach (random/stratified), sample sizes, population definitions, extrapolation methods, and stated limitations or confidence intervals.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_fetch_pdfs_02:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_fetch_pdfs_02:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

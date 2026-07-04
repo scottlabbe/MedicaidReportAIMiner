@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T2_extract_report_metadata",
+    "hypothesis": "SELECT id, report_title, publication_date, state, audit_organization, total_financial_impact, audit_period_start_date, audit_period_end_date, original_report_source_url FROM reports WHERE id IN (/* ids from T1_discover_reports */);",
+    "question": "For the reports identified in T1, extract metadata (report_id, report_title, publication_date, state, audit_organization, total_financial_impact, audit_period_start_date, audit_period_end_date, original_report_source_url).",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

@@ -1,0 +1,173 @@
+{
+  "question_result": {
+    "question_id": "T3_extract_findings_and_financials",
+    "hypothesis": "SELECT f.id AS finding_id, f.report_id, f.finding_text, f.severity_label, f.severity_score, f.financial_impact, f.extracted_amount_cents FROM findings f WHERE f.report_id IN (/* ids from T1 */);",
+    "question": "From each identified report, extract all individual findings and related fields: finding_text, severity_label, severity_score, financial_impact (extracted_amount_cents/financial_impact), and linked recommendation ids.",
+    "status": "adequate_answered",
+    "best_relevance_score": 85.0,
+    "observations": [
+      "Relevant report evidence includes 'Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States' (report_id=40).",
+      "Matched evidence spans 5 report(s)."
+    ],
+    "matched_reports": [
+      {
+        "report_id": 40,
+        "title": "Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States",
+        "state": "US",
+        "publication_date": "2022-09-01",
+        "relevance_score": 85.0,
+        "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+        "original_report_source_url": "https://oig.hhs.gov/oas/reports/region5/52000025.pdf"
+      },
+      {
+        "report_id": 8,
+        "title": "An Audit Report on Cook Children\u2019s Health Plan, a Managed Care Organization",
+        "state": "TX",
+        "publication_date": "2022-07-01",
+        "relevance_score": 85.0,
+        "audit_organization": "Texas State Auditor\u2019s Office",
+        "original_report_source_url": "https://sao.texas.gov/Reports/Main/22-036.pdf"
+      },
+      {
+        "report_id": 76,
+        "title": "Office Of Medicaid (MassHealth)\u2014Massachusetts Delivery System Reform Incentive Payment Program",
+        "state": "MA",
+        "publication_date": "2022-06-29",
+        "relevance_score": 85.0,
+        "audit_organization": "Office of the State Auditor (Massachusetts)",
+        "original_report_source_url": "https://www.mass.gov/doc/office-of-medicaid-masshealth-massachusetts-delivery-system-reform-incentive-payment-program-2022/download"
+      },
+      {
+        "report_id": 109,
+        "title": "Medicaid Non-Emergency Medical Transportation Services",
+        "state": "MI",
+        "publication_date": "2022-03-16",
+        "relevance_score": 85.0,
+        "audit_organization": "Michigan Office of the Auditor General",
+        "original_report_source_url": "https://audgen.michigan.gov/wp-content/uploads/2022/03/r391071520-2859.pdf"
+      },
+      {
+        "report_id": 108,
+        "title": "Medicaid and Children's Health Insurance Program Client Eligibility Determinations",
+        "state": "MI",
+        "publication_date": "2022-03-11",
+        "relevance_score": 85.0,
+        "audit_organization": "Michigan Office of the Auditor General",
+        "original_report_source_url": "https://audgen.michigan.gov/wp-content/uploads/2022/03/r391071019-2854.pdf"
+      }
+    ],
+    "attempt_ids": [
+      "QA-a40c3775-9c13-4d81-b4b1-bae7332a75b9"
+    ],
+    "limitations": []
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-a40c3775-9c13-4d81-b4b1-bae7332a75b9",
+      "question_id": "T3_extract_findings_and_financials",
+      "attempt_index": 1,
+      "query_variant": "SELECT f.id AS finding_id, f.report_id, r.report_title, r.publication_date, r.audit_organization, f.finding_text, f.severity_label, f.severity_score, f.severity_confidence, f.severity_method, f.extracted_amount_cents, f.amount_qualifier, f.financial_impact, ARRAY_REMOVE(ARRAY_AGG(DISTINCT rec.id) FILTER(WHERE NOT rec.id IS NULL), NULL) AS recommendation_ids FROM findings AS f JOIN reports AS r ON r.id = f.report_id LEFT JOIN recommendations AS rec ON rec.related_finding_id = f.id WHERE r.publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND (LOWER(COALESCE(r.report_title, '')) LIKE '%medicaid%' OR LOWER(COALESCE(r.audit_scope, '')) LIKE '%medicaid%' OR LOWER(COALESCE(r.report_title, '')) LIKE '%managed care%' OR LOWER(COALESCE(r.audit_scope, '')) LIKE '%managed care%') GROUP BY f.id, f.report_id, r.report_title, r.publication_date, r.audit_organization, f.finding_text, f.severity_label, f.severity_score, f.severity_confidence, f.severity_method, f.extracted_amount_cents, f.amount_qualifier, f.financial_impact ORDER BY r.publication_date ASC, f.id LIMIT 500",
+      "relevance_score": 85.0,
+      "matched_reports": [
+        {
+          "report_id": 40,
+          "title": "Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States",
+          "state": "US",
+          "publication_date": "2022-09-01",
+          "relevance_score": 85.0,
+          "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+          "original_report_source_url": "https://oig.hhs.gov/oas/reports/region5/52000025.pdf"
+        },
+        {
+          "report_id": 8,
+          "title": "An Audit Report on Cook Children\u2019s Health Plan, a Managed Care Organization",
+          "state": "TX",
+          "publication_date": "2022-07-01",
+          "relevance_score": 85.0,
+          "audit_organization": "Texas State Auditor\u2019s Office",
+          "original_report_source_url": "https://sao.texas.gov/Reports/Main/22-036.pdf"
+        },
+        {
+          "report_id": 76,
+          "title": "Office Of Medicaid (MassHealth)\u2014Massachusetts Delivery System Reform Incentive Payment Program",
+          "state": "MA",
+          "publication_date": "2022-06-29",
+          "relevance_score": 85.0,
+          "audit_organization": "Office of the State Auditor (Massachusetts)",
+          "original_report_source_url": "https://www.mass.gov/doc/office-of-medicaid-masshealth-massachusetts-delivery-system-reform-incentive-payment-program-2022/download"
+        },
+        {
+          "report_id": 109,
+          "title": "Medicaid Non-Emergency Medical Transportation Services",
+          "state": "MI",
+          "publication_date": "2022-03-16",
+          "relevance_score": 85.0,
+          "audit_organization": "Michigan Office of the Auditor General",
+          "original_report_source_url": "https://audgen.michigan.gov/wp-content/uploads/2022/03/r391071520-2859.pdf"
+        },
+        {
+          "report_id": 108,
+          "title": "Medicaid and Children's Health Insurance Program Client Eligibility Determinations",
+          "state": "MI",
+          "publication_date": "2022-03-11",
+          "relevance_score": 85.0,
+          "audit_organization": "Michigan Office of the Auditor General",
+          "original_report_source_url": "https://audgen.michigan.gov/wp-content/uploads/2022/03/r391071019-2854.pdf"
+        }
+      ],
+      "evidence_items": [
+        {
+          "report_id": 108,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Improvements needed to ensure MDHHS completes accurate eligibility determinations and maintains documentation.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 108,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "System improvements needed to ensure the correct classification of Medicaid and CHIP expenditures.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 108,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Improvements needed in processing Transitional Medical Assistance (TMA).",
+          "source_type": "report"
+        },
+        {
+          "report_id": 108,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Improvements needed to ensure required SSN verifications are completed.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 108,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Improvement needed in alien status verification.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 108,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Improvements needed in determining eligibility for Healthy Michigan Plan (HMP) beneficiaries concurrently enrolled in Medicare.",
+          "source_type": "report"
+        }
+      ],
+      "duration_ms": 431,
+      "error": null,
+      "created_at": "2026-03-06 17:03:17.271356"
+    }
+  ]
+}

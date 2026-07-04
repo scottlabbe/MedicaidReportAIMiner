@@ -1,0 +1,506 @@
+{
+  "report_band": "adequate",
+  "report_relevance_score": 94.38,
+  "observations": [
+    "Concurrent enrollment across States produced substantial duplicate capitation payments (Report ID 40).",
+    "Audits found millions in capitation payments made on behalf of deceased enrollees (Report ID 118).",
+    "Federal oversight gaps exist (limited CMS monitoring/national enrollment data) that reduce detection of duplicate or improper payments (Report ID 40; Report ID 17).",
+    "Managed care rate-setting, MLR, and MCO-level control weaknesses were documented in state audits (Report IDs 18, 114, 8).",
+    "Evidence set is drawn from multiple federal and state audits but is incomplete due to extraction and time limitations."
+  ],
+  "matched_reports": [
+    {
+      "report_id": 118,
+      "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "relevance_score": 94.38,
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+    },
+    {
+      "report_id": 119,
+      "title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "relevance_score": 94.38,
+      "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+    },
+    {
+      "report_id": 123,
+      "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+      "state": "NY",
+      "publication_date": "2025-10-22",
+      "relevance_score": 94.38,
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+    },
+    {
+      "report_id": 125,
+      "title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+      "state": "UT",
+      "publication_date": "2025-09-25",
+      "relevance_score": 94.38,
+      "audit_organization": "Office of the Legislative Auditor General",
+      "original_report_source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+    },
+    {
+      "report_id": 91,
+      "title": "Without Federal Action, States Will Continue to Pay Millions of Dollars in Duplicate Medicaid Payments",
+      "state": "OR",
+      "publication_date": "2024-10-18",
+      "relevance_score": 90.62,
+      "audit_organization": "Oregon Secretary of State Audits Division",
+      "original_report_source_url": "https://sos.oregon.gov/audits/Documents/2024-29.pdf"
+    },
+    {
+      "report_id": 83,
+      "title": "Maryland Department Of Health Pharmacy Services Audit Report",
+      "state": "MD",
+      "publication_date": "2024-08-09",
+      "relevance_score": 90.62,
+      "audit_organization": "Office of Legislative Audits, Maryland General Assembly",
+      "original_report_source_url": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/PharmacySvcs24.pdf"
+    },
+    {
+      "report_id": 59,
+      "title": "Oversight Of Medicaid Quality Care",
+      "state": "LA",
+      "publication_date": "2024-05-23",
+      "relevance_score": 90.62,
+      "audit_organization": "Louisiana Legislative Auditor",
+      "original_report_source_url": "https://app.lla.state.la.us/PublicReports.nsf/0/AFEC03DFF9D72B0386258B25007287DB/$FILE/00004968.pdf"
+    },
+    {
+      "report_id": 99,
+      "title": "California Improperly Claimed $52.7 Million in Federal Medicaid Reimbursement for Capitation Payments Made on Behalf of Noncitizens With Unsatisfactory Immigration Status",
+      "state": "US",
+      "publication_date": "2024-05-01",
+      "relevance_score": 90.62,
+      "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+      "original_report_source_url": "https://oig.hhs.gov/reports/all/2024/california-improperly-claimed-527-million-in-federal-medicaid-reimbursement-for-capitation-payments-made-on-behalf-of-noncitizens-with-unsatisfactory-immigration-status/"
+    },
+    {
+      "report_id": 17,
+      "title": "Medicaid CMS Oversight and Guidance Could Improve Recovery Audit Contractor Program",
+      "state": "US",
+      "publication_date": "2023-06-28",
+      "relevance_score": 85.0,
+      "audit_organization": "United States Government Accountability Office",
+      "original_report_source_url": "https://www.gao.gov/assets/gao-23-106025.pdf"
+    },
+    {
+      "report_id": 18,
+      "title": "Oregon Medicaid Managed Care Medical Loss Ratio Audit",
+      "state": "US",
+      "publication_date": "2023-03-01",
+      "relevance_score": 85.0,
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "original_report_source_url": "https://www.cms.gov/files/document/oregon-medicaid-managed-care-medical-loss-ratio-report.pdf"
+    },
+    {
+      "report_id": 114,
+      "title": "An Audit Report on the Health and Human Services Commission's Medicaid Managed Care Rate-Setting Process",
+      "state": "TX",
+      "publication_date": "2022-10-01",
+      "relevance_score": 85.0,
+      "audit_organization": "Texas State Auditor's Office",
+      "original_report_source_url": "https://sao.texas.gov/Reports/Main/23-005.pdf"
+    },
+    {
+      "report_id": 40,
+      "title": "Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States",
+      "state": "US",
+      "publication_date": "2022-09-01",
+      "relevance_score": 85.0,
+      "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+      "original_report_source_url": "https://oig.hhs.gov/oas/reports/region5/52000025.pdf"
+    },
+    {
+      "report_id": 8,
+      "title": "An Audit Report on Cook Children\u2019s Health Plan, a Managed Care Organization",
+      "state": "TX",
+      "publication_date": "2022-07-01",
+      "relevance_score": 85.0,
+      "audit_organization": "Texas State Auditor\u2019s Office",
+      "original_report_source_url": "https://sao.texas.gov/Reports/Main/22-036.pdf"
+    },
+    {
+      "report_id": 76,
+      "title": "Office Of Medicaid (MassHealth)\u2014Massachusetts Delivery System Reform Incentive Payment Program",
+      "state": "MA",
+      "publication_date": "2022-06-29",
+      "relevance_score": 85.0,
+      "audit_organization": "Office of the State Auditor (Massachusetts)",
+      "original_report_source_url": "https://www.mass.gov/doc/office-of-medicaid-masshealth-massachusetts-delivery-system-reform-incentive-payment-program-2022/download"
+    },
+    {
+      "report_id": 109,
+      "title": "Medicaid Non-Emergency Medical Transportation Services",
+      "state": "MI",
+      "publication_date": "2022-03-16",
+      "relevance_score": 85.0,
+      "audit_organization": "Michigan Office of the Auditor General",
+      "original_report_source_url": "https://audgen.michigan.gov/wp-content/uploads/2022/03/r391071520-2859.pdf"
+    }
+  ],
+  "report_outline": [
+    "Executive summary",
+    "Findings: Capitation payment errors (deceased, incarcerated, out-of-state, concurrent)",
+    "Findings: Oversight and programmatic weaknesses (CMS monitoring, RAC program, MLR and rate-setting)",
+    "Audit implications and recommended auditor actions",
+    "Appendix: methods, sources, limitations"
+  ],
+  "report_sections": [
+    {
+      "section_id": "S1",
+      "title": "Executive summary",
+      "summary": "High-level summary of recurring managed-care payment and oversight risks from audits published in the period.",
+      "key_points": [
+        "Duplicate and unallowable capitation payments are recurring issues.",
+        "Federal monitoring/data-sharing gaps limit statewide and national detection.",
+        "State-level rate-setting and MCO control issues amplify financial risk."
+      ],
+      "related_question_ids": [
+        "T102_standardize_severity_and_tag_findings",
+        "T1_discover_reports"
+      ],
+      "citation_ids": [
+        "c-qT102_standardize_severity_and_tag_findings-40",
+        "c-qT1_discover_reports-118",
+        "c-qT102_standardize_severity_and_tag_findings-17",
+        "c-qT102_standardize_severity_and_tag_findings-18",
+        "c-qT102_standardize_severity_and_tag_findings-114"
+      ],
+      "quote_ids": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4",
+        "q-6"
+      ],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S2",
+      "title": "Findings: Capitation payment errors (deceased, incarcerated, out-of-state, concurrent)",
+      "summary": "Audit evidence documents multiple categories of improper capitation payments that create measurable financial exposure.",
+      "key_points": [
+        "Deceased enrollees: OIG reviewed 409,862 net capitation payments totaling $408,465,511 during the audit period to MCOs on behalf of deceased enrollees (Report ID 118).",
+        "Concurrent enrollments: All 47 States reviewed made capitation payments for beneficiaries concurrently enrolled in two States; August 2019 and 2020 snapshots show >200k and >327k concurrent enrollees with tens of millions in associated capitation costs (Report ID 40).",
+        "States sometimes lacked access to cross-state enrollment data and did not have processes to identify and stop duplicate payments promptly."
+      ],
+      "related_question_ids": [
+        "T1_discover_reports",
+        "T3_extract_findings_and_financials"
+      ],
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT102_standardize_severity_and_tag_findings-40"
+      ],
+      "quote_ids": [
+        "q-6",
+        "q-2",
+        "q-3",
+        "q-5"
+      ],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S3",
+      "title": "Findings: Oversight and programmatic weaknesses",
+      "summary": "Federal program oversight and state program control weaknesses constrain detection and recovery of improper payments.",
+      "key_points": [
+        "GAO identified opportunities to improve the Recovery Audit Contractor program oversight (Report ID 17).",
+        "CMS did not actively monitor concurrent enrollments and did not provide national enrollment data to states, limiting identification of duplicate payments (Report ID 40).",
+        "State-level MLR and rate-setting reviews showed issues in program administration and financial controls (Report ID 18, 114)."
+      ],
+      "related_question_ids": [
+        "T102_standardize_severity_and_tag_findings",
+        "T2_extract_report_metadata"
+      ],
+      "citation_ids": [
+        "c-qT102_standardize_severity_and_tag_findings-17",
+        "c-qT102_standardize_severity_and_tag_findings-18",
+        "c-qT102_standardize_severity_and_tag_findings-114",
+        "c-qT102_standardize_severity_and_tag_findings-40"
+      ],
+      "quote_ids": [
+        "q-4"
+      ],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S4",
+      "title": "Audit implications and recommended auditor actions",
+      "summary": "Practical steps auditors can take to detect, quantify, and support recovery of improper managed-care payments.",
+      "key_points": [
+        "Target audits on deceased, incarcerated, out-of-state, and concurrently enrolled populations with payment matching to eligibility and death/incarceration records.",
+        "Request and test state processes for enrollment data exchanges, timeliness of disenrollment, and cross-state matching logic.",
+        "Where sample errors are found, extrapolate conservatively and document federal share; coordinate with recovery units and CMS where appropriate.",
+        "Document control weaknesses in rate-setting and MCO oversight for referral to program offices."
+      ],
+      "related_question_ids": [
+        "T3_extract_findings_and_financials",
+        "T102_standardize_severity_and_tag_findings"
+      ],
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT102_standardize_severity_and_tag_findings-40",
+        "c-qT102_standardize_severity_and_tag_findings-18"
+      ],
+      "quote_ids": [
+        "q-6",
+        "q-2"
+      ],
+      "confidence": 0.0
+    }
+  ],
+  "claim_audit": [
+    {
+      "claim_id": "C1",
+      "section_id": "S2",
+      "claim_text": "Concurrent enrollment across States produced substantial duplicate capitation payments, costing Medicaid tens of millions in the snapshots reviewed.",
+      "citation_ids": [
+        "c-qT102_standardize_severity_and_tag_findings-40"
+      ],
+      "quote_ids": [
+        "q-2",
+        "q-3"
+      ],
+      "supported": true,
+      "support_score": 0.8,
+      "rationale": "OIG report (Report ID 40) provides numeric snapshots (Aug 2019 and Aug 2020) and associated capitation cost estimates that support the claim."
+    },
+    {
+      "claim_id": "C2",
+      "section_id": "S2",
+      "claim_text": "States made millions in capitation payments on behalf of deceased enrollees during the audit period.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118"
+      ],
+      "quote_ids": [
+        "q-6"
+      ],
+      "supported": true,
+      "support_score": 0.85,
+      "rationale": "OIG audit (Report ID 118) reviewed 409,862 net payments totaling approximately $408.5M, which supports the assertion of multi-million dollar improper payments."
+    },
+    {
+      "claim_id": "C3",
+      "section_id": "S3",
+      "claim_text": "Federal oversight shortcomings (lack of CMS active monitoring and absence of national enrollment data sharing) impede detection of duplicate payments.",
+      "citation_ids": [
+        "c-qT102_standardize_severity_and_tag_findings-40",
+        "c-qT102_standardize_severity_and_tag_findings-17"
+      ],
+      "quote_ids": [
+        "q-4"
+      ],
+      "supported": true,
+      "support_score": 0.7,
+      "rationale": "Quotes from the OIG report explicitly state CMS did not actively monitor concurrent enrollments or provide national enrollment data; GAO identified program oversight improvements for the RAC program."
+    }
+  ],
+  "grounding_warnings": [],
+  "grounding_stats": {
+    "distinct_report_count": 15,
+    "citation_count": 15,
+    "grounding_ratio": 1.0
+  },
+  "task_diagnostics": [
+    {
+      "question_id": "T100_extract_responses_and_recoveries",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T101_map_recommendation_status",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "task_kind": "analysis",
+      "status": "adequate_answered",
+      "row_count": 191,
+      "matched_report_count": 5,
+      "citation_count": 4,
+      "grounding_ratio": 0.8333,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T103_extract_audit_methods_and_sampling",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T104_detect_cross-report_overlap_and_repeat_findings",
+      "task_kind": "analysis",
+      "status": "skipped_time",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "time",
+      "error_class": "sql_shape",
+      "error_message": "SQL rejected: PostgreSQL anti-pattern detected: STRING_AGG(DISTINCT ...) cannot include ORDER BY inside the aggregate; deduplicate or sort in a subquery first."
+    },
+    {
+      "question_id": "T105_extract_program_types_and_service_lines",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T106_calculate_aggregate_materiality_and_thresholds",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T107_compile_prioritized_observations_and_citations",
+      "task_kind": "citation",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_discover_reports",
+      "task_kind": "discovery",
+      "status": "adequate_answered",
+      "row_count": 91,
+      "matched_report_count": 6,
+      "citation_count": 4,
+      "grounding_ratio": 1.0,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_extract_metadata_01",
+      "task_kind": "extraction",
+      "status": "skipped_time",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "time",
+      "error_class": "sql_shape",
+      "error_message": "(psycopg2.errors.SyntaxError) syntax error at or near \"%\"\nLINE 1: ...idates AS (SELECT CAST((JSONB_ARRAY_ELEMENTS_TEXT(%(candidat...\n                                                             ^\n\n[SQL: WITH candidates AS (SELECT CAST((JSONB_ARRAY_ELEMENTS_TEXT(%%(candidate_ids_json)s)) AS INT) AS report_id) SELECT r.id AS report_id, r.report_title AS title, r.publication_date, r.audit_organization, r.audit_scope, r.original_report_source_url AS url FROM reports AS r JOIN candidates AS c ON r.id = c.report_id ORDER BY r.publication_date DESC, r.id LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    },
+    {
+      "question_id": "T1_fetch_pdfs_02",
+      "task_kind": "citation",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_finalize_list_04",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_validate_scope_03",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T2_extract_report_metadata",
+      "task_kind": "extraction",
+      "status": "adequate_answered",
+      "row_count": 38,
+      "matched_report_count": 6,
+      "citation_count": 4,
+      "grounding_ratio": 1.0,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T3_extract_findings_and_financials",
+      "task_kind": "extraction",
+      "status": "adequate_answered",
+      "row_count": 500,
+      "matched_report_count": 5,
+      "citation_count": 3,
+      "grounding_ratio": 0.8333,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T4_trend_and_recency_analysis",
+      "task_kind": "analysis",
+      "status": "skipped_time",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "time",
+      "error_class": "db",
+      "error_message": "(psycopg2.errors.UndefinedTable) missing FROM-clause entry for table \"r2\"\nLINE 1: ...year severity distribution as jsonb */ AS (SELECT r2.publica...\n                                                             ^\n\n[SQL: WITH r AS (SELECT * FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (report_title ILIKE '%%managed%%' OR report_title ILIKE '%%medicaid%%' OR audit_scope ILIKE '%%managed%%' OR audit_scope ILIKE '%%medicaid%%' OR audit_organization ILIKE '%%medicaid%%') AND excluded_at IS NULL), year_severity /* per-year severity distribution as jsonb */ AS (SELECT r2.publication_year, JSONB_OBJECT_AGG(COALESCE(f2.severity_label, 'UNKNOWN'), cnt) AS severity_distribution FROM (SELECT r3.publication_year, f3.severity_label, COUNT(*) AS cnt FROM findings AS f3 JOIN reports AS r3 ON f3.report_id = r3.id WHERE r3.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (r3.report_title ILIKE '%%managed%%' OR r3.report_title ILIKE '%%medicaid%%' OR r3.audit_scope ILIKE '%%managed%%' OR r3.audit_scope ILIKE '%%medicaid%%' OR r3.audit_organization ILIKE '%%medicaid%%') AND r3.excluded_at IS NULL GROUP BY r3.publication_year, f3.severity_label) AS agg GROUP BY publication_year), year_terms /* per-year top terms (simple tokenization) as jsonb array of {term,count} */ AS (SELECT yr, JSONB_AGG(JSONB_BUILD_OBJECT('term', term, 'count', cnt) ORDER BY cnt DESC) AS top_terms FROM (SELECT r3.publication_year AS yr, term, COUNT(*) AS cnt FROM (SELECT r3.publication_year, LOWER(REGEXP_REPLACE(UNNEST(REGEXP_SPLIT_TO_ARRAY(REGEXP_REPLACE(COALESCE(f3.finding_text, ''), '[^a-z0-9 ]', ' ', 'g'))), '\\s+', ' ', 'g')) AS term FROM findings AS f3 JOIN reports AS r3 ON f3.report_id = r3.id WHERE r3.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (r3.report_title ILIKE '%%managed%%' OR r3.report_title ILIKE '%%medicaid%%' OR r3.audit_scope ILIKE '%%managed%%' OR r3.audit_scope ILIKE '%%medicaid%%' OR r3.audit_organization ILIKE '%%medicaid%%') AND r3.excluded_at IS NULL) AS tokenized WHERE NOT term IS NULL AND term <> '' AND LENGTH(term) > 3 GROUP BY yr, term ORDER BY cnt DESC LIMIT 10000) AS t GROUP BY yr) SELECT r.id AS report_id, r.publication_date, r.publication_year, r.state, r.report_title, r.total_financial_impact, f.id AS finding_id, f.finding_text, f.financial_impact AS finding_financial_impact, f.severity_label, COUNT(DISTINCT r.id) OVER (PARTITION BY r.publication_year) AS year_report_count /* per-year aggregates (window functions) */, SUM(r.total_financial_impact) OVER (PARTITION BY r.publication_year) AS year_total_financial_impact, ys.severity_distribution AS year_severity_distribution /* attach year-level severity distribution and top terms */, yt.top_terms AS year_top_terms FROM r JOIN findings AS f ON f.report_id = r.id LEFT JOIN year_severity AS ys ON ys.publication_year = r.publication_year LEFT JOIN year_terms AS yt ON yt.yr = r.publication_year ORDER BY r.publication_year ASC, r.id, f.id LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    }
+  ]
+}

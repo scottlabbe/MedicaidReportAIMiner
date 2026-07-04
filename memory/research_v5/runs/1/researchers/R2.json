@@ -1,0 +1,193 @@
+{
+  "question_result": {
+    "question_id": "Q2",
+    "hypothesis": "Relevance to 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.' varies by state/year coverage in available reports.",
+    "question": "What state/year coverage patterns appear for 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.' in the available reports?",
+    "status": "adequate_answered",
+    "best_relevance_score": 66.18,
+    "observations": [
+      "Q2: Top match is 'Washington Medicaid Managed Care Medical Loss Ratio Audit' (report_id=121) with relevance score 66.2.",
+      "Q2: 6 report(s) were matched in this branch.",
+      "Q2: Coverage spans states: KY, LA, NY, US.",
+      "Q2: Coverage spans publication years: 2025."
+    ],
+    "matched_reports": [
+      {
+        "report_id": 121,
+        "title": "Washington Medicaid Managed Care Medical Loss Ratio Audit",
+        "state": "US",
+        "publication_date": "2025-08-01",
+        "relevance_score": 66.18,
+        "audit_organization": "Centers for Medicare & Medicaid Services",
+        "original_report_source_url": "https://www.cms.gov/files/document/washington-medicaid-managed-care-medical-loss-ratio-audit-report.pdf"
+      },
+      {
+        "report_id": 120,
+        "title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+        "state": "KY",
+        "publication_date": "2025-09-17",
+        "relevance_score": 59.75,
+        "audit_organization": "Kentucky Auditor of Public Accounts",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+      },
+      {
+        "report_id": 118,
+        "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+        "state": "US",
+        "publication_date": "2025-12-01",
+        "relevance_score": 44.58,
+        "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+      },
+      {
+        "report_id": 123,
+        "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+        "state": "NY",
+        "publication_date": "2025-10-22",
+        "relevance_score": 44.48,
+        "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+        "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+      },
+      {
+        "report_id": 119,
+        "title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+        "state": "US",
+        "publication_date": "2025-12-01",
+        "relevance_score": 42.08,
+        "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+      },
+      {
+        "report_id": 105,
+        "title": "Maternal Health Outcomes",
+        "state": "LA",
+        "publication_date": "2025-03-12",
+        "relevance_score": 40.0,
+        "audit_organization": "Louisiana Legislative Auditor",
+        "original_report_source_url": "https://app.lla.la.gov/publicreports.nsf/0/f1bd7d40a4a9385186258c4b0056ee03/$file/0006fc8a.pdf"
+      }
+    ],
+    "attempt_ids": [
+      "QA-a8147f29-2aec-48c4-8403-1a9bba852749"
+    ],
+    "limitations": []
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-a8147f29-2aec-48c4-8403-1a9bba852749",
+      "question_id": "Q2",
+      "attempt_index": 1,
+      "query_variant": "Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports. What state/year coverage patterns appear for 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.' in the available reports?",
+      "relevance_score": 66.18,
+      "matched_reports": [
+        {
+          "report_id": 121,
+          "title": "Washington Medicaid Managed Care Medical Loss Ratio Audit",
+          "state": "US",
+          "publication_date": "2025-08-01",
+          "relevance_score": 66.18,
+          "audit_organization": "Centers for Medicare & Medicaid Services",
+          "original_report_source_url": "https://www.cms.gov/files/document/washington-medicaid-managed-care-medical-loss-ratio-audit-report.pdf"
+        },
+        {
+          "report_id": 120,
+          "title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+          "state": "KY",
+          "publication_date": "2025-09-17",
+          "relevance_score": 59.75,
+          "audit_organization": "Kentucky Auditor of Public Accounts",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+        },
+        {
+          "report_id": 118,
+          "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+          "state": "US",
+          "publication_date": "2025-12-01",
+          "relevance_score": 44.58,
+          "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+        },
+        {
+          "report_id": 123,
+          "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+          "state": "NY",
+          "publication_date": "2025-10-22",
+          "relevance_score": 44.48,
+          "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+          "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+        },
+        {
+          "report_id": 119,
+          "title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+          "state": "US",
+          "publication_date": "2025-12-01",
+          "relevance_score": 42.08,
+          "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+        },
+        {
+          "report_id": 105,
+          "title": "Maternal Health Outcomes",
+          "state": "LA",
+          "publication_date": "2025-03-12",
+          "relevance_score": 40.0,
+          "audit_organization": "Louisiana Legislative Auditor",
+          "original_report_source_url": "https://app.lla.la.gov/publicreports.nsf/0/f1bd7d40a4a9385186258c4b0056ee03/$file/0006fc8a.pdf"
+        }
+      ],
+      "evidence_items": [
+        {
+          "report_id": 119,
+          "chunk_id": "block_119_0051:merged:021",
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "activities and monitoring of capitation payments made on behalf of incarcerated Medicaid enrollees. As part of our internal control review, we reviewed the State agency\u2019s policies and procedures for identifying and terminating the manage...",
+          "source_type": "chunk"
+        },
+        {
+          "report_id": 118,
+          "chunk_id": "block_118_0036:merged:013",
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "\ufb01ed in the DMF, and we veri\ufb01ed the enrollee\u2019s DOD using the U.S. Department of the Treasury\u2019s Do Not Pay (DNP)21 portal or Accurint.22 Extrapolating from those 49 capitation payments that were either not recovered or recovered after we s...",
+          "source_type": "chunk"
+        },
+        {
+          "report_id": 123,
+          "chunk_id": "block_123_0093:merged:010",
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "11 Report 2023-S-20 Audit Scope, Objective, and Methodology The objective of our audit was to determine if DOH has provided adequate oversight of Medicaid managed care provider networks to ensure cost efficiency and access to adequate in...",
+          "source_type": "chunk"
+        },
+        {
+          "report_id": 120,
+          "chunk_id": "block_120_0384:merged:046",
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "----------------* Page | 38 analyzed the data provided by HHS\u2019s OIG. The auditors examined the total data population and pulled a random sample of 100 beneficiaries from the top ten states, plus a selection of outliers. Case notes for ea...",
+          "source_type": "chunk"
+        },
+        {
+          "report_id": 121,
+          "chunk_id": "block_121_0000:merged:000",
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Department of Health and Human Services Centers for Medicare & Medicaid Services Center for Program Integrity Washington Medicaid Managed Care Medical Loss Ratio (MLR) Audit Audit Period: Calendar Year 2021 Reporting Period Final Report...",
+          "source_type": "chunk"
+        },
+        {
+          "report_id": 105,
+          "chunk_id": null,
+          "finding_id": 876,
+          "recommendation_id": null,
+          "snippet": "LDH began an initiative in March 2024 to improve network accuracy of provider directories by requiring MCOs to identify low-activity providers; network adequacy reports showed discrepancies between reported networks and actual services.",
+          "source_type": "finding"
+        }
+      ],
+      "duration_ms": 2837,
+      "error": null,
+      "created_at": "2026-03-05 03:00:15.760037"
+    }
+  ]
+}

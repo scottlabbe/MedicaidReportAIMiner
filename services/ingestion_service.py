@@ -13,9 +13,12 @@ from enum import Enum
 
 import fitz
 from sqlalchemy.orm import Session
+from datetime import datetime
 
 from app import db
 from models import Report, Finding, Recommendation, Objective, Chunk, Block, Section
+from utils.report_visibility import LIFECYCLE_ACTIVE, LIFECYCLE_EXCLUDED, LIFECYCLE_QUARANTINED
+from utils.source_identity import assign_entity_source_uids
 
 logger = logging.getLogger(__name__)
 
@@ -103,9 +106,16 @@ class IngestionService:
         if report.has_summary and report.has_embeddings:
             report.status = "ready"
             report.hidden = False
+            report.lifecycle_status = LIFECYCLE_ACTIVE
+            report.exclusion_reason = None
+            report.exclusion_note = None
+            report.excluded_by = None
+            report.excluded_at = None
             return
 
         report.hidden = True
+        if report.lifecycle_status != LIFECYCLE_EXCLUDED:
+            report.lifecycle_status = LIFECYCLE_QUARANTINED
         if report.summary_status == "failed" or report.embedding_status == "failed":
             report.status = "failed"
         else:
@@ -310,7 +320,8 @@ class IngestionService:
             has_summary=False,
             has_embeddings=False,
             summary_status='pending',
-            embedding_status='pending'
+            embedding_status='pending',
+            lifecycle_status=LIFECYCLE_QUARANTINED,
         )
 
         self.db_session.add(new_report)
@@ -342,6 +353,10 @@ class IngestionService:
             
             from utils.ai_extraction import extract_data_with_ai
             from models import AIProcessingLog, Keyword
+            from services.research.severity_llm import (
+                FindingsSeverityLLMService,
+                mark_findings_for_manual_review,
+            )
 
             report_data, ai_log = extract_data_with_ai(raw_text, provider=ai_provider, model=ai_model)
 
@@ -364,26 +379,90 @@ class IngestionService:
                 self.db_session.query(Recommendation).filter_by(report_id=report.id).delete()
                 self.db_session.query(Objective).filter_by(report_id=report.id).delete()
 
+                finding_texts = []
                 for finding_text in data.get('findings', []):
                     if isinstance(finding_text, dict):
                         finding_text = finding_text.get('finding_text', '')
                     if finding_text:
-                        finding = Finding(report_id=report.id, finding_text=finding_text)
-                        self.db_session.add(finding)
+                        finding_texts.append(finding_text)
+                finding_source_uids = assign_entity_source_uids(
+                    report.source_uid, "finding", finding_texts
+                )
+                created_findings = []
+                for finding_text, source_uid in zip(finding_texts, finding_source_uids):
+                    finding = Finding(
+                        report_id=report.id,
+                        source_uid=source_uid,
+                        finding_text=finding_text,
+                    )
+                    self.db_session.add(finding)
+                    created_findings.append(finding)
 
+                recommendation_texts = []
                 for rec_text in data.get('recommendations', []):
                     if isinstance(rec_text, dict):
                         rec_text = rec_text.get('recommendation_text', '')
                     if rec_text:
-                        rec = Recommendation(report_id=report.id, recommendation_text=rec_text)
-                        self.db_session.add(rec)
+                        recommendation_texts.append(rec_text)
+                recommendation_source_uids = assign_entity_source_uids(
+                    report.source_uid, "recommendation", recommendation_texts
+                )
+                for rec_text, source_uid in zip(
+                    recommendation_texts, recommendation_source_uids
+                ):
+                    rec = Recommendation(
+                        report_id=report.id,
+                        source_uid=source_uid,
+                        recommendation_text=rec_text,
+                    )
+                    self.db_session.add(rec)
 
+                objective_texts = []
                 for obj_text in data.get('objectives', []):
                     if isinstance(obj_text, dict):
                         obj_text = obj_text.get('objective_text', '')
                     if obj_text:
-                        obj = Objective(report_id=report.id, objective_text=obj_text)
-                        self.db_session.add(obj)
+                        objective_texts.append(obj_text)
+                objective_source_uids = assign_entity_source_uids(
+                    report.source_uid, "objective", objective_texts
+                )
+                for obj_text, source_uid in zip(objective_texts, objective_source_uids):
+                    obj = Objective(
+                        report_id=report.id,
+                        source_uid=source_uid,
+                        objective_text=obj_text,
+                    )
+                    self.db_session.add(obj)
+
+                # Assign LLM severity scores using full report context.
+                if created_findings:
+                    self.db_session.flush()
+                    try:
+                        severity_service = FindingsSeverityLLMService()
+                        severity_stats = severity_service.score_report(
+                            db_session=self.db_session,
+                            report=report,
+                            finding_ids=[finding.id for finding in created_findings if finding.id is not None],
+                        )
+                        logger.info(
+                            "Severity scoring completed for report %s: scored=%s review_needed=%s batches=%s",
+                            report.id,
+                            severity_stats.scored_count,
+                            severity_stats.review_needed_count,
+                            severity_stats.batches,
+                        )
+                    except Exception as severity_error:
+                        logger.error(
+                            "Severity scoring failed for report %s: %s",
+                            report.id,
+                            severity_error,
+                        )
+                        mark_findings_for_manual_review(created_findings, str(severity_error))
+                        for finding in created_findings:
+                            finding.severity_model = "gpt-5-mini"
+                            finding.severity_version = 1
+                            if finding.severity_scored_at is None:
+                                finding.severity_scored_at = datetime.utcnow()
 
                 # Replace keyword associations with the latest extracted set.
                 raw_keywords = data.get('extracted_keywords', []) or []
@@ -641,6 +720,8 @@ class IngestionService:
                     if report is not None:
                         report.status = 'failed'
                         report.hidden = True
+                        if report.lifecycle_status != LIFECYCLE_EXCLUDED:
+                            report.lifecycle_status = LIFECYCLE_QUARANTINED
                         if run_summary and not report.has_summary:
                             report.summary_status = 'failed'
                             report.summary_error = str(e)

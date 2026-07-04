@@ -1,0 +1,9 @@
+{
+  "run_id": 2,
+  "correlation_id": "f4b9e921-1e4d-4172-94c1-8134522c507b",
+  "status": "partial",
+  "report_band": "sparse",
+  "report_relevance_score": 35.0,
+  "created_at": "2026-03-05T19:46:33.364480",
+  "db_persisted": true
+}

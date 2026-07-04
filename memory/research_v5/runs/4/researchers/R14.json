@@ -1,0 +1,191 @@
+{
+  "question_result": {
+    "question_id": "T2_extract_report_metadata",
+    "hypothesis": "SELECT id AS report_id, report_title, state, publication_date, audit_period_start_date, audit_period_end_date, audit_organization, pages, original_report_source_url, total_financial_impact FROM reports WHERE id IN (/* ids from T1 */);",
+    "question": "For each identified report, extract structured metadata: report_id, report_title, state, publication_date, audit_period_start/end, audit_organization, pages, original_report_source_url, and total_financial_impact (if present).",
+    "status": "adequate_answered",
+    "best_relevance_score": 90.62,
+    "observations": [
+      "Relevant report evidence includes 'Without Federal Action, States Will Continue to Pay Millions of Dollars in Duplicate Medicaid Payments' (report_id=91).",
+      "Matched evidence spans 6 report(s)."
+    ],
+    "matched_reports": [
+      {
+        "report_id": 91,
+        "title": "Without Federal Action, States Will Continue to Pay Millions of Dollars in Duplicate Medicaid Payments",
+        "state": "OR",
+        "publication_date": "2024-10-18",
+        "relevance_score": 90.62,
+        "audit_organization": "Oregon Secretary of State Audits Division",
+        "original_report_source_url": "https://sos.oregon.gov/audits/Documents/2024-29.pdf"
+      },
+      {
+        "report_id": 83,
+        "title": "Maryland Department Of Health Pharmacy Services Audit Report",
+        "state": "MD",
+        "publication_date": "2024-08-09",
+        "relevance_score": 90.62,
+        "audit_organization": "Office of Legislative Audits, Maryland General Assembly",
+        "original_report_source_url": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/PharmacySvcs24.pdf"
+      },
+      {
+        "report_id": 59,
+        "title": "Oversight Of Medicaid Quality Care",
+        "state": "LA",
+        "publication_date": "2024-05-23",
+        "relevance_score": 90.62,
+        "audit_organization": "Louisiana Legislative Auditor",
+        "original_report_source_url": "https://app.lla.state.la.us/PublicReports.nsf/0/AFEC03DFF9D72B0386258B25007287DB/$FILE/00004968.pdf"
+      },
+      {
+        "report_id": 99,
+        "title": "California Improperly Claimed $52.7 Million in Federal Medicaid Reimbursement for Capitation Payments Made on Behalf of Noncitizens With Unsatisfactory Immigration Status",
+        "state": "US",
+        "publication_date": "2024-05-01",
+        "relevance_score": 90.62,
+        "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+        "original_report_source_url": "https://oig.hhs.gov/reports/all/2024/california-improperly-claimed-527-million-in-federal-medicaid-reimbursement-for-capitation-payments-made-on-behalf-of-noncitizens-with-unsatisfactory-immigration-status/"
+      },
+      {
+        "report_id": 43,
+        "title": "CMS Did Not Ensure That Selected States Complied With Medicaid Managed Care Mental Health and Substance Use Disorder Parity Requirements",
+        "state": "US",
+        "publication_date": "2024-03-01",
+        "relevance_score": 90.62,
+        "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/9831/A-02-22-01016.pdf"
+      },
+      {
+        "report_id": 73,
+        "title": "Medicaid Audit Unit\u2014Annual Report",
+        "state": "MA",
+        "publication_date": "2024-03-01",
+        "relevance_score": 90.62,
+        "audit_organization": "Office of the State Auditor (Massachusetts)",
+        "original_report_source_url": "https://www.mass.gov/doc/annual-report-medicaid-audit-unit-2/download"
+      }
+    ],
+    "attempt_ids": [
+      "QA-18227c38-ac93-43a6-b835-0eb098ead8ca"
+    ],
+    "limitations": []
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-18227c38-ac93-43a6-b835-0eb098ead8ca",
+      "question_id": "T2_extract_report_metadata",
+      "attempt_index": 1,
+      "query_variant": "SELECT id AS report_id, report_title, state, publication_date, audit_period_start_date AS audit_period_start, audit_period_end_date AS audit_period_end, audit_organization, pages, original_report_source_url, total_financial_impact FROM reports WHERE publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND (report_title ILIKE '%medicaid%' OR audit_scope ILIKE '%medicaid%' OR potential_objective_summary ILIKE '%medicaid%' OR overall_conclusion ILIKE '%medicaid%') AND (report_title ILIKE '%managed care%' OR audit_scope ILIKE '%managed care%' OR potential_objective_summary ILIKE '%managed care%' OR overall_conclusion ILIKE '%managed care%') ORDER BY publication_date, id LIMIT 500",
+      "relevance_score": 90.62,
+      "matched_reports": [
+        {
+          "report_id": 91,
+          "title": "Without Federal Action, States Will Continue to Pay Millions of Dollars in Duplicate Medicaid Payments",
+          "state": "OR",
+          "publication_date": "2024-10-18",
+          "relevance_score": 90.62,
+          "audit_organization": "Oregon Secretary of State Audits Division",
+          "original_report_source_url": "https://sos.oregon.gov/audits/Documents/2024-29.pdf"
+        },
+        {
+          "report_id": 83,
+          "title": "Maryland Department Of Health Pharmacy Services Audit Report",
+          "state": "MD",
+          "publication_date": "2024-08-09",
+          "relevance_score": 90.62,
+          "audit_organization": "Office of Legislative Audits, Maryland General Assembly",
+          "original_report_source_url": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/PharmacySvcs24.pdf"
+        },
+        {
+          "report_id": 59,
+          "title": "Oversight Of Medicaid Quality Care",
+          "state": "LA",
+          "publication_date": "2024-05-23",
+          "relevance_score": 90.62,
+          "audit_organization": "Louisiana Legislative Auditor",
+          "original_report_source_url": "https://app.lla.state.la.us/PublicReports.nsf/0/AFEC03DFF9D72B0386258B25007287DB/$FILE/00004968.pdf"
+        },
+        {
+          "report_id": 99,
+          "title": "California Improperly Claimed $52.7 Million in Federal Medicaid Reimbursement for Capitation Payments Made on Behalf of Noncitizens With Unsatisfactory Immigration Status",
+          "state": "US",
+          "publication_date": "2024-05-01",
+          "relevance_score": 90.62,
+          "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+          "original_report_source_url": "https://oig.hhs.gov/reports/all/2024/california-improperly-claimed-527-million-in-federal-medicaid-reimbursement-for-capitation-payments-made-on-behalf-of-noncitizens-with-unsatisfactory-immigration-status/"
+        },
+        {
+          "report_id": 43,
+          "title": "CMS Did Not Ensure That Selected States Complied With Medicaid Managed Care Mental Health and Substance Use Disorder Parity Requirements",
+          "state": "US",
+          "publication_date": "2024-03-01",
+          "relevance_score": 90.62,
+          "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/9831/A-02-22-01016.pdf"
+        },
+        {
+          "report_id": 73,
+          "title": "Medicaid Audit Unit\u2014Annual Report",
+          "state": "MA",
+          "publication_date": "2024-03-01",
+          "relevance_score": 90.62,
+          "audit_organization": "Office of the State Auditor (Massachusetts)",
+          "original_report_source_url": "https://www.mass.gov/doc/annual-report-medicaid-audit-unit-2/download"
+        }
+      ],
+      "evidence_items": [
+        {
+          "report_id": 43,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "CMS Did Not Ensure That Selected States Complied With Medicaid Managed Care Mental Health and Substance Use Disorder Parity Requirements",
+          "source_type": "report"
+        },
+        {
+          "report_id": 73,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Medicaid Audit Unit\u2014Annual Report",
+          "source_type": "report"
+        },
+        {
+          "report_id": 99,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "California Improperly Claimed $52.7 Million in Federal Medicaid Reimbursement for Capitation Payments Made on Behalf of Noncitizens With Unsatisfactory Immigration Status",
+          "source_type": "report"
+        },
+        {
+          "report_id": 59,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Oversight Of Medicaid Quality Care",
+          "source_type": "report"
+        },
+        {
+          "report_id": 83,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Maryland Department Of Health Pharmacy Services Audit Report",
+          "source_type": "report"
+        },
+        {
+          "report_id": 91,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Without Federal Action, States Will Continue to Pay Millions of Dollars in Duplicate Medicaid Payments",
+          "source_type": "report"
+        }
+      ],
+      "duration_ms": 262,
+      "error": null,
+      "created_at": "2026-03-06 17:03:20.070021"
+    }
+  ]
+}

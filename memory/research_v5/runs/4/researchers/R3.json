@@ -1,0 +1,173 @@
+{
+  "question_result": {
+    "question_id": "T102_standardize_severity_and_tag_findings",
+    "hypothesis": "Standardized severity and tagging enable cross-report aggregation and trend/topic analysis across heterogeneous reports.",
+    "question": "Normalize severity labels across reports to a common scale and assign topical tags (e.g., capitation overpayments, enrollment/eligibility, encounter data, behavioral health, pharmacy) to each finding_text.",
+    "status": "adequate_answered",
+    "best_relevance_score": 85.0,
+    "observations": [
+      "Relevant report evidence includes 'Medicaid CMS Oversight and Guidance Could Improve Recovery Audit Contractor Program' (report_id=17).",
+      "Matched evidence spans 5 report(s)."
+    ],
+    "matched_reports": [
+      {
+        "report_id": 17,
+        "title": "Medicaid CMS Oversight and Guidance Could Improve Recovery Audit Contractor Program",
+        "state": "US",
+        "publication_date": "2023-06-28",
+        "relevance_score": 85.0,
+        "audit_organization": "United States Government Accountability Office",
+        "original_report_source_url": "https://www.gao.gov/assets/gao-23-106025.pdf"
+      },
+      {
+        "report_id": 18,
+        "title": "Oregon Medicaid Managed Care Medical Loss Ratio Audit",
+        "state": "US",
+        "publication_date": "2023-03-01",
+        "relevance_score": 85.0,
+        "audit_organization": "Centers for Medicare & Medicaid Services",
+        "original_report_source_url": "https://www.cms.gov/files/document/oregon-medicaid-managed-care-medical-loss-ratio-report.pdf"
+      },
+      {
+        "report_id": 114,
+        "title": "An Audit Report on the Health and Human Services Commission's Medicaid Managed Care Rate-Setting Process",
+        "state": "TX",
+        "publication_date": "2022-10-01",
+        "relevance_score": 85.0,
+        "audit_organization": "Texas State Auditor's Office",
+        "original_report_source_url": "https://sao.texas.gov/Reports/Main/23-005.pdf"
+      },
+      {
+        "report_id": 40,
+        "title": "Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States",
+        "state": "US",
+        "publication_date": "2022-09-01",
+        "relevance_score": 85.0,
+        "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+        "original_report_source_url": "https://oig.hhs.gov/oas/reports/region5/52000025.pdf"
+      },
+      {
+        "report_id": 8,
+        "title": "An Audit Report on Cook Children\u2019s Health Plan, a Managed Care Organization",
+        "state": "TX",
+        "publication_date": "2022-07-01",
+        "relevance_score": 85.0,
+        "audit_organization": "Texas State Auditor\u2019s Office",
+        "original_report_source_url": "https://sao.texas.gov/Reports/Main/22-036.pdf"
+      }
+    ],
+    "attempt_ids": [
+      "QA-ba4895c2-b42a-41d6-bd2d-b88246c36755"
+    ],
+    "limitations": []
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-ba4895c2-b42a-41d6-bd2d-b88246c36755",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "attempt_index": 1,
+      "query_variant": "SELECT f.id AS finding_id, f.report_id, r.report_title, r.state, r.audit_organization, r.publication_date, f.finding_text, f.severity_label AS original_severity_label, f.severity_score, f.severity_confidence, f.severity_method, f.severity_version, f.severity_needs_review, CASE WHEN f.severity_needs_review THEN 'needs_review' WHEN NOT f.severity_label IS NULL THEN CASE LOWER(f.severity_label) WHEN 'critical' THEN 'critical' WHEN 'high' THEN 'high' WHEN 'major' THEN 'high' WHEN 'severe' THEN 'high' WHEN 'moderate' THEN 'medium' WHEN 'medium' THEN 'medium' WHEN 'minor' THEN 'low' WHEN 'low' THEN 'low' WHEN 'informational' THEN 'info' WHEN 'info' THEN 'info' WHEN 'none' THEN 'none' ELSE CASE WHEN f.severity_score >= 80 THEN 'critical' WHEN f.severity_score >= 60 THEN 'high' WHEN f.severity_score >= 40 THEN 'medium' WHEN f.severity_score >= 1 THEN 'low' ELSE 'unknown' END END ELSE CASE WHEN f.severity_score >= 80 THEN 'critical' WHEN f.severity_score >= 60 THEN 'high' WHEN f.severity_score >= 40 THEN 'medium' WHEN f.severity_score >= 1 THEN 'low' ELSE 'unknown' END END AS normalized_severity, ARRAY_REMOVE(ARRAY[CASE WHEN f.finding_text ILIKE '%capitation%' OR f.finding_text ILIKE '%capitation overpay%' OR f.finding_text ILIKE '%capitation overpayment%' THEN 'capitation overpayments' END, CASE WHEN f.finding_text ILIKE '%enroll%' OR f.finding_text ILIKE '%eligib%' OR f.finding_text ILIKE '%member eligibility%' OR f.finding_text ILIKE '%eligibility%' THEN 'enrollment/eligibility' END, CASE WHEN f.finding_text ILIKE '%encounter%' OR f.finding_text ILIKE '%encounter data%' OR f.finding_text ILIKE '%encounter submissions%' THEN 'encounter data' END, CASE WHEN f.finding_text ILIKE '%behavioral health%' OR f.finding_text ILIKE '%mental health%' OR f.finding_text ILIKE '%bh%' THEN 'behavioral health' END, CASE WHEN f.finding_text ILIKE '%pharmacy%' OR f.finding_text ILIKE '%drug%' OR f.finding_text ILIKE '%medication%' OR f.finding_text ILIKE '%rx%' THEN 'pharmacy' END], NULL) AS tags FROM findings AS f JOIN reports AS r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (r.audit_scope ILIKE '%managed care%' OR r.report_title ILIKE '%managed care%' OR r.audit_organization ILIKE '%managed care%') ORDER BY r.publication_date, f.report_id, f.id LIMIT 500",
+      "relevance_score": 85.0,
+      "matched_reports": [
+        {
+          "report_id": 17,
+          "title": "Medicaid CMS Oversight and Guidance Could Improve Recovery Audit Contractor Program",
+          "state": "US",
+          "publication_date": "2023-06-28",
+          "relevance_score": 85.0,
+          "audit_organization": "United States Government Accountability Office",
+          "original_report_source_url": "https://www.gao.gov/assets/gao-23-106025.pdf"
+        },
+        {
+          "report_id": 18,
+          "title": "Oregon Medicaid Managed Care Medical Loss Ratio Audit",
+          "state": "US",
+          "publication_date": "2023-03-01",
+          "relevance_score": 85.0,
+          "audit_organization": "Centers for Medicare & Medicaid Services",
+          "original_report_source_url": "https://www.cms.gov/files/document/oregon-medicaid-managed-care-medical-loss-ratio-report.pdf"
+        },
+        {
+          "report_id": 114,
+          "title": "An Audit Report on the Health and Human Services Commission's Medicaid Managed Care Rate-Setting Process",
+          "state": "TX",
+          "publication_date": "2022-10-01",
+          "relevance_score": 85.0,
+          "audit_organization": "Texas State Auditor's Office",
+          "original_report_source_url": "https://sao.texas.gov/Reports/Main/23-005.pdf"
+        },
+        {
+          "report_id": 40,
+          "title": "Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States",
+          "state": "US",
+          "publication_date": "2022-09-01",
+          "relevance_score": 85.0,
+          "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+          "original_report_source_url": "https://oig.hhs.gov/oas/reports/region5/52000025.pdf"
+        },
+        {
+          "report_id": 8,
+          "title": "An Audit Report on Cook Children\u2019s Health Plan, a Managed Care Organization",
+          "state": "TX",
+          "publication_date": "2022-07-01",
+          "relevance_score": 85.0,
+          "audit_organization": "Texas State Auditor\u2019s Office",
+          "original_report_source_url": "https://sao.texas.gov/Reports/Main/22-036.pdf"
+        }
+      ],
+      "evidence_items": [
+        {
+          "report_id": 8,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "the Health Plan reported shared expenses that were not allowed under the Health and Human Services Commission\u2019s cost principles, including expenses that exclusively benefited the Health Plan\u2019s affiliate providers.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 40,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "All 47 States reviewed made capitation payments on behalf of Medicaid beneficiaries who were concurrently enrolled in two States.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 40,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "In August 2019, 208,254 concurrently enrolled beneficiaries; in August 2020, 327,497.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 40,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Medicaid program incurred costs of approximately $72.9 million in August 2019 and $117.1 million in August 2020 for capitation payments associated with beneficiaries in one of the two concurrently enrolled States.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 40,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "CMS does not actively monitor beneficiaries\u2019 concurrent Medicaid managed care enrollments and does not provide States with national enrollment data to identify concurrent enrollments.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 40,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Two States often made capitation payments for the same Medicaid beneficiary because they did not have full access to data needed to identify concurrent enrollment in another State.",
+          "source_type": "report"
+        }
+      ],
+      "duration_ms": 326,
+      "error": null,
+      "created_at": "2026-03-06 17:04:38.498867"
+    }
+  ]
+}

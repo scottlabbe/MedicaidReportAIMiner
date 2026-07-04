@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T1.3_terms_review",
+    "hypothesis": "A canonical list of synonyms and acronyms avoids missed matches and reduces false positives when constructing queries.",
+    "question": "Create and approve a comprehensive list of search variants for 'managed care' to improve recall (e.g., 'managed care', 'managed-care', 'managedcare', 'MCO', 'managed Medicaid', 'managed-care organization', 'managed care organization').",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

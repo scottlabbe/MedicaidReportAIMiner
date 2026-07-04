@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T12_assess_financial_impact_consistency",
+    "hypothesis": "Consistent financial measures are required to produce accurate aggregate exposure estimates and to prioritize high-impact findings.",
+    "question": "Reconcile finding-level financial impacts with report-level total_financial_impact: flag reports with >5% discrepancy or missing/misstated values; normalize currency, produce per-state and per-year totals and medians with provenance to original lines.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_report_metadata:skipped_dependency, T9_nlp_extract_structured_findings:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_report_metadata:skipped_dependency, T9_nlp_extract_structured_findings:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

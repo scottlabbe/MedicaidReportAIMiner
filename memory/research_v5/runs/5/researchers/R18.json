@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T9_nlp_extract_structured_findings",
+    "hypothesis": "Automated structured extraction scales review across many reports and produces the granular data needed for taxonomy, trend, and financial aggregation tasks.",
+    "question": "Run automated NLP on downloaded PDFs to extract structured finding records: finding_id, report_id, finding_text (snippet), page_number, normalized financial_impact_usd, severity_label (proposed), severity_score (0-5), recommendation_text, and extraction_confidence per field.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T8_download_and_archive_pdfs:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T8_download_and_archive_pdfs:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

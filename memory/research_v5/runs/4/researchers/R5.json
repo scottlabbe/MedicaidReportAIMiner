@@ -1,0 +1,46 @@
+{
+  "question_result": {
+    "question_id": "T104_detect_cross-report_overlap_and_repeat_findings",
+    "hypothesis": "Detecting repeat findings reveals persistent systemic weaknesses and avoids double-counting financial impacts when aggregating.",
+    "question": "Identify findings or beneficiaries that appear across multiple reports (same issue repeated across states or years), quantify overlapping financial impacts, and flag repeat noncompliance themes.",
+    "status": "skipped_time",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Report-level evidence remained limited for this task."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-f2abb576-ef9c-4333-a3e7-57cb716f24df",
+      "QA-449cfea0-e721-4f23-a998-a159b1bcd0f8"
+    ],
+    "limitations": [
+      "Task stopped due to per-task wall-clock cap."
+    ]
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-f2abb576-ef9c-4333-a3e7-57cb716f24df",
+      "question_id": "T104_detect_cross-report_overlap_and_repeat_findings",
+      "attempt_index": 1,
+      "query_variant": "WITH filtered_reports AS (\n  SELECT id, report_title, state, publication_date, audit_scope\n  FROM reports\n  WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05'\n    AND (\n      (report_title ILIKE '%medicaid%' OR audit_scope ILIKE '%medicaid%')\n      AND (report_title ILIKE '%managed%' OR audit_scope ILIKE '%managed%')\n    )\n),\nfinding_rows AS (\n  SELECT\n    f.id AS finding_id,\n    f.report_id,\n    r.report_title,\n    r.state,\n    r.publication_date,\n    f.finding_text,\n    COALESCE(f.financial_impact, (f.extracted_amount_cents::numeric / 100.0)) AS financial_impact,\n    md5(lower(regexp_replace(coalesce(f.finding_text,''), '\\\\s+', ' ', 'g'))) AS finding_hash\n  FROM findings f\n  JOIN filtered_reports r ON f.report_id = r.id\n),\noverlap_stats AS (\n  SELECT\n    finding_hash,\n    count(DISTINCT report_id) AS overlap_report_count,\n    sum(financial_impact) AS overlap_total_financial_impact,\n    string_agg(DISTINCT report_id::text, ',') AS overlap_report_ids\n  FROM finding_rows\n  GROUP BY finding_hash\n)\nSELECT\n  fr.report_id AS report_id,\n  fr.report_title,\n  fr.state,\n  fr.publication_date,\n  fr.finding_id,\n  left(fr.finding_text, 2000) AS finding_text,\n  fr.financial_impact,\n  fr.finding_hash,\n  os.overlap_report_count,\n  os.overlap_total_financial_impact,\n  os.overlap_report_ids\nFROM finding_rows fr\nJOIN overlap_stats os USING (finding_hash)\nWHERE os.overlap_report_count > 1\nORDER BY os.overlap_report_count DESC, os.overlap_total_financial_impact DESC, fr.report_id, fr.finding_id;",
+      "relevance_score": 0.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 0,
+      "error": "SQL rejected: PostgreSQL anti-pattern detected: STRING_AGG(DISTINCT ...) cannot include ORDER BY inside the aggregate; deduplicate or sort in a subquery first.",
+      "created_at": "2026-03-06 17:04:36.436297"
+    },
+    {
+      "attempt_id": "QA-449cfea0-e721-4f23-a998-a159b1bcd0f8",
+      "question_id": "T104_detect_cross-report_overlap_and_repeat_findings",
+      "attempt_index": 2,
+      "query_variant": "WITH filtered_reports AS (SELECT id, report_title, state, publication_date, audit_scope FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND ((report_title ILIKE '%medicaid%' OR audit_scope ILIKE '%medicaid%') AND (report_title ILIKE '%managed%' OR audit_scope ILIKE '%managed%'))), finding_rows AS (SELECT f.id AS finding_id, f.report_id, r.report_title, r.state, r.publication_date, f.finding_text, COALESCE(f.financial_impact, CAST(f.extracted_amount_cents AS DECIMAL) / 100.0) AS financial_impact, f.severity_label, MD5(LOWER(REGEXP_REPLACE(COALESCE(f.finding_text, ''), '\\\\s+', ' ', 'g'))) AS finding_hash FROM findings AS f JOIN filtered_reports AS r ON f.report_id = r.id), overlap_stats AS (SELECT finding_hash, COUNT(DISTINCT report_id) AS overlap_report_count, SUM(financial_impact) AS overlap_total_financial_impact, ARRAY_AGG(DISTINCT report_id) AS overlap_report_ids, ARRAY_AGG(DISTINCT state) AS overlap_states, BOOL_OR(severity_label ILIKE '%noncompli%') AS any_noncompliance_label FROM finding_rows GROUP BY finding_hash) SELECT fr.report_id, fr.report_title, fr.state, fr.publication_date, fr.finding_id, LEFT(fr.finding_text, 2000) AS finding_text, fr.financial_impact, fr.severity_label, fr.finding_hash, os.overlap_report_count, os.overlap_total_financial_impact, os.overlap_report_ids, os.overlap_states, os.any_noncompliance_label AS repeat_noncompliance_flag, (SELECT ARRAY_AGG(DISTINCT ea.anchor_text) FROM entity_anchors AS ea WHERE ea.report_pk = fr.report_id AND NOT ea.entity_id IS NULL AND ea.entity_id ~ '^[0-9]+$' AND CAST(ea.entity_id AS INT) = fr.finding_id) AS matched_anchor_texts FROM finding_rows AS fr JOIN overlap_stats AS os USING (finding_hash) WHERE os.overlap_report_count > 1 ORDER BY os.overlap_report_count DESC, os.overlap_total_financial_impact DESC, fr.report_id, fr.finding_id LIMIT 500",
+      "relevance_score": 0.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 414,
+      "error": null,
+      "created_at": "2026-03-06 17:05:45.041032"
+    }
+  ]
+}

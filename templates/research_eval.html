@@ -1,0 +1,232 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h1 class="mb-0"><i class="fas fa-vial-circle-check me-2"></i>Research SQL Eval</h1>
+        <span class="text-muted small">Run and review query-layer eval results</span>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-primary">Run Eval</div>
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Category</label>
+                <select class="form-select" name="category">
+                    <option value="">All categories</option>
+                    {% for category in categories %}
+                    <option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Case</label>
+                <select class="form-select" name="case">
+                    <option value="">All cases</option>
+                    {% for case_id in case_ids %}
+                    <option value="{{ case_id }}" {% if selected_case == case_id %}selected{% endif %}>{{ case_id }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-success w-100">
+                    <i class="fas fa-play me-1"></i>Run Eval
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-dark">Saved Results</div>
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-8">
+                <label class="form-label">Result File</label>
+                <select class="form-select" name="result">
+                    {% if not result_names %}
+                    <option value="">No saved runs yet</option>
+                    {% else %}
+                        {% for result_name in result_names %}
+                        <option value="{{ result_name }}" {% if selected_result == result_name %}selected{% endif %}>{{ result_name }}</option>
+                        {% endfor %}
+                    {% endif %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Category</label>
+                <input type="text" class="form-control" name="category" value="{{ selected_category }}" placeholder="optional">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    <i class="fas fa-eye me-1"></i>Load
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if selected_summary %}
+<div class="row mb-3">
+    <div class="col-md-3">
+        <div class="card border-info">
+            <div class="card-body">
+                <div class="text-muted">Run File</div>
+                <div class="small">{{ selected_summary.file_name }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-primary">
+            <div class="card-body">
+                <div class="text-muted">Total Cases</div>
+                <div class="fs-4">{{ selected_summary.total or 0 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-success">
+            <div class="card-body">
+                <div class="text-muted">Passed</div>
+                <div class="fs-4 text-success">{{ selected_summary.passed or 0 }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-danger">
+            <div class="card-body">
+                <div class="text-muted">Failed</div>
+                <div class="fs-4 text-danger">{{ selected_summary.failed or 0 }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-dark d-flex justify-content-between align-items-center">
+        <span>Case Results</span>
+        <span class="badge bg-secondary">{{ (selected_summary.results or [])|length }} items</span>
+    </div>
+    <div class="card-body">
+        {% if selected_summary.results %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Case</th>
+                        <th>Category</th>
+                        <th>Pattern</th>
+                        <th>Rows</th>
+                        <th>Purpose</th>
+                        <th>Checks</th>
+                        <th>Trace</th>
+                        <th>Error</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for result in selected_summary.results %}
+                    {% set trace_id = 'trace-' ~ loop.index0 %}
+                    <tr>
+                        <td>
+                            {% if result.passed %}
+                            <span class="badge bg-success">PASS</span>
+                            {% else %}
+                            <span class="badge bg-danger">FAIL</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ result.case_id }}</strong>
+                            <div class="small text-muted">{{ result.question }}</div>
+                        </td>
+                        <td>{{ result.category }}</td>
+                        <td><code>{{ result.pattern }}</code></td>
+                        <td>{{ result.row_count }}</td>
+                        <td>
+                            <div class="small"><strong>Measures:</strong> {{ result.measurement_goal or "N/A" }}</div>
+                            <div class="small"><strong>Why:</strong> {{ result.importance or "N/A" }}</div>
+                            <div class="small text-warning"><strong>Fail impact:</strong> {{ result.failure_implication or "N/A" }}</div>
+                        </td>
+                        <td>
+                            {% for check in result.checks %}
+                                <div class="small {% if check.passed %}text-success{% else %}text-danger{% endif %}">
+                                    {% if check.passed %}✓{% else %}✗{% endif %} {{ check.name }}: {{ check.detail }}
+                                </div>
+                            {% endfor %}
+                        </td>
+                        <td>
+                            {% if result.sql_template %}
+                            <button class="btn btn-sm btn-outline-info" type="button" data-bs-toggle="collapse" data-bs-target="#{{ trace_id }}" aria-expanded="false" aria-controls="{{ trace_id }}">
+                                View SQL/Rows
+                            </button>
+                            {% else %}
+                            <span class="text-muted small">Trace not available in this run file.</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if result.error %}
+                            <div class="small text-danger">{{ result.error }}</div>
+                            {% else %}
+                            <span class="text-muted">None</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="{{ trace_id }}">
+                        <td colspan="9">
+                            {% if result.sql_template %}
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <div class="small text-muted mb-1">SQL Template</div>
+                                    <pre class="bg-dark text-light p-2 rounded small" style="max-height: 260px; overflow:auto;"><code>{{ result.sql_template }}</code></pre>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="small text-muted mb-1">Bound Params</div>
+                                    <pre class="bg-dark text-light p-2 rounded small" style="max-height: 220px; overflow:auto;"><code>{{ result.sql_params | tojson(indent=2) }}</code></pre>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="small text-muted mb-1">Result Preview (Top 20)</div>
+                                    {% if result.result_preview %}
+                                    {% set first_row = result.result_preview[0] %}
+                                    <div class="table-responsive" style="max-height: 220px;">
+                                        <table class="table table-sm table-striped table-bordered mb-0">
+                                            <thead>
+                                                <tr>
+                                                    {% for col in first_row.keys() %}
+                                                    <th class="small">{{ col }}</th>
+                                                    {% endfor %}
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for preview_row in result.result_preview %}
+                                                <tr>
+                                                    {% for col in first_row.keys() %}
+                                                    <td class="small">{{ preview_row.get(col) }}</td>
+                                                    {% endfor %}
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <div class="small text-muted">No rows returned for this case.</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info mb-0">No case results in this run file.</div>
+        {% endif %}
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info">No eval results loaded yet. Run an eval or choose a saved result file.</div>
+{% endif %}
+{% endblock %}

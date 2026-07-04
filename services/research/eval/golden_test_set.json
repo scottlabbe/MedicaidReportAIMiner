@@ -1,0 +1,308 @@
+{
+  "metadata": {
+    "version": "0.5b",
+    "created": "2026-03-01",
+    "description": "Golden test set for SQL layer with enriched finding dollars and recommendation categories",
+    "total_cases": 25,
+    "prerequisites": [
+      "Run migration_001_publication_date.py",
+      "Run migration_002_findings_enrichment.py",
+      "Run migration_003_recommendation_categories.py",
+      "Run batch_enrich_dollars.py",
+      "Run batch_categorize_recommendations.py"
+    ]
+  },
+  "test_cases": [
+    {
+      "id": "agg_01",
+      "category": "aggregation",
+      "question": "What recommendation categories are most common?",
+      "pattern": "recommendation_categories",
+      "params": {},
+      "expectations": {
+        "min_rows": 0,
+        "required_columns": ["category", "report_count", "recommendation_count", "total_amount_cents"],
+        "no_null_categories": true
+      }
+    },
+    {
+      "id": "agg_02",
+      "category": "aggregation",
+      "question": "Recommendation categories for federal reports",
+      "pattern": "recommendation_categories",
+      "params": {"source_type": "federal"},
+      "expectations": {
+        "min_rows": 0,
+        "all_rows_federal": true,
+        "has_nonzero_financial_data": true
+      }
+    },
+    {
+      "id": "agg_03",
+      "category": "aggregation",
+      "question": "Recommendation categories for state reports",
+      "pattern": "recommendation_categories",
+      "params": {"source_type": "state"},
+      "expectations": {
+        "min_rows": 0,
+        "all_rows_state": true
+      }
+    },
+    {
+      "id": "agg_04",
+      "category": "aggregation",
+      "question": "Recommendation categories in last two years",
+      "pattern": "recommendation_categories",
+      "params": {"start_date": "2024-01-01"},
+      "expectations": {
+        "min_rows": 0
+      }
+    },
+    {
+      "id": "trend_01",
+      "category": "trend",
+      "question": "Themes rising in last 12 months vs prior 24 months",
+      "pattern": "theme_trends",
+      "params": {
+        "recent_start": "2025-03-01",
+        "recent_end": "2026-02-28",
+        "prior_start": "2023-03-01",
+        "prior_end": "2025-02-28"
+      },
+      "expectations": {
+        "min_rows": 0,
+        "required_columns": ["keyword", "recent_count", "prior_count", "delta", "pct_change"]
+      }
+    },
+    {
+      "id": "trend_02",
+      "category": "trend",
+      "question": "Themes with possible declines",
+      "pattern": "theme_trends",
+      "params": {
+        "recent_start": "2025-03-01",
+        "recent_end": "2026-02-28",
+        "prior_start": "2023-03-01",
+        "prior_end": "2025-02-28",
+        "min_count": 1
+      },
+      "expectations": {
+        "min_rows": 0
+      }
+    },
+    {
+      "id": "trend_03",
+      "category": "trend",
+      "question": "Same window comparison should produce zero deltas",
+      "pattern": "theme_trends",
+      "params": {
+        "recent_start": "2025-01-01",
+        "recent_end": "2025-12-31",
+        "prior_start": "2025-01-01",
+        "prior_end": "2025-12-31"
+      },
+      "expectations": {
+        "min_rows": 0,
+        "all_deltas_zero": true
+      }
+    },
+    {
+      "id": "corr_01",
+      "category": "correlation",
+      "question": "Keyword clusters in severe reports",
+      "pattern": "keyword_severity_correlation",
+      "params": {"min_severity": 7},
+      "expectations": {
+        "min_rows": 0,
+        "required_columns": ["keyword_1", "keyword_2", "co_occurrence_count"],
+        "co_occurrence_gte": 2
+      }
+    },
+    {
+      "id": "corr_02",
+      "category": "correlation",
+      "question": "Keyword clusters with high severity threshold",
+      "pattern": "keyword_severity_correlation",
+      "params": {"min_severity": 10},
+      "expectations": {
+        "min_rows": 0
+      }
+    },
+    {
+      "id": "corr_03",
+      "category": "correlation",
+      "question": "Keyword clusters in recent years",
+      "pattern": "keyword_severity_correlation",
+      "params": {"min_severity": 6, "start_date": "2024-01-01"},
+      "expectations": {
+        "min_rows": 0
+      }
+    },
+    {
+      "id": "comp_01",
+      "category": "comparison",
+      "question": "Compare federal and state report characteristics",
+      "pattern": "federal_vs_state",
+      "params": {},
+      "expectations": {
+        "min_rows": 0,
+        "max_rows": 2,
+        "required_columns": ["source_type", "report_count", "total_findings", "avg_severity"]
+      }
+    },
+    {
+      "id": "comp_02",
+      "category": "comparison",
+      "question": "Federal vs state for reports since 2024",
+      "pattern": "federal_vs_state",
+      "params": {"start_date": "2024-01-01"},
+      "expectations": {
+        "min_rows": 0,
+        "max_rows": 2
+      }
+    },
+    {
+      "id": "comp_03",
+      "category": "comparison",
+      "question": "Federal vs state in 2025 window",
+      "pattern": "federal_vs_state",
+      "params": {"start_date": "2025-01-01", "end_date": "2025-12-31"},
+      "expectations": {
+        "min_rows": 0,
+        "max_rows": 2
+      }
+    },
+    {
+      "id": "rank_01",
+      "category": "ranking",
+      "question": "Most significant findings in last two years",
+      "pattern": "significant_findings",
+      "params": {"start_date": "2024-01-01", "min_severity": 5},
+      "expectations": {
+        "min_rows": 0,
+        "required_columns": ["finding_id", "severity_score", "severity_label", "report_id"],
+        "results_sorted_by_severity_desc": true,
+        "all_severity_gte": 5
+      }
+    },
+    {
+      "id": "rank_02",
+      "category": "ranking",
+      "question": "Findings with non-zero extracted dollar amounts",
+      "pattern": "significant_findings",
+      "params": {"min_severity": 0, "limit": 100},
+      "expectations": {
+        "min_rows": 0,
+        "has_nonzero_amount": true
+      }
+    },
+    {
+      "id": "rank_03",
+      "category": "ranking",
+      "question": "No rows expected for impossible severity threshold",
+      "pattern": "significant_findings",
+      "params": {"min_severity": 99},
+      "expectations": {
+        "exact_rows": 0
+      }
+    },
+    {
+      "id": "filter_01",
+      "category": "filter",
+      "question": "Reports in Michigan",
+      "pattern": "reports_filtered",
+      "params": {"states": ["MI"]},
+      "expectations": {
+        "min_rows": 0,
+        "required_columns": ["id", "report_title", "publication_date", "keywords"]
+      }
+    },
+    {
+      "id": "filter_02",
+      "category": "filter",
+      "question": "Reports with selected keywords",
+      "pattern": "reports_filtered",
+      "params": {"keywords": ["managed care", "eligibility"], "limit": 50},
+      "expectations": {
+        "min_rows": 0
+      }
+    },
+    {
+      "id": "filter_03",
+      "category": "filter",
+      "question": "Reports matching compliance text search",
+      "pattern": "reports_filtered",
+      "params": {"search_text": "compliance", "limit": 50},
+      "expectations": {
+        "min_rows": 0
+      }
+    },
+    {
+      "id": "filter_04",
+      "category": "filter",
+      "question": "Federal reports since 2024 with managed-care search",
+      "pattern": "reports_filtered",
+      "params": {
+        "source_type": "federal",
+        "start_date": "2024-01-01",
+        "search_text": "managed care"
+      },
+      "expectations": {
+        "min_rows": 0,
+        "all_rows_federal": true
+      }
+    },
+    {
+      "id": "context_01",
+      "category": "context",
+      "question": "Full context for all active reports",
+      "pattern": "full_context",
+      "params": {},
+      "expectations": {
+        "min_rows": 0,
+        "required_columns": ["id", "report_title", "publication_date", "overall_conclusion", "llm_insight"]
+      }
+    },
+    {
+      "id": "context_02",
+      "category": "context",
+      "question": "Full context for state reports since 2024",
+      "pattern": "full_context",
+      "params": {"source_type": "state", "start_date": "2024-01-01"},
+      "expectations": {
+        "min_rows": 0,
+        "all_rows_state": true
+      }
+    },
+    {
+      "id": "edge_01",
+      "category": "edge_case",
+      "question": "Filter by impossible state code",
+      "pattern": "reports_filtered",
+      "params": {"states": ["ZZ"]},
+      "expectations": {
+        "exact_rows": 0
+      }
+    },
+    {
+      "id": "edge_02",
+      "category": "edge_case",
+      "question": "Category query with narrow date window",
+      "pattern": "recommendation_categories",
+      "params": {"start_date": "2026-01-01", "end_date": "2026-01-31"},
+      "expectations": {
+        "min_rows": 0
+      }
+    },
+    {
+      "id": "edge_03",
+      "category": "edge_case",
+      "question": "Correlation query with recent narrow window",
+      "pattern": "keyword_severity_correlation",
+      "params": {"start_date": "2025-10-01", "end_date": "2025-12-31", "min_severity": 7},
+      "expectations": {
+        "min_rows": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T3_extract_findings",
+    "hypothesis": "SELECT id, report_id, finding_text, financial_impact, severity_label, severity_score FROM findings WHERE report_id IN (/* ids from T1_discover_reports */);",
+    "question": "From findings linked to the reports found in T1, extract finding_text, financial_impact, severity_label, severity_score, and any recommendation references.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_discover_reports:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

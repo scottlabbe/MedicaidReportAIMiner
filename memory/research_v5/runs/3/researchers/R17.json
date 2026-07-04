@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T6_coverage_gaps_and_confidence",
+    "hypothesis": "SELECT r.state, COUNT(*) AS reports_count, SUM(CASE WHEN f.severity_label IS NULL THEN 1 ELSE 0 END) AS findings_missing_severity FROM reports r LEFT JOIN findings f ON r.id = f.report_id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%managed care%') GROUP BY r.state ORDER BY reports_count DESC;",
+    "question": "Assess completeness and limitations: which states/time periods are under-represented, what percent of candidate reports had missing severity or dollar data, and confidence/limitations for each major observation.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

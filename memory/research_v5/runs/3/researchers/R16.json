@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T5_compile_citations_and_examples",
+    "hypothesis": "SELECT r.id AS report_id, r.report_title, r.state, r.publication_date, s.section_id, s.heading_text, substring(s.text from 1 for 400) AS quote_snippet FROM sections s JOIN reports r ON s.report_pk = r.id WHERE r.id IN (/* top report ids from T4 */) AND (s.text ILIKE '%managed care%' OR s.text ILIKE '%Medicaid%' OR s.text ILIKE '%contract%' OR s.text ILIKE '%capitation%');",
+    "question": "Which specific reports and report sections best support each major observation (e.g., most common findings, largest-dollar impacts, highest-severity findings)? Produce report-level citation entries (report_id, title, state, publication_date, page/section, quote snippet).",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T4_financial_and_geography_analysis:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T4_financial_and_geography_analysis:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

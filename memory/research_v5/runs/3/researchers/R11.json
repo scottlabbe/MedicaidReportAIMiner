@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T2_manual_review_uncertain",
+    "hypothesis": "Automated extraction may misclassify severity or extract incorrect amounts; manual review improves data quality for reporting and financial aggregation.",
+    "question": "Flag findings with low severity_confidence or evidence_match_confidence and perform a manual review to verify severity_label/score and extracted_amount_cents.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_extract_findings_full:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_extract_findings_full:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

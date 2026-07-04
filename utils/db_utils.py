@@ -4,6 +4,7 @@ from datetime import datetime
 from flask import current_app
 from app import db
 from models import Report, Finding, Recommendation, Objective, Keyword, AIProcessingLog
+from utils.source_identity import assign_entity_source_uids
 
 
 def check_duplicate_report(file_hash, filename):
@@ -85,49 +86,51 @@ def save_report_to_db(report_data, file_metadata, ai_log):
         db.session.add(report)
         db.session.flush()  # Flush to get the report ID
 
-        # Add objectives
-        if is_dict:
-            for obj_text in report_data['objectives']:
-                objective = Objective()
-                objective.report_id = report.id
-                objective.objective_text = obj_text
-                db.session.add(objective)
-        else:
-            for obj_text in report_data.objectives:
-                objective = Objective()
-                objective.report_id = report.id
-                objective.objective_text = obj_text
-                db.session.add(objective)
+        objective_texts = (
+            report_data['objectives'] if is_dict else report_data.objectives
+        )
+        for obj_text, source_uid in zip(
+            objective_texts,
+            assign_entity_source_uids(report.source_uid, "objective", objective_texts),
+        ):
+            db.session.add(
+                Objective(
+                    report_id=report.id,
+                    source_uid=source_uid,
+                    objective_text=obj_text,
+                )
+            )
 
-        # Add findings
-        if is_dict:
-            for finding_text in report_data['findings']:
-                finding = Finding()
-                finding.report_id = report.id
-                finding.finding_text = finding_text
-                finding.financial_impact = None  # No longer available in simplified model
-                db.session.add(finding)
-        else:
-            for finding_text in report_data.findings:
-                finding = Finding()
-                finding.report_id = report.id
-                finding.finding_text = finding_text
-                finding.financial_impact = None  # No longer available in simplified model
-                db.session.add(finding)
+        finding_texts = report_data['findings'] if is_dict else report_data.findings
+        for finding_text, source_uid in zip(
+            finding_texts,
+            assign_entity_source_uids(report.source_uid, "finding", finding_texts),
+        ):
+            db.session.add(
+                Finding(
+                    report_id=report.id,
+                    source_uid=source_uid,
+                    finding_text=finding_text,
+                    financial_impact=None,
+                )
+            )
 
-        # Add recommendations
-        if is_dict:
-            for rec_text in report_data['recommendations']:
-                recommendation = Recommendation()
-                recommendation.report_id = report.id
-                recommendation.recommendation_text = rec_text
-                db.session.add(recommendation)
-        else:
-            for rec_text in report_data.recommendations:
-                recommendation = Recommendation()
-                recommendation.report_id = report.id
-                recommendation.recommendation_text = rec_text
-                db.session.add(recommendation)
+        recommendation_texts = (
+            report_data['recommendations'] if is_dict else report_data.recommendations
+        )
+        for rec_text, source_uid in zip(
+            recommendation_texts,
+            assign_entity_source_uids(
+                report.source_uid, "recommendation", recommendation_texts
+            ),
+        ):
+            db.session.add(
+                Recommendation(
+                    report_id=report.id,
+                    source_uid=source_uid,
+                    recommendation_text=rec_text,
+                )
+            )
 
         # Add keywords - with many-to-many relationship
         if is_dict:
@@ -256,14 +259,24 @@ def update_report_in_db(report_id, updated_data):
                 report_id=report_id).delete()
             logging.debug(f"Deleted {deleted_count} existing objectives")
 
-            # Add updated objectives
-            for obj_text in objectives_data:
-                if obj_text and obj_text.strip():  # Skip empty objectives
-                    objective = Objective()
-                    objective.report_id = report_id
-                    objective.objective_text = obj_text if isinstance(
-                        obj_text, str) else obj_text['objective_text']
-                    db.session.add(objective)
+            objective_texts = [
+                item if isinstance(item, str) else item.get('objective_text', '')
+                for item in objectives_data
+            ]
+            objective_texts = [item for item in objective_texts if item and item.strip()]
+            for obj_text, source_uid in zip(
+                objective_texts,
+                assign_entity_source_uids(
+                    report.source_uid, "objective", objective_texts
+                ),
+            ):
+                db.session.add(
+                    Objective(
+                        report_id=report_id,
+                        source_uid=source_uid,
+                        objective_text=obj_text,
+                    )
+                )
 
         # Update findings
         if 'findings' in updated_data:
@@ -275,16 +288,32 @@ def update_report_in_db(report_id, updated_data):
                 report_id=report_id).delete()
             logging.debug(f"Deleted {deleted_count} existing findings")
 
-            # Add updated findings
-            for find_text in findings_data:
-                if find_text and find_text.strip():  # Skip empty findings
-                    finding = Finding()
-                    finding.report_id = report_id
-                    finding.finding_text = find_text if isinstance(
-                        find_text, str) else find_text['finding_text']
-                    finding.financial_impact = None if isinstance(
-                        find_text, str) else find_text.get('financial_impact')
-                    db.session.add(finding)
+            finding_rows = [
+                {
+                    "text": item if isinstance(item, str) else item.get('finding_text', ''),
+                    "financial_impact": None
+                    if isinstance(item, str)
+                    else item.get('financial_impact'),
+                }
+                for item in findings_data
+            ]
+            finding_rows = [
+                item for item in finding_rows if item["text"] and item["text"].strip()
+            ]
+            finding_source_uids = assign_entity_source_uids(
+                report.source_uid,
+                "finding",
+                [item["text"] for item in finding_rows],
+            )
+            for item, source_uid in zip(finding_rows, finding_source_uids):
+                db.session.add(
+                    Finding(
+                        report_id=report_id,
+                        source_uid=source_uid,
+                        finding_text=item["text"],
+                        financial_impact=item["financial_impact"],
+                    )
+                )
 
         # Update recommendations
         if 'recommendations' in updated_data:
@@ -297,14 +326,26 @@ def update_report_in_db(report_id, updated_data):
                 report_id=report_id).delete()
             logging.debug(f"Deleted {deleted_count} existing recommendations")
 
-            # Add updated recommendations
-            for rec_text in recommendations_data:
-                if rec_text and rec_text.strip():  # Skip empty recommendations
-                    recommendation = Recommendation()
-                    recommendation.report_id = report_id
-                    recommendation.recommendation_text = rec_text if isinstance(
-                        rec_text, str) else rec_text['recommendation_text']
-                    db.session.add(recommendation)
+            recommendation_texts = [
+                item if isinstance(item, str) else item.get('recommendation_text', '')
+                for item in recommendations_data
+            ]
+            recommendation_texts = [
+                item for item in recommendation_texts if item and item.strip()
+            ]
+            for rec_text, source_uid in zip(
+                recommendation_texts,
+                assign_entity_source_uids(
+                    report.source_uid, "recommendation", recommendation_texts
+                ),
+            ):
+                db.session.add(
+                    Recommendation(
+                        report_id=report_id,
+                        source_uid=source_uid,
+                        recommendation_text=rec_text,
+                    )
+                )
 
         # Update keywords - with many-to-many relationship
         keywords_data = None

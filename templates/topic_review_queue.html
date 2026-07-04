@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h1 class="mb-1"><i class="fas fa-layer-group me-2"></i>Topic Review</h1>
+        <p class="text-muted mb-0">Review model proposals before any topic assignment can be exported.</p>
+    </div>
+    <a class="btn btn-outline-primary" href="{{ url_for('topic_review.topic_export_index') }}">
+        View signed exports
+    </a>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label" for="topic-review-status">Review status</label>
+                <select id="topic-review-status" class="form-select" name="status">
+                    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="completed" {% if filters.status == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="all" {% if filters.status == 'all' %}selected{% endif %}>All</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label" for="topic-review-search">Report title, agency, or ID</label>
+                <input id="topic-review-search" class="form-control" name="search" value="{{ filters.search }}">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label" for="topic-review-rows">Rows</label>
+                <input id="topic-review-rows" class="form-control" type="number" min="10" max="100" name="per_page" value="{{ filters.per_page }}">
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-primary w-100" type="submit">Apply</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if rows %}
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th scope="col">Report</th>
+                <th scope="col">Jurisdiction</th>
+                <th scope="col">Proposals</th>
+                <th scope="col">Review state</th>
+                <th scope="col"><span class="visually-hidden">Action</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+            <tr>
+                <td>
+                    <div class="fw-semibold">{{ row.report.report_title }}</div>
+                    <div class="small text-muted">Report {{ row.report.id }} · {{ row.report.audit_organization }}</div>
+                    <div class="small font-monospace text-muted">{{ row.input.classifier_input_sha256[:12] }}…</div>
+                </td>
+                <td>{{ row.report.state or "—" }}</td>
+                <td>
+                    <span class="badge text-bg-primary">{{ row.include_count }} include</span>
+                    <span class="badge text-bg-secondary">{{ row.proposal_count }} total</span>
+                    {% if row.invalid_count %}
+                    <span class="badge text-bg-danger">{{ row.invalid_count }} invalid</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if row.review %}
+                    <span class="badge {% if row.review.state == 'complete' %}text-bg-success{% else %}text-bg-warning{% endif %}">
+                        {{ row.review.state|replace('_', ' ')|title }}
+                    </span>
+                    <div class="small text-muted mt-1">{{ row.review.reviewer_id }}</div>
+                    {% else %}
+                    <span class="badge text-bg-warning">Not reviewed</span>
+                    {% endif %}
+                </td>
+                <td class="text-end">
+                    <a class="btn btn-outline-primary" href="{{ url_for('topic_review.topic_review_detail', input_id=row.input.id) }}">
+                        Review evidence
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if pagination.pages > 1 %}
+<nav aria-label="Topic review pages">
+    <ul class="pagination">
+        <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('topic_review.topic_review_queue', page=pagination.prev_num, status=filters.status, search=filters.search, per_page=filters.per_page) }}">Previous</a>
+        </li>
+        <li class="page-item disabled"><span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span></li>
+        <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+            <a class="page-link" href="{{ url_for('topic_review.topic_review_queue', page=pagination.next_num, status=filters.status, search=filters.search, per_page=filters.per_page) }}">Next</a>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+{% else %}
+<div class="alert alert-info">No classification inputs match these filters.</div>
+{% endif %}
+{% endblock %}

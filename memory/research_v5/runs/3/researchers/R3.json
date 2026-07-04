@@ -1,0 +1,33 @@
+{
+  "question_result": {
+    "question_id": "T1_extract_reports_01_deliver_csv",
+    "hypothesis": "Having a machine-readable copy of results enables reproducible extraction and downstream analysis.",
+    "question": "Export the query results to CSV (or provide JSON) with the requested columns and deliver as an attachment or pasted content.",
+    "status": "skipped_time",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Task did not produce strong report-level evidence."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-ab63ed8c-1ea1-4b43-9592-cae490ada3b7"
+    ],
+    "limitations": [
+      "Task stopped due to per-task wall-clock cap."
+    ]
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-ab63ed8c-1ea1-4b43-9592-cae490ada3b7",
+      "question_id": "T1_extract_reports_01_deliver_csv",
+      "attempt_index": 1,
+      "query_variant": "WITH filtered_reports AS (SELECT r.* FROM reports AS r WHERE r.publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND ((COALESCE(LOWER(r.report_title), '') LIKE '%medicaid%' AND COALESCE(LOWER(r.report_title), '') LIKE '%managed care%') OR COALESCE(LOWER(r.audit_scope), '') LIKE '%medicaid%' OR COALESCE(LOWER(r.audit_scope), '') LIKE '%managed care%' OR COALESCE(LOWER(r.potential_objective_summary), '') LIKE '%medicaid%' OR COALESCE(LOWER(r.potential_objective_summary), '') LIKE '%managed care%' OR COALESCE(LOWER(r.llm_insight), '') LIKE '%medicaid%' OR COALESCE(LOWER(r.overall_conclusion), '') LIKE '%medicaid%')) SELECT fr.id AS report_id, fr.report_title, fr.state, fr.audit_organization, fr.publication_date, fr.audit_period_start_date, fr.audit_period_end_date, fr.audit_period_description, fr.overall_conclusion, fr.total_financial_impact, fr.llm_insight, COALESCE(STRING_AGG(DISTINCT f.finding_text, ' || ' ORDER BY f.id), '') AS findings_texts, COALESCE(CAST(SUM(f.extracted_amount_cents) AS BIGINT), 0) AS findings_extracted_amount_cents_sum, COALESCE(STRING_AGG(DISTINCT rec.recommendation_text, ' || ' ORDER BY rec.id), '') AS recommendations_texts FROM filtered_reports AS fr LEFT JOIN findings AS f ON f.report_id = fr.id LEFT JOIN recommendations AS rec ON rec.report_id = fr.id GROUP BY fr.id, fr.report_title, fr.state, fr.audit_organization, fr.publication_date, fr.audit_period_start_date, fr.audit_period_end_date, fr.audit_period_description, fr.overall_conclusion, fr.total_financial_impact, fr.llm_insight ORDER BY fr.publication_date DESC, fr.id LIMIT 1000",
+      "relevance_score": 0.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 188,
+      "error": "(psycopg2.errors.InvalidColumnReference) in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list\nLINE 1: ...RING_AGG(DISTINCT f.finding_text, ' || ' ORDER BY f.id), '')...\n                                                             ^\n\n[SQL: WITH filtered_reports AS (SELECT r.* FROM reports AS r WHERE r.publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND ((COALESCE(LOWER(r.report_title), '') LIKE '%%medicaid%%' AND COALESCE(LOWER(r.report_title), '') LIKE '%%managed care%%') OR COALESCE(LOWER(r.audit_scope), '') LIKE '%%medicaid%%' OR COALESCE(LOWER(r.audit_scope), '') LIKE '%%managed care%%' OR COALESCE(LOWER(r.potential_objective_summary), '') LIKE '%%medicaid%%' OR COALESCE(LOWER(r.potential_objective_summary), '') LIKE '%%managed care%%' OR COALESCE(LOWER(r.llm_insight), '') LIKE '%%medicaid%%' OR COALESCE(LOWER(r.overall_conclusion), '') LIKE '%%medicaid%%')) SELECT fr.id AS report_id, fr.report_title, fr.state, fr.audit_organization, fr.publication_date, fr.audit_period_start_date, fr.audit_period_end_date, fr.audit_period_description, fr.overall_conclusion, fr.total_financial_impact, fr.llm_insight, COALESCE(STRING_AGG(DISTINCT f.finding_text, ' || ' ORDER BY f.id), '') AS findings_texts, COALESCE(CAST(SUM(f.extracted_amount_cents) AS BIGINT), 0) AS findings_extracted_amount_cents_sum, COALESCE(STRING_AGG(DISTINCT rec.recommendation_text, ' || ' ORDER BY rec.id), '') AS recommendations_texts FROM filtered_reports AS fr LEFT JOIN findings AS f ON f.report_id = fr.id LEFT JOIN recommendations AS rec ON rec.report_id = fr.id GROUP BY fr.id, fr.report_title, fr.state, fr.audit_organization, fr.publication_date, fr.audit_period_start_date, fr.audit_period_end_date, fr.audit_period_description, fr.overall_conclusion, fr.total_financial_impact, fr.llm_insight ORDER BY fr.publication_date DESC, fr.id LIMIT 1000]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "created_at": "2026-03-06 12:55:28.243478"
+    }
+  ]
+}

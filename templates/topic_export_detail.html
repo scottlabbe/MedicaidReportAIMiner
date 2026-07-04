@@ -1,0 +1,68 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <a href="{{ url_for('topic_review.topic_export_index') }}" class="small">&larr; All exports</a>
+        <h1 class="mt-2 mb-1">Published Topic Bundle</h1>
+        <p class="text-muted mb-0"><code>{{ bundle.bundleId }}</code></p>
+    </div>
+    <div class="text-end">
+        <span class="badge text-bg-success">Read only</span>
+        <div class="small text-muted mt-2">{{ export.report_count }} reports · {{ export.assignment_count }} assignments</div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3"><strong>Created</strong><br>{{ bundle.createdAt }}</div>
+            <div class="col-md-3"><strong>Taxonomy</strong><br>{{ bundle.taxonomy.version }}</div>
+            <div class="col-md-3"><strong>Model</strong><br>{{ bundle.classifier.model }}</div>
+            <div class="col-md-3"><strong>Signing key</strong><br>{{ bundle.integrity.keyId }}</div>
+        </div>
+        <div class="small text-muted font-monospace mt-3">SHA-256 {{ bundle.integrity.payloadSha256 }}</div>
+    </div>
+</div>
+
+{% for row in rows %}
+{% set item = row.bundle_report %}
+<section class="card mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-start gap-2">
+        <div>
+            <h2 class="h5 mb-1">{{ row.report.report_title if row.report else item.sourceIdentity.reportUid }}</h2>
+            {% if row.report %}
+            <div class="small text-muted">Report {{ row.report.id }} · {{ row.report.audit_organization }} · {{ row.report.state or "Unknown jurisdiction" }}</div>
+            {% endif %}
+        </div>
+        <div>
+            <span class="badge text-bg-primary">{{ item.assignments|length }} approved topics</span>
+            <span class="badge text-bg-success">{{ item.review.state }}</span>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if item.assignments %}
+            {% for assignment in item.assignments %}
+            {% set topic = topics_by_key.get(assignment.topicKey, {}) %}
+            <article class="border rounded p-3 mb-3">
+                <h3 class="h6 mb-2">{{ topic.get("name", assignment.topicKey) }}</h3>
+                <p>{{ assignment.rationale }}</p>
+                <div class="small text-muted mb-2">Supporting evidence</div>
+                <ol class="mb-0">
+                    {% for evidence in assignment.evidence|sort(attribute='rank') %}
+                    <li class="mb-2">
+                        <span class="badge text-bg-light">{{ evidence.sourceType|replace('_', ' ') }}</span>
+                        {% if evidence.fieldName %}<code>{{ evidence.fieldName }}</code>{% endif %}
+                        <div class="mt-1">{{ evidence.snapshot }}</div>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </article>
+            {% endfor %}
+        {% else %}
+        <div class="alert alert-secondary mb-0">Human review approved zero topics for this report.</div>
+        {% endif %}
+    </div>
+</section>
+{% endfor %}
+{% endblock %}

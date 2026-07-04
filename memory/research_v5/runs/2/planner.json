@@ -1,0 +1,75 @@
+{
+  "intent": "Summarize observations from managed care Medicaid audits published between 2022-03-05 and 2026-03-05, citing specific reports.",
+  "tasks": [
+    {
+      "task_id": "T1_identify_reports",
+      "parent_task_id": null,
+      "status": "pending",
+      "priority": 5,
+      "question": "Which audit reports relate to managed care Medicaid and were published between 2022-03-05 and 2026-03-05? Provide report_id, report_title, publication_date, state, and original_report_source_url for each.",
+      "rationale": "Establish the corpus of relevant reports and capture report-level identifiers and metadata needed for citation and downstream extraction.",
+      "coverage_dimension": "source",
+      "sql_hypothesis": "SELECT id AS report_id, report_title, publication_date, state, original_report_source_url FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (report_title ILIKE '%managed care%' OR audit_scope ILIKE '%managed care%' OR report_title ILIKE '%Medicaid%') ORDER BY publication_date;"
+    },
+    {
+      "task_id": "T2_extract_findings",
+      "parent_task_id": "T1_identify_reports",
+      "status": "pending",
+      "priority": 5,
+      "question": "For each report identified, extract all findings including finding_id, report_id, finding_text, severity_label, severity_score, severity_confidence, and extracted_amount_cents (or financial_impact).",
+      "rationale": "Capture the primary evidence (findings) with severity and dollar information to support summarization, trend, and risk analyses.",
+      "coverage_dimension": "findings",
+      "sql_hypothesis": "SELECT id AS finding_id, report_id, finding_text, severity_label, severity_score, severity_confidence, extracted_amount_cents FROM findings WHERE report_id IN (/* list from T1 */) ORDER BY report_id;"
+    },
+    {
+      "task_id": "T3_time_trend_analysis",
+      "parent_task_id": "T2_extract_findings",
+      "status": "completed",
+      "priority": 4,
+      "question": "What temporal trends appear between Mar 2022 and Mar 2026 in (a) number of findings, (b) total financial impact, and (c) average severity_score? Provide quarterly or yearly aggregates and highlight significant changes.",
+      "rationale": "Trend analysis across the period identifies changes in audit focus, volume, and dollar exposure over time to surface important observations.",
+      "coverage_dimension": "trend",
+      "sql_hypothesis": "SELECT date_trunc('quarter', r.publication_date) AS period, COUNT(f.id) AS finding_count, SUM(f.extracted_amount_cents)/100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity FROM findings f JOIN reports r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' GROUP BY period ORDER BY period;"
+    },
+    {
+      "task_id": "T4_geography_and_impact",
+      "parent_task_id": "T2_extract_findings",
+      "status": "completed",
+      "priority": 4,
+      "question": "How are findings distributed geographically by state? For each state provide number of findings, total financial impact, average severity_score, and the top 3 report_ids contributing the most financial impact.",
+      "rationale": "Geographic distribution and state-level concentration of dollars/severity reveal where managed care audit issues are most acute and which reports drive exposure.",
+      "coverage_dimension": "geography",
+      "sql_hypothesis": "SELECT r.state, COUNT(f.id) AS finding_count, SUM(f.extracted_amount_cents)/100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity FROM findings f JOIN reports r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' GROUP BY r.state ORDER BY total_dollars DESC;"
+    },
+    {
+      "task_id": "T5_source_citation_and_text_snippets",
+      "parent_task_id": "T2_extract_findings",
+      "status": "pending",
+      "priority": 5,
+      "question": "For each major observation (e.g., rising trend, high-impact state, recurring finding type), provide supporting citations: report_id, publication_date, section_id or block_id, and a short quoted snippet (text) that supports the observation.",
+      "rationale": "Link observations to precise report-level evidence and quote snippets to ensure traceable, citable claims when summarizing findings.",
+      "coverage_dimension": "source",
+      "sql_hypothesis": "SELECT r.id AS report_id, r.publication_date, b.block_id, b.page, b.text FROM blocks b JOIN reports r ON b.report_pk = r.id WHERE r.id IN (/* key report ids */) AND b.text ILIKE '%finding keyword%' LIMIT 5;"
+    },
+    {
+      "task_id": "T6_severity_financial_risk_stratification",
+      "parent_task_id": "T2_extract_findings",
+      "status": "completed",
+      "priority": 4,
+      "question": "Classify findings into risk tiers (e.g., High/Medium/Low) using severity_label/score and extracted_amount_cents thresholds; report counts and total dollars per tier and list report_ids containing high-tier findings.",
+      "rationale": "Risk-tiering prioritizes which findings and reports warrant further attention and quantifies potential financial exposure by risk level.",
+      "coverage_dimension": "severity",
+      "sql_hypothesis": "WITH f AS (SELECT id AS finding_id, report_id, severity_score, extracted_amount_cents FROM findings WHERE report_id IN (/* list */)) SELECT CASE WHEN severity_score >= 0.8 OR extracted_amount_cents >= 10000000 THEN 'High' WHEN severity_score >= 0.5 OR extracted_amount_cents >= 1000000 THEN 'Medium' ELSE 'Low' END AS risk_tier, COUNT(*) AS count, SUM(extracted_amount_cents)/100.0 AS total_dollars FROM f GROUP BY risk_tier;"
+    }
+  ],
+  "stop_reason_candidate": null,
+  "coverage_targets": [
+    "trend",
+    "source",
+    "findings",
+    "severity",
+    "financial",
+    "recency",
+    "geography"
+  ]
+}

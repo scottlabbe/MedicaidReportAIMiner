@@ -1,0 +1,155 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+    <div>
+        <a href="{{ url_for('topic_review.topic_review_queue') }}" class="small">&larr; Topic review queue</a>
+        <h1 class="mt-2 mb-1">{{ report.report_title }}</h1>
+        <p class="text-muted mb-0">Report {{ report.id }} · {{ report.audit_organization }} · {{ report.state or "Unknown jurisdiction" }}</p>
+    </div>
+    <div class="text-end small">
+        <div class="text-muted">Classifier input</div>
+        <code>{{ input.classifier_input_sha256 }}</code>
+    </div>
+</div>
+
+{% if report.hidden or report.lifecycle_status != 'active' %}
+<div class="alert alert-warning">
+    This report is not currently active. A review can be retained, but it must not be publicly published while hidden or excluded.
+</div>
+{% endif %}
+
+<div class="alert alert-secondary">
+    Confidence values are model self-assessments and are not calibrated. Approve only when the selected evidence directly supports the topic.
+</div>
+
+<form method="post">
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label" for="reviewer-id">Reviewer ID</label>
+            <input id="reviewer-id" class="form-control" name="reviewer_id" required value="{{ default_reviewer }}">
+        </div>
+        <div class="col-md-8">
+            <label class="form-label" for="review-notes">Review notes</label>
+            <input id="review-notes" class="form-control" name="notes" placeholder="Optional report-level notes">
+        </div>
+    </div>
+
+    {% for row in proposal_rows %}
+    {% set proposal = row.proposal %}
+    {% set definition = topic_definitions.get(proposal.topic_key, {}) %}
+    <section class="card mb-4 {% if proposal.proposed_state == 'invalid' %}border-danger{% elif proposal.proposed_state == 'include' %}border-primary{% endif %}">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2 class="h5 mb-1">{{ definition.get('name', proposal.topic_key) }}</h2>
+                <div class="small text-muted">{{ definition.get('scope', '') }}</div>
+            </div>
+            <div>
+                <span class="badge {% if proposal.proposed_state == 'include' %}text-bg-primary{% elif proposal.proposed_state == 'invalid' %}text-bg-danger{% elif proposal.proposed_state == 'uncertain' %}text-bg-warning{% else %}text-bg-secondary{% endif %}">
+                    Model: {{ proposal.proposed_state }}
+                </span>
+                {% if proposal.model_confidence is not none %}
+                <span class="badge text-bg-dark">Self-score {{ "%.2f"|format(proposal.model_confidence) }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div class="card-body">
+            {% if proposal.validation_errors %}
+            <div class="alert alert-danger">
+                <strong>Deterministic validation failed.</strong>
+                <ul class="mb-0 mt-2">
+                    {% for error in proposal.validation_errors %}
+                    <li><code>{{ error.code }}</code>: {{ error.message }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <fieldset class="mb-3">
+                <legend class="form-label">Final reviewed state</legend>
+                <div class="d-flex flex-wrap gap-4">
+                    {% for value, label in [('include', 'Include in topic'), ('exclude', 'Exclude from topic'), ('ambiguous', 'Ambiguous — needs follow-up')] %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio"
+                               id="state-{{ proposal.id }}-{{ value }}"
+                               name="state_{{ proposal.id }}" value="{{ value }}" required
+                               {% if row.reviewed_state == value %}checked{% endif %}>
+                        <label class="form-check-label" for="state-{{ proposal.id }}-{{ value }}">{{ label }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </fieldset>
+
+            <div class="mb-3">
+                <label class="form-label" for="rationale-{{ proposal.id }}">Reviewed rationale</label>
+                <textarea id="rationale-{{ proposal.id }}" class="form-control" rows="3"
+                          name="rationale_{{ proposal.id }}" required>{{ row.reviewed_rationale }}</textarea>
+            </div>
+
+            <fieldset>
+                <legend class="form-label">Supporting evidence</legend>
+                <p class="small text-muted">At least one item is required when the final state is Include. Selected text is retained in the review audit record.</p>
+                <div class="accordion" id="evidence-accordion-{{ proposal.id }}">
+                    {% for candidate in candidates %}
+                    <div class="border rounded p-3 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox"
+                                   id="evidence-{{ proposal.id }}-{{ loop.index }}"
+                                   name="evidence_{{ proposal.id }}" value="{{ candidate.token }}"
+                                   {% if candidate.token in row.selected_tokens %}checked{% endif %}>
+                            <label class="form-check-label fw-semibold" for="evidence-{{ proposal.id }}-{{ loop.index }}">
+                                {{ candidate.label }}
+                            </label>
+                        </div>
+                        <p class="small mt-2 mb-0 ms-4">{{ candidate.snapshot }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        </div>
+    </section>
+    {% endfor %}
+
+    <div class="sticky-bottom bg-body border-top py-3">
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="confirm-zero-topics" name="confirm_zero_topics" value="yes">
+            <label class="form-check-label" for="confirm-zero-topics">
+                If every final decision is Exclude, I explicitly confirm that the evidence supports zero topics.
+            </label>
+        </div>
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+            <button class="btn btn-outline-primary" type="submit" name="action" value="save">Save in progress</button>
+            <button class="btn btn-success" type="submit" name="action" value="complete">
+                Complete review and make eligible for export
+            </button>
+        </div>
+    </div>
+</form>
+
+{% if reviews %}
+<section class="mt-5">
+    <h2 class="h4">Review history</h2>
+    {% for review in reviews %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <span class="badge {% if review.state == 'complete' %}text-bg-success{% elif review.state == 'superseded' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                {{ review.state|title }}
+            </span>
+            {{ review.reviewer_id }} · {{ review.reviewed_at or "Not completed" }}
+        </div>
+        <div class="card-body">
+            {% if review.notes %}<p>{{ review.notes }}</p>{% endif %}
+            <ul class="mb-0">
+                {% for decision in decisions_by_review.get(review.id, []) %}
+                <li>
+                    <code>{{ decision.proposal_id }}</code>:
+                    {{ decision.final_state }} ({{ decision.decision }})
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+{% endblock %}

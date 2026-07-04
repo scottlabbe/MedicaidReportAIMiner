@@ -1,0 +1,314 @@
+{
+  "citations": [],
+  "quotes": [],
+  "claim_support": [
+    {
+      "claim_id": "claim-T1.1_run_corrected_query-1",
+      "question_id": "T1.1_run_corrected_query",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1.2_fetch_full_metadata-1",
+      "question_id": "T1.2_fetch_full_metadata",
+      "claim_text": "Findings for T1.2_fetch_full_metadata remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1.3_terms_review-1",
+      "question_id": "T1.3_terms_review",
+      "claim_text": "Findings for T1.3_terms_review remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1.4_manual_verification-1",
+      "question_id": "T1.4_manual_verification",
+      "claim_text": "Findings for T1.4_manual_verification remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T10_map_recommendation_implementation_status-1",
+      "question_id": "T10_map_recommendation_implementation_status",
+      "claim_text": "Findings for T10_map_recommendation_implementation_status remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T11_build_issue_taxonomy_and_cluster-1",
+      "question_id": "T11_build_issue_taxonomy_and_cluster",
+      "claim_text": "Findings for T11_build_issue_taxonomy_and_cluster remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T12_assess_financial_impact_consistency-1",
+      "question_id": "T12_assess_financial_impact_consistency",
+      "claim_text": "Findings for T12_assess_financial_impact_consistency remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T13_compute_interstate_and_temporal_comparisons-1",
+      "question_id": "T13_compute_interstate_and_temporal_comparisons",
+      "claim_text": "Findings for T13_compute_interstate_and_temporal_comparisons remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T14_prepare_short_evidence_linked_summary-1",
+      "question_id": "T14_prepare_short_evidence_linked_summary",
+      "claim_text": "Findings for T14_prepare_short_evidence_linked_summary remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_discover_reports-1",
+      "question_id": "T1_discover_reports",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T2_extract_report_metadata-1",
+      "question_id": "T2_extract_report_metadata",
+      "claim_text": "Findings for T2_extract_report_metadata remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T3_extract_findings-1",
+      "question_id": "T3_extract_findings",
+      "claim_text": "Findings for T3_extract_findings remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T4_aggregate_trends_and_geography-1",
+      "question_id": "T4_aggregate_trends_and_geography",
+      "claim_text": "Findings for T4_aggregate_trends_and_geography remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T5_select_citation_candidates-1",
+      "question_id": "T5_select_citation_candidates",
+      "claim_text": "Findings for T5_select_citation_candidates remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T6_summarize_observations_and_link_evidence-1",
+      "question_id": "T6_summarize_observations_and_link_evidence",
+      "claim_text": "Findings for T6_summarize_observations_and_link_evidence remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T7_expand_source_discovery-1",
+      "question_id": "T7_expand_source_discovery",
+      "claim_text": "Findings for T7_expand_source_discovery remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T8_download_and_archive_pdfs-1",
+      "question_id": "T8_download_and_archive_pdfs",
+      "claim_text": "Findings for T8_download_and_archive_pdfs remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T9_nlp_extract_structured_findings-1",
+      "question_id": "T9_nlp_extract_structured_findings",
+      "claim_text": "Findings for T9_nlp_extract_structured_findings remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    }
+  ],
+  "claim_audit": [
+    {
+      "claim_id": "claim-T1.1_run_corrected_query-1",
+      "section_id": "S1",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1.2_fetch_full_metadata-1",
+      "section_id": "S2",
+      "claim_text": "Findings for T1.2_fetch_full_metadata remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1.3_terms_review-1",
+      "section_id": "S3",
+      "claim_text": "Findings for T1.3_terms_review remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1.4_manual_verification-1",
+      "section_id": "S4",
+      "claim_text": "Findings for T1.4_manual_verification remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T10_map_recommendation_implementation_status-1",
+      "section_id": "S5",
+      "claim_text": "Findings for T10_map_recommendation_implementation_status remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T11_build_issue_taxonomy_and_cluster-1",
+      "section_id": "S6",
+      "claim_text": "Findings for T11_build_issue_taxonomy_and_cluster remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T12_assess_financial_impact_consistency-1",
+      "section_id": "S7",
+      "claim_text": "Findings for T12_assess_financial_impact_consistency remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T13_compute_interstate_and_temporal_comparisons-1",
+      "section_id": "S8",
+      "claim_text": "Findings for T13_compute_interstate_and_temporal_comparisons remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T14_prepare_short_evidence_linked_summary-1",
+      "section_id": "S9",
+      "claim_text": "Findings for T14_prepare_short_evidence_linked_summary remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_discover_reports-1",
+      "section_id": "S10",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_extract_report_metadata-1",
+      "section_id": null,
+      "claim_text": "Findings for T2_extract_report_metadata remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T3_extract_findings-1",
+      "section_id": null,
+      "claim_text": "Findings for T3_extract_findings remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T4_aggregate_trends_and_geography-1",
+      "section_id": null,
+      "claim_text": "Findings for T4_aggregate_trends_and_geography remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T5_select_citation_candidates-1",
+      "section_id": null,
+      "claim_text": "Findings for T5_select_citation_candidates remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T6_summarize_observations_and_link_evidence-1",
+      "section_id": null,
+      "claim_text": "Findings for T6_summarize_observations_and_link_evidence remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T7_expand_source_discovery-1",
+      "section_id": null,
+      "claim_text": "Findings for T7_expand_source_discovery remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T8_download_and_archive_pdfs-1",
+      "section_id": null,
+      "claim_text": "Findings for T8_download_and_archive_pdfs remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T9_nlp_extract_structured_findings-1",
+      "section_id": null,
+      "claim_text": "Findings for T9_nlp_extract_structured_findings remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    }
+  ]
+}

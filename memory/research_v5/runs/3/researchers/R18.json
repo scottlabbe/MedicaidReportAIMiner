@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T7_standardize_and_clean_findings",
+    "hypothesis": "Standardization is necessary to aggregate findings reliably across multiple reports and to avoid double-counting monetary impacts.",
+    "question": "Normalize extracted findings: standardize issue-category taxonomy, normalize currency fields, reconcile duplicated findings across reports, and tag whether each finding references managed care contracts or MCO payments.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

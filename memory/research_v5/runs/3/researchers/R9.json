@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T2_extract_findings_full",
+    "hypothesis": "Full extraction is required to summarize common issues and estimate financial impact across all discovered reports.",
+    "question": "After fixing joins and confirming via smoke test, run the full extraction to produce structured findings with fields: finding_text, severity_label, severity_score, extracted_amount_cents, total_financial_impact, extracted_amount_fraction, page, section_id, report_id, report_title, publication_date.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency, T2_run_smoke_test:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency, T2_run_smoke_test:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

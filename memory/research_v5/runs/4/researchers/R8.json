@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T107_compile_prioritized_observations_and_citations",
+    "hypothesis": "Final deliverable requested by the user: actionable observations backed by specific citations to enable verification and follow-up.",
+    "question": "Produce a concise prioritized set of observations about managed-care Medicaid audits (2022-03-05 to 2026-03-05) with explicit report-level citations (report_id, title, state, publication_date, URL) supporting each statement; include the top ~10 supporting reports plus any additional high-severity/high-dollar findings.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T100_extract_responses_and_recoveries:skipped_dependency, T106_calculate_aggregate_materiality_and_thresholds:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T100_extract_responses_and_recoveries:skipped_dependency, T106_calculate_aggregate_materiality_and_thresholds:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

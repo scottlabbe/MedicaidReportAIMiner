@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T1_validate_scope_03",
+    "hypothesis": "The initial query can produce false positives (e.g., 'managed care' mentioned in unrelated context); manual validation against the report text is needed to ensure correct inclusion.",
+    "question": "Confirm whether each candidate is a managed-care Medicaid audit by reviewing the audit scope, objectives, and findings in the metadata and report text, and confirm publication dates fall within 2022-03-05 to 2026-03-05 inclusive.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_extract_metadata_01:skipped_time, T1_fetch_pdfs_02:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_extract_metadata_01:skipped_time, T1_fetch_pdfs_02:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

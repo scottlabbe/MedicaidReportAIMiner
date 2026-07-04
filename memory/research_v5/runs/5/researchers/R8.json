@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T13_compute_interstate_and_temporal_comparisons",
+    "hypothesis": "These aggregated comparisons directly satisfy the user's request to characterize trends and geographic patterns.",
+    "question": "Produce summaries and visual-friendly tables: reports per year, total and median financial impact by year, top 10 states by report count and financial impact, severity distribution over time, and issue-type prevalence by state and year.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_report_metadata:skipped_dependency, T9_nlp_extract_structured_findings:skipped_dependency, T11_build_issue_taxonomy_and_cluster:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_report_metadata:skipped_dependency, T9_nlp_extract_structured_findings:skipped_dependency, T11_build_issue_taxonomy_and_cluster:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

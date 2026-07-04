@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+{% block title %}Research Run {{ run.id }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Research Run #{{ run.id }}</h2>
+    <a href="{{ url_for('report.research_runs') }}" class="btn btn-outline-secondary">Back to Runs</a>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><strong>Status:</strong> {{ run.status }}</div>
+    <div class="col-md-3"><strong>Verifier:</strong> {{ 'approved' if run.verifier_approved else 'rejected' }}</div>
+    <div class="col-md-3"><strong>Latency:</strong> {{ run.latency_ms or '-' }} ms</div>
+    <div class="col-md-3"><strong>Created:</strong> {{ run.created_at.strftime('%Y-%m-%d %H:%M:%S') if run.created_at else '' }}</div>
+  </div>
+
+  <div class="mb-3">
+    <h5>Query</h5>
+    <div class="p-3 bg-light border rounded" style="white-space: pre-wrap;">{{ run.query_text }}</div>
+  </div>
+
+  {% if run.error_message %}
+  <div class="alert alert-danger">
+    <strong>Error:</strong> {{ run.error_message }}
+  </div>
+  {% endif %}
+
+  <div class="accordion" id="runAccordion">
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hReq">
+        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#cReq">Request Payload</button>
+      </h2>
+      <div id="cReq" class="accordion-collapse collapse show" data-bs-parent="#runAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ run.request_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hPlan">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cPlan">Plan Payload</button>
+      </h2>
+      <div id="cPlan" class="accordion-collapse collapse" data-bs-parent="#runAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ run.plan_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hEvidence">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cEvidence">Evidence Payload</button>
+      </h2>
+      <div id="cEvidence" class="accordion-collapse collapse" data-bs-parent="#runAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ run.evidence_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hAnswer">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cAnswer">Answer Payload</button>
+      </h2>
+      <div id="cAnswer" class="accordion-collapse collapse" data-bs-parent="#runAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ run.answer_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hVerifier">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cVerifier">Verifier Payload</button>
+      </h2>
+      <div id="cVerifier" class="accordion-collapse collapse" data-bs-parent="#runAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ run.verifier_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

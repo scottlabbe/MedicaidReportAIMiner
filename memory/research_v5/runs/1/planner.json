@@ -1,0 +1,23 @@
+{
+  "intent": "Narrow Medicaid audit corpus research focusing on direct report relevance, coverage gaps, and evidence-backed observations for decision support.",
+  "questions": [
+    {
+      "question_id": "Q1",
+      "hypothesis": "The corpus contains directly relevant reports for 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.'.",
+      "question": "Which reports most directly address 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.'?",
+      "intended_signal": "Direct topical relevance using title, summary, findings, recommendations, and chunk evidence."
+    },
+    {
+      "question_id": "Q2",
+      "hypothesis": "Relevance to 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.' varies by state/year coverage in available reports.",
+      "question": "What state/year coverage patterns appear for 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.' in the available reports?",
+      "intended_signal": "Coverage breadth by state and publication timeline among matched reports."
+    },
+    {
+      "question_id": "Q3",
+      "hypothesis": "Findings and recommendation signals for 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.' are present even in sparse evidence conditions.",
+      "question": "What findings or recommendation observations can be grounded for 'Managed care Medicaid audits from March 5, 2022 through March 5, 2026. Summarize observations and cite specific reports.'?",
+      "intended_signal": "Grounded observation extraction from findings, recommendations, and chunk snippets."
+    }
+  ]
+}

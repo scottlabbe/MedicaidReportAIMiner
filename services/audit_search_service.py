@@ -135,7 +135,7 @@ class AuditSearchService:
                 'year': existing_report.publication_year,
                 'month': existing_report.publication_month,
                 'hidden': existing_report.hidden,
-                'status': 'hidden' if existing_report.hidden else 'visible'
+                'status': existing_report.lifecycle_status or ('hidden' if existing_report.hidden else 'visible')
             }
         return None
     

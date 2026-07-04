@@ -1,0 +1,35 @@
+{
+  "timestamp": "20260228_202816",
+  "total": 1,
+  "passed": 1,
+  "failed": 0,
+  "results": [
+    {
+      "case_id": "agg_01",
+      "category": "aggregation",
+      "question": "What recommendation categories are most common?",
+      "pattern": "recommendation_categories",
+      "params": {},
+      "row_count": 7,
+      "error": null,
+      "passed": true,
+      "checks": [
+        {
+          "name": "no_error",
+          "passed": true,
+          "detail": "Query executed successfully"
+        },
+        {
+          "name": "min_rows",
+          "passed": true,
+          "detail": "Expected >= 0, got 7"
+        },
+        {
+          "name": "required_columns",
+          "passed": true,
+          "detail": "All required columns present"
+        }
+      ]
+    }
+  ]
+}

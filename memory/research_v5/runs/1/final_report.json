@@ -1,0 +1,52 @@
+{
+  "report_band": "adequate",
+  "report_relevance_score": 66.4,
+  "observations": [
+    "Q1: Top match is 'Washington Medicaid Managed Care Medical Loss Ratio Audit' (report_id=121) with relevance score 65.9.",
+    "Q1: 6 report(s) were matched in this branch.",
+    "Q2: Top match is 'Washington Medicaid Managed Care Medical Loss Ratio Audit' (report_id=121) with relevance score 66.2.",
+    "Q2: 6 report(s) were matched in this branch.",
+    "Q2: Coverage spans states: KY, LA, NY, US.",
+    "Q2: Coverage spans publication years: 2025.",
+    "Q3: Top match is 'Washington Medicaid Managed Care Medical Loss Ratio Audit' (report_id=121) with relevance score 66.4.",
+    "Q3: 6 report(s) were matched in this branch."
+  ],
+  "matched_reports": [
+    {
+      "report_id": 121,
+      "title": "Washington Medicaid Managed Care Medical Loss Ratio Audit",
+      "state": "US",
+      "publication_date": "2025-08-01",
+      "relevance_score": 66.4,
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "original_report_source_url": "https://www.cms.gov/files/document/washington-medicaid-managed-care-medical-loss-ratio-audit-report.pdf"
+    },
+    {
+      "report_id": 120,
+      "title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+      "state": "KY",
+      "publication_date": "2025-09-17",
+      "relevance_score": 59.75,
+      "audit_organization": "Kentucky Auditor of Public Accounts",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+    },
+    {
+      "report_id": 118,
+      "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "relevance_score": 44.58,
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+    },
+    {
+      "report_id": 123,
+      "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+      "state": "NY",
+      "publication_date": "2025-10-22",
+      "relevance_score": 44.48,
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+    }
+  ]
+}

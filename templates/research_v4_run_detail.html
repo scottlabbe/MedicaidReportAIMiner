@@ -1,0 +1,256 @@
+{% extends "layout.html" %}
+{% block title %}Research V5 Run {{ run.id }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">Research V5 Run #{{ run.id }}</h2>
+    <a href="{{ url_for('report.research_v4_runs') }}" class="btn btn-outline-secondary">Back to V5 Runs</a>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-md-3"><strong>Status:</strong> {{ run.status }}</div>
+    <div class="col-md-3"><strong>Band:</strong> {{ run.report_band or 'none' }}</div>
+    <div class="col-md-3"><strong>Mode:</strong> {{ run.report_mode }}</div>
+    <div class="col-md-3"><strong>Relevance:</strong> {{ '%.1f'|format(run.report_relevance_score or 0) }}</div>
+    <div class="col-md-3"><strong>Confidence:</strong> {{ '%.2f'|format(run.overall_confidence or 0) }}</div>
+    <div class="col-md-3"><strong>Latency:</strong> {{ run.latency_ms or '-' }} ms</div>
+    <div class="col-md-3"><strong>Budget:</strong> ${{ '%.2f'|format(run.budget_estimated_usd or 0) }} / ${{ '%.2f'|format(run.budget_limit_usd or 0) }}</div>
+    <div class="col-md-3"><strong>Budget Stop:</strong> {{ run.budget_stop_reason or '-' }}</div>
+    <div class="col-md-6"><strong>Created:</strong> {{ run.created_at.strftime('%Y-%m-%d %H:%M:%S') if run.created_at else '' }}</div>
+    <div class="col-md-6"><strong>Correlation ID:</strong> {{ run.correlation_id }}</div>
+  </div>
+
+  <div class="mb-3">
+    <h5>Query</h5>
+    <div class="p-3 bg-light border rounded" style="white-space: pre-wrap;">{{ run.query_text }}</div>
+  </div>
+
+  {% if run.error_message %}
+  <div class="alert alert-danger">
+    <strong>Error:</strong> {{ run.error_message }}
+  </div>
+  {% endif %}
+
+  {% if (run.report_band in ['sparse', 'adequate']) and ((grounding_stats_payload.citation_count or 0) == 0) %}
+  <div class="alert alert-warning">
+    <strong>Grounding Warning:</strong> This run produced a non-`none` band with zero citations. Treat as ungrounded analytics.
+  </div>
+  {% endif %}
+
+  <div class="mb-3">
+    <h5>Grounding Stats</h5>
+    <pre class="p-3 bg-light border rounded mb-0">{{ grounding_stats_payload | tojson(indent=2) }}</pre>
+  </div>
+
+  <div class="mb-3">
+    <h5>Run Memory Artifacts</h5>
+    {% if run_memory_paths %}
+    <ul class="mb-0">
+      <li><strong>Manifest:</strong> {{ run_memory_paths.get('manifest') or '-' }}</li>
+      <li><strong>Report Markdown:</strong> {{ run_memory_paths.get('final_report_md') or '-' }}</li>
+      <li><strong>Report JSON:</strong> {{ run_memory_paths.get('final_report_json') or '-' }}</li>
+      <li><strong>Memory Root:</strong> {{ run_memory_paths.get('memory_root') or run.memory_root_path or '-' }}</li>
+    </ul>
+    {% else %}
+    <div class="text-muted">No run memory paths were stored for this run.</div>
+    {% endif %}
+  </div>
+
+  <div class="mb-3">
+    <h5>Narrative Report</h5>
+    <pre class="p-3 bg-dark border rounded text-light" style="white-space: pre-wrap; max-height: 560px; overflow: auto;">{{ report_markdown_public }}</pre>
+  </div>
+
+  <div class="accordion mb-3" id="reportAppendixAccordion">
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hAppendixV4">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cAppendixV4">
+          Methods Appendix
+        </button>
+      </h2>
+      <div id="cAppendixV4" class="accordion-collapse collapse" data-bs-parent="#reportAppendixAccordion">
+        <div class="accordion-body">
+          <pre class="p-3 bg-light border rounded mb-0" style="white-space: pre-wrap; max-height: 460px; overflow: auto;">{{ report_appendix_markdown or 'No appendix was stored for this run.' }}</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <h5>Sources</h5>
+    {% if citations_payload %}
+    <div class="table-responsive">
+      <table class="table table-sm table-striped">
+        <thead>
+          <tr>
+            <th>Citation ID</th>
+            <th>Title</th>
+            <th>Organization</th>
+            <th>State</th>
+            <th>Date</th>
+            <th>URL</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in citations_payload %}
+          <tr>
+            <td>{{ item.citation_id }}</td>
+            <td>{{ item.report_title }}</td>
+            <td>{{ item.audit_organization or '-' }}</td>
+            <td>{{ item.state or '-' }}</td>
+            <td>{{ item.publication_date or '-' }}</td>
+            <td>
+              {% if item.original_report_source_url %}
+              <a href="{{ item.original_report_source_url }}" target="_blank" rel="noopener noreferrer">Link</a>
+              {% else %}
+              -
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="text-muted">No citations were stored for this run.</div>
+    {% endif %}
+  </div>
+
+  <div class="accordion" id="v4RunAccordion">
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hOutlineV5">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cOutlineV5">Report Outline</button>
+      </h2>
+      <div id="cOutlineV5" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ report_outline_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hSectionsV5">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cSectionsV5">Report Sections</button>
+      </h2>
+      <div id="cSectionsV5" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ report_sections_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hClaimAuditV5">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cClaimAuditV5">Claim Audit</button>
+      </h2>
+      <div id="cClaimAuditV5" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ claim_audit_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hGroundingWarnV5">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cGroundingWarnV5">Grounding Warnings</button>
+      </h2>
+      <div id="cGroundingWarnV5" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ grounding_warnings_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hTaskDiagV5">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cTaskDiagV5">Task Diagnostics</button>
+      </h2>
+      <div id="cTaskDiagV5" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ task_diagnostics_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hClaimSupportV4">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cClaimSupportV4">Claim Support</button>
+      </h2>
+      <div id="cClaimSupportV4" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ claim_support_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hQuotesV4">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cQuotesV4">Quotes</button>
+      </h2>
+      <div id="cQuotesV4" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ quotes_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hLearningV5">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cLearningV5">Learning Updates</button>
+      </h2>
+      <div id="cLearningV5" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ learning_updates | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hDbSectionsV5">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cDbSectionsV5">Persisted Sections Rows</button>
+      </h2>
+      <div id="cDbSectionsV5" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ persisted_sections | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hDbClaimsV5">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cDbClaimsV5">Persisted Claim Audit Rows</button>
+      </h2>
+      <div id="cDbClaimsV5" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ persisted_claim_audit | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hReqV4">
+        <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#cReqV4">Request Payload</button>
+      </h2>
+      <div id="cReqV4" class="accordion-collapse collapse show" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ run.request_payload | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hSubV4">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cSubV4">Subquestions</button>
+      </h2>
+      <div id="cSubV4" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ subquestions | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hAttV4">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cAttV4">SQL Attempts</button>
+      </h2>
+      <div id="cAttV4" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ attempts | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hFollowV4">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cFollowV4">Followups</button>
+      </h2>
+      <div id="cFollowV4" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ followups | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+
+    <div class="accordion-item">
+      <h2 class="accordion-header" id="hEventsV4">
+        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#cEventsV4">Events</button>
+      </h2>
+      <div id="cEventsV4" class="accordion-collapse collapse" data-bs-parent="#v4RunAccordion">
+        <div class="accordion-body"><pre class="mb-0">{{ events | tojson(indent=2) }}</pre></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

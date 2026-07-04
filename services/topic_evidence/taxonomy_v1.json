@@ -1,0 +1,48 @@
+{
+  "schemaVersion": "topic-taxonomy/1",
+  "version": "2026-07-03-draft",
+  "topics": [
+    {
+      "key": "managed-care",
+      "slug": "managed-care",
+      "name": "Managed Care",
+      "scope": "MCO oversight, contracts, network adequacy, encounter data, medical loss ratio reporting, and quality monitoring."
+    },
+    {
+      "key": "eligibility-enrollment",
+      "slug": "eligibility-enrollment",
+      "name": "Eligibility and Enrollment",
+      "scope": "Eligibility determinations, redeterminations, residency, concurrent enrollment, terminations, and ineligible beneficiaries."
+    },
+    {
+      "key": "capitation-payments",
+      "slug": "capitation-payments",
+      "name": "Capitation Payments",
+      "scope": "Rate setting, premiums, duplicate or incorrect capitation payments, reconciliation, and recovery."
+    },
+    {
+      "key": "pharmacy-benefit-managers",
+      "slug": "pharmacy-benefit-managers",
+      "name": "Pharmacy and PBMs",
+      "scope": "PBM contracting, spread or effective-rate pricing, pharmacy claims, transparency, and vendor oversight."
+    },
+    {
+      "key": "data-quality-reporting",
+      "slug": "data-quality-reporting",
+      "name": "Data Quality and Reporting",
+      "scope": "T-MSIS, encounters, financial reports, incomplete or inaccurate submissions, coding, and reconciliation."
+    },
+    {
+      "key": "program-oversight",
+      "slug": "program-oversight",
+      "name": "Program Oversight",
+      "scope": "Governance, internal controls, contractor monitoring, audit follow-up, corrective actions, and enforcement."
+    },
+    {
+      "key": "rebates",
+      "slug": "rebates",
+      "name": "Rebates",
+      "scope": "Federal and supplemental drug rebates, invoicing, collection, reconciliation, and manufacturer disputes."
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T5_select_citation_candidates",
+    "hypothesis": "SELECT id, report_title, publication_date, state, total_financial_impact FROM reports WHERE id IN (/* ids from T1 */) ORDER BY total_financial_impact DESC LIMIT 12;",
+    "question": "Select a set of specific reports (8-12) to cite that together illustrate the major observations: prioritize by highest financial impact, representation across states, and diversity of finding types/severity.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_report_metadata:skipped_dependency, T3_extract_findings:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_report_metadata:skipped_dependency, T3_extract_findings:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

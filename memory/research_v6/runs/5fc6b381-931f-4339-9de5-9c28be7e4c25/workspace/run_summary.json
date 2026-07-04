@@ -1,0 +1,127 @@
+{
+  "status": "partial",
+  "iterations_used": 2,
+  "latency_ms": 248619,
+  "sql_metrics": {
+    "total_attempts": 4,
+    "success_count": 4,
+    "error_count": 0,
+    "total_sql_duration_ms": 4325,
+    "average_sql_duration_ms": 1081,
+    "error_class_counts": {}
+  },
+  "executed_queries": [
+    {
+      "query_id": "Q-89d9aa55",
+      "task_id": "task_001",
+      "attempt_index": 1,
+      "skill_name": null,
+      "sql": "SELECT r.id AS report_id, r.report_title, r.state, r.audit_organization, r.publication_date, r.publication_year, r.publication_month, r.original_report_source_url, ARRAY(SELECT DISTINCT k.keyword_text FROM report_keywords_association rka JOIN keywords k ON k.id = rka.keyword_id WHERE rka.report_id = r.id AND LOWER(k.keyword_text) ILIKE :topic_like) AS matched_keywords FROM reports r WHERE r.hidden = false AND r.lifecycle_status = 'active' AND EXISTS (SELECT 1 FROM report_keywords_association rka JOIN keywords k ON k.id = rka.keyword_id WHERE rka.report_id = r.id AND LOWER(k.keyword_text) ILIKE :topic_like) ORDER BY r.publication_date DESC NULLS LAST, r.publication_year DESC NULLS LAST, r.id DESC LIMIT 200",
+      "status": "ok",
+      "row_count": 23,
+      "duration_ms": 1148,
+      "truncated": false,
+      "error": null,
+      "error_class": null,
+      "sql_fingerprint": "10f7dcd3cb25",
+      "recovery_action": null,
+      "created_at": "2026-03-12 19:05:55.035469+00:00"
+    },
+    {
+      "query_id": "Q-958386e7",
+      "task_id": "task_002",
+      "attempt_index": 1,
+      "skill_name": null,
+      "sql": "SELECT r.id AS report_id, r.report_title, r.state, r.audit_organization, r.publication_date, rec.id AS recommendation_id, rec.category, rec.subcategory, rec.recommendation_text FROM recommendations rec JOIN reports r ON r.id = rec.report_id WHERE r.hidden = false AND r.lifecycle_status = 'active' AND (EXISTS (SELECT 1 FROM report_keywords_association rka JOIN keywords k ON k.id = rka.keyword_id WHERE rka.report_id = r.id AND LOWER(k.keyword_text) ILIKE :topic_like) AND COALESCE(rec.recommendation_text, '') ILIKE :topic_like) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 200",
+      "status": "ok",
+      "row_count": 9,
+      "duration_ms": 1219,
+      "truncated": false,
+      "error": null,
+      "error_class": null,
+      "sql_fingerprint": "4019781ab1e0",
+      "recovery_action": null,
+      "created_at": "2026-03-12 19:06:04.103613+00:00"
+    },
+    {
+      "query_id": "Q-2899ac71",
+      "task_id": "task_003",
+      "attempt_index": 1,
+      "skill_name": null,
+      "sql": "SELECT r.id AS report_id, r.report_title, r.state, r.audit_organization, r.publication_date, rec.id AS recommendation_id, rec.category, rec.subcategory, rec.recommendation_text FROM recommendations rec JOIN reports r ON r.id = rec.report_id WHERE r.hidden = false AND r.lifecycle_status = 'active' AND (EXISTS (SELECT 1 FROM report_keywords_association rka JOIN keywords k ON k.id = rka.keyword_id WHERE rka.report_id = r.id AND LOWER(k.keyword_text) ILIKE :topic_like) AND COALESCE(rec.recommendation_text, '') ILIKE :topic_like) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 200",
+      "status": "ok",
+      "row_count": 9,
+      "duration_ms": 904,
+      "truncated": false,
+      "error": null,
+      "error_class": null,
+      "sql_fingerprint": "4019781ab1e0",
+      "recovery_action": null,
+      "created_at": "2026-03-12 19:06:20.539604+00:00"
+    },
+    {
+      "query_id": "Q-c114ba4b",
+      "task_id": "task_001",
+      "attempt_index": 1,
+      "skill_name": null,
+      "sql": "SELECT r.id AS report_id, r.report_title, r.state, r.audit_organization, r.publication_date, rec.id AS recommendation_id, rec.category, rec.subcategory, rec.recommendation_text FROM recommendations rec JOIN reports r ON r.id = rec.report_id WHERE r.hidden = false AND r.lifecycle_status = 'active' AND (EXISTS (SELECT 1 FROM report_keywords_association rka JOIN keywords k ON k.id = rka.keyword_id WHERE rka.report_id = r.id AND LOWER(k.keyword_text) ILIKE :topic_like) AND COALESCE(rec.recommendation_text, '') ILIKE :topic_like) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 200",
+      "status": "ok",
+      "row_count": 9,
+      "duration_ms": 1054,
+      "truncated": false,
+      "error": null,
+      "error_class": null,
+      "sql_fingerprint": "4019781ab1e0",
+      "recovery_action": null,
+      "created_at": "2026-03-12 19:07:22.708088+00:00"
+    }
+  ],
+  "trace_events": [
+    {
+      "ts": "2026-03-12T19:05:39.921101+00:00",
+      "event_type": "iteration_started",
+      "payload": {
+        "iteration": 1
+      }
+    },
+    {
+      "ts": "2026-03-12T19:07:08.793031+00:00",
+      "event_type": "iteration_completed",
+      "payload": {
+        "iteration": 1,
+        "planner_status": "in_progress",
+        "query_attempts": 3
+      }
+    },
+    {
+      "ts": "2026-03-12T19:07:08.793440+00:00",
+      "event_type": "iteration_started",
+      "payload": {
+        "iteration": 2
+      }
+    },
+    {
+      "ts": "2026-03-12T19:08:49.287572+00:00",
+      "event_type": "iteration_completed",
+      "payload": {
+        "iteration": 2,
+        "planner_status": "in_progress",
+        "query_attempts": 1
+      }
+    },
+    {
+      "ts": "2026-03-12T19:08:49.287594+00:00",
+      "event_type": "runtime_timeout",
+      "payload": {
+        "iteration": 3
+      }
+    },
+    {
+      "ts": "2026-03-12T19:09:25.776633+00:00",
+      "event_type": "report_compiled",
+      "payload": {
+        "report_chars": 6604
+      }
+    }
+  ]
+}

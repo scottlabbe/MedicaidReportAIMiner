@@ -281,12 +281,14 @@ document.addEventListener('DOMContentLoaded', function() {
         modal.className = 'hide-confirmation';
         modal.innerHTML = `
             <div class="hide-modal">
-                <h5>Hide Report</h5>
-                <p>Are you sure you want to hide "<strong>${reportTitle}</strong>"?</p>
-                <p class="text-muted small">The report will be removed from this list but can be restored later. It will still be detected as a duplicate if uploaded again.</p>
+                <h5>Exclude Report</h5>
+                <p>Exclude "<strong>${reportTitle}</strong>" from all analysis and visuals?</p>
+                <p class="text-muted small">This is reversible. The report stays in the database and duplicate detection.</p>
+                <label class="form-label mt-2">Reason (optional)</label>
+                <input class="form-control" id="exclude-reason-${reportId}" placeholder="Example: wrong document, out of scope">
                 <div class="d-flex justify-content-end gap-2 mt-3">
                     <button class="btn btn-secondary" onclick="this.closest('.hide-confirmation').remove()">Cancel</button>
-                    <button class="btn btn-warning" onclick="hideReport(${reportId}, this.closest('.hide-confirmation'))">Hide Report</button>
+                    <button class="btn btn-warning" onclick="hideReport(${reportId}, this.closest('.hide-confirmation'))">Exclude Report</button>
                 </div>
             </div>
         `;
@@ -295,11 +297,16 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     
     window.hideReport = function(reportId, modal) {
+        const reasonInput = document.getElementById(`exclude-reason-${reportId}`);
+        const reason = reasonInput ? reasonInput.value : '';
         fetch(`/report/${reportId}/hide`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest',
             }
+            ,
+            body: JSON.stringify({ reason })
         })
         .then(response => response.json())
         .then(data => {

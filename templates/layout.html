@@ -56,6 +56,36 @@
                                 <i class="fas fa-list-check me-1"></i> Review Queue
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == url_for('report.severity_review') %}active{% endif %}" href="{{ url_for('report.severity_review') }}">
+                                <i class="fas fa-triangle-exclamation me-1"></i> Severity Review
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path.startswith('/topic-review') %}active{% endif %}" href="{{ url_for('topic_review.topic_review_queue') }}">
+                                <i class="fas fa-layer-group me-1"></i> Topic Review
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == url_for('report.research_eval') %}active{% endif %}" href="{{ url_for('report.research_eval') }}">
+                                <i class="fas fa-vial-circle-check me-1"></i> Research Eval
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == url_for('report.research_agent_eval') %}active{% endif %}" href="{{ url_for('report.research_agent_eval') }}">
+                                <i class="fas fa-flask-vial me-1"></i> Agent Eval
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == url_for('report.research_runs') %}active{% endif %}" href="{{ url_for('report.research_runs') }}">
+                                <i class="fas fa-list-ul me-1"></i> Research Runs
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path == url_for('report.research_v4_runs') or request.path.startswith('/research-v5-runs') %}active{% endif %}" href="{{ url_for('report.research_v4_runs') }}">
+                                <i class="fas fa-microscope me-1"></i> Research V5 Runs
+                            </a>
+                        </li>
                         <!-- Commenting out temporarily - mapping_review_dashboard needs to be migrated -->
                         <!--
                         <li class="nav-item">

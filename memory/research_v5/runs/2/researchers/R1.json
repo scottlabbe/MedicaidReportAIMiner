@@ -1,0 +1,70 @@
+{
+  "question_result": {
+    "question_id": "T3_time_trend_analysis",
+    "hypothesis": "SELECT date_trunc('quarter', r.publication_date) AS period, COUNT(f.id) AS finding_count, SUM(f.extracted_amount_cents)/100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity FROM findings f JOIN reports r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' GROUP BY period ORDER BY period;",
+    "question": "What temporal trends appear between Mar 2022 and Mar 2026 in (a) number of findings, (b) total financial impact, and (c) average severity_score? Provide quarterly or yearly aggregates and highlight significant changes.",
+    "status": "sparse_answered",
+    "best_relevance_score": 35.0,
+    "observations": [
+      "Task did not produce strong report-level evidence."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-87db5f35-9216-4b50-a8f5-4e4946db36e1",
+      "QA-41913c1f-bbde-485f-9ac3-dd8ebeca713b",
+      "QA-85b87689-20c4-4882-8640-93f70539b29f",
+      "QA-18f3ff1a-0d57-4cd7-90eb-9097153414d6"
+    ],
+    "limitations": []
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-87db5f35-9216-4b50-a8f5-4e4946db36e1",
+      "question_id": "T3_time_trend_analysis",
+      "attempt_index": 1,
+      "query_variant": "WITH filtered_reports AS (SELECT r.* FROM reports AS r WHERE r.publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND (r.report_title ILIKE '%medicaid%' OR r.audit_scope ILIKE '%medicaid%' OR r.audit_organization ILIKE '%medicaid%' OR r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%managed care%' OR r.audit_organization ILIKE '%managed care%')), period_agg AS (SELECT CAST(DATE_TRUNC('QUARTER', r.publication_date) AS DATE) AS period, COUNT(f.id) AS finding_count, COUNT(DISTINCT r.id) AS report_count, SUM(COALESCE(f.extracted_amount_cents, 0)) / 100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity_score, ARRAY_AGG(DISTINCT r.id) AS report_ids FROM filtered_reports AS r JOIN findings AS f ON f.report_id = r.id GROUP BY period) SELECT period, finding_count, report_count, total_dollars, avg_severity_score, report_ids, ROUND(100.0 * (finding_count - LAG(finding_count) OVER (ORDER BY period)) / NULLIF(LAG(finding_count) OVER (ORDER BY period), 0), 2) AS pct_change_finding, ROUND(100.0 * (total_dollars - LAG(total_dollars) OVER (ORDER BY period)) / NULLIF(LAG(total_dollars) OVER (ORDER BY period), 0), 2) AS pct_change_dollars, ROUND((avg_severity_score - LAG(avg_severity_score) OVER (ORDER BY period)), 3) AS delta_avg_severity FROM period_agg ORDER BY period LIMIT 500",
+      "relevance_score": 35.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 457,
+      "error": null,
+      "created_at": "2026-03-05 19:40:19.776603"
+    },
+    {
+      "attempt_id": "QA-41913c1f-bbde-485f-9ac3-dd8ebeca713b",
+      "question_id": "T3_time_trend_analysis",
+      "attempt_index": 2,
+      "query_variant": "WITH filtered_reports AS (SELECT r.* FROM reports AS r WHERE r.publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND (r.report_title ILIKE '%medicaid%' OR r.audit_scope ILIKE '%medicaid%' OR r.audit_organization ILIKE '%medicaid%' OR r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%managed care%' OR r.audit_organization ILIKE '%managed care%')), period_agg AS (SELECT CAST(DATE_TRUNC('QUARTER', r.publication_date) AS DATE) AS period, COUNT(f.id) AS finding_count, COUNT(DISTINCT r.id) AS report_count, SUM(COALESCE(f.extracted_amount_cents, 0)) / 100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity_score, ARRAY_AGG(DISTINCT r.id) AS report_ids FROM filtered_reports AS r JOIN findings AS f ON f.report_id = r.id GROUP BY period) SELECT period, finding_count, report_count, total_dollars, ROUND(CAST(avg_severity_score AS DECIMAL), 3) AS avg_severity_score, report_ids, ROUND(100.0 * (finding_count - LAG(finding_count) OVER (ORDER BY period)) / NULLIF(LAG(finding_count) OVER (ORDER BY period), 0), 2) AS pct_change_finding, ROUND(100.0 * (total_dollars - LAG(total_dollars) OVER (ORDER BY period)) / NULLIF(LAG(total_dollars) OVER (ORDER BY period), 0), 2) AS pct_change_dollars, ROUND(CAST((avg_severity_score - LAG(avg_severity_score) OVER (ORDER BY period)) AS DECIMAL), 3) AS delta_avg_severity FROM period_agg ORDER BY period LIMIT 500",
+      "relevance_score": 35.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 362,
+      "error": null,
+      "created_at": "2026-03-05 19:41:38.621140"
+    },
+    {
+      "attempt_id": "QA-85b87689-20c4-4882-8640-93f70539b29f",
+      "question_id": "T3_time_trend_analysis",
+      "attempt_index": 3,
+      "query_variant": "WITH filtered_reports AS (SELECT r.* FROM reports AS r WHERE r.publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND (r.report_title ILIKE '%medicaid%' OR r.audit_scope ILIKE '%medicaid%' OR r.audit_organization ILIKE '%medicaid%' OR r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%managed care%' OR r.audit_organization ILIKE '%managed care%')), period_agg AS (SELECT CAST(DATE_TRUNC('QUARTER', r.publication_date) AS DATE) AS period, COUNT(f.id) AS finding_count, COUNT(DISTINCT r.id) AS report_count, SUM(COALESCE(f.extracted_amount_cents, 0)) / 100.0 AS total_dollars, AVG(COALESCE(f.severity_score, 0)) AS avg_severity_score, ARRAY_AGG(DISTINCT r.id) AS report_ids, ARRAY_AGG(DISTINCT r.report_title) AS report_titles FROM filtered_reports AS r JOIN findings AS f ON f.report_id = r.id GROUP BY period) SELECT period, finding_count, report_count, ROUND(total_dollars, 2) AS total_dollars, ROUND(CAST(avg_severity_score AS DECIMAL), 3) AS avg_severity_score, report_ids, report_titles, ROUND(100.0 * (finding_count - LAG(finding_count) OVER (ORDER BY period)) / NULLIF(LAG(finding_count) OVER (ORDER BY period), 0), 2) AS pct_change_finding, ROUND(100.0 * (total_dollars - LAG(total_dollars) OVER (ORDER BY period)) / NULLIF(LAG(total_dollars) OVER (ORDER BY period), 0), 2) AS pct_change_dollars, ROUND(CAST((avg_severity_score - LAG(avg_severity_score) OVER (ORDER BY period)) AS DECIMAL), 3) AS delta_avg_severity FROM period_agg ORDER BY period LIMIT 500",
+      "relevance_score": 35.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 364,
+      "error": null,
+      "created_at": "2026-03-05 19:42:57.882951"
+    },
+    {
+      "attempt_id": "QA-18f3ff1a-0d57-4cd7-90eb-9097153414d6",
+      "question_id": "T3_time_trend_analysis",
+      "attempt_index": 4,
+      "query_variant": "WITH filtered_reports AS (SELECT r.* FROM reports AS r WHERE r.publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND (r.report_title ILIKE '%medicaid%' OR r.audit_scope ILIKE '%medicaid%' OR r.audit_organization ILIKE '%medicaid%' OR r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%managed care%' OR r.audit_organization ILIKE '%managed care%')), period_agg AS (SELECT CAST(DATE_TRUNC('QUARTER', r.publication_date) AS DATE) AS period, COUNT(f.id) AS finding_count, COUNT(DISTINCT r.id) AS report_count, SUM(COALESCE(f.extracted_amount_cents, 0)) / 100.0 AS total_dollars, AVG(f.severity_score) AS avg_severity, ARRAY_AGG(DISTINCT r.id) AS report_ids, ARRAY_AGG(DISTINCT r.report_title) AS report_titles FROM filtered_reports AS r JOIN findings AS f ON f.report_id = r.id GROUP BY period) SELECT period, finding_count, report_count, ROUND(total_dollars, 2) AS total_dollars, ROUND(CAST(avg_severity AS DECIMAL), 3) AS avg_severity, report_ids, report_titles, ROUND(100.0 * (finding_count - LAG(finding_count) OVER (ORDER BY period)) / NULLIF(LAG(finding_count) OVER (ORDER BY period), 0), 2) AS pct_change_finding, ROUND(100.0 * (total_dollars - LAG(total_dollars) OVER (ORDER BY period)) / NULLIF(LAG(total_dollars) OVER (ORDER BY period), 0), 2) AS pct_change_dollars, ROUND(CAST((avg_severity - LAG(avg_severity) OVER (ORDER BY period)) AS DECIMAL), 3) AS delta_avg_severity FROM period_agg ORDER BY period LIMIT 500",
+      "relevance_score": 35.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 340,
+      "error": null,
+      "created_at": "2026-03-05 19:44:02.528521"
+    }
+  ]
+}

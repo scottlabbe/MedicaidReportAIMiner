@@ -1,0 +1,48 @@
+{
+  "question_result": {
+    "question_id": "T1_discover_reports",
+    "hypothesis": "SELECT id FROM reports WHERE (report_title ILIKE '%managed care%' OR audit_scope ILIKE '%managed care%' OR report_title ILIKE '%managedcare%') AND publication_date BETWEEN '2022-03-05' AND '2026-03-05';",
+    "question": "Which reports in the corpus reference 'managed care' (or close variants) and have publication_date between '2022-03-05' and '2026-03-05'?",
+    "status": "skipped_time",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Report-level evidence remained limited for this task."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-725f7617-6fa7-4c84-aa02-c7ea8ee28972",
+      "QA-ac91c6fc-856a-4d55-ab17-48790cd6f3bc"
+    ],
+    "limitations": [
+      "Task stopped due to per-task wall-clock cap."
+    ]
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-725f7617-6fa7-4c84-aa02-c7ea8ee28972",
+      "question_id": "T1_discover_reports",
+      "attempt_index": 1,
+      "query_variant": "SELECT r.id AS report_id, r.publication_date, r.report_title, r.state, r.audit_organization, r.audit_scope, r.original_report_source_url FROM reports AS r WHERE r.hidden = FALSE AND r.lifecycle_status = 'active' AND r.publication_date >= CAST(%(start_date)s AS DATE) AND r.publication_date <= CAST(%(end_date)s AS DATE) AND (((LOWER(COALESCE(r.report_title, '')) LIKE %(anchor_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %(anchor_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %(anchor_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %(anchor_1)s OR LOWER(COALESCE(r.report_title, '')) LIKE %(anchor_2)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %(anchor_2)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %(anchor_2)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %(anchor_2)s OR LOWER(COALESCE(r.report_title, '')) LIKE %(anchor_3)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %(anchor_3)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %(anchor_3)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %(anchor_3)s) AND (LOWER(COALESCE(r.report_title, '')) LIKE %(support_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %(support_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %(support_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %(support_1)s))) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 500",
+      "relevance_score": 0.0,
+      "row_count": 0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 219,
+      "error": "(psycopg2.errors.SyntaxError) syntax error at or near \"%\"\nLINE 1: ..._status = 'active' AND r.publication_date >= CAST(%(start_da...\n                                                             ^\n\n[SQL: SELECT r.id AS report_id, r.publication_date, r.report_title, r.state, r.audit_organization, r.audit_scope, r.original_report_source_url FROM reports AS r WHERE r.hidden = FALSE AND r.lifecycle_status = 'active' AND r.publication_date >= CAST(%%(start_date)s AS DATE) AND r.publication_date <= CAST(%%(end_date)s AS DATE) AND (((LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_3)s) AND (LOWER(COALESCE(r.report_title, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(support_1)s))) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "created_at": "2026-03-06 22:14:09.069380"
+    },
+    {
+      "attempt_id": "QA-ac91c6fc-856a-4d55-ab17-48790cd6f3bc",
+      "question_id": "T1_discover_reports",
+      "attempt_index": 2,
+      "query_variant": "SELECT r.id AS report_id, r.publication_date, r.report_title, r.state, r.audit_organization, r.audit_scope, r.original_report_source_url FROM reports AS r WHERE r.hidden = FALSE AND r.lifecycle_status = 'active' AND r.publication_date >= CAST(%(start_date)s AS DATE) AND r.publication_date <= CAST(%(end_date)s AS DATE) AND (((LOWER(COALESCE(r.report_title, '')) LIKE %(anchor_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %(anchor_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %(anchor_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %(anchor_1)s OR LOWER(COALESCE(r.report_title, '')) LIKE %(anchor_2)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %(anchor_2)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %(anchor_2)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %(anchor_2)s OR LOWER(COALESCE(r.report_title, '')) LIKE %(anchor_3)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %(anchor_3)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %(anchor_3)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %(anchor_3)s) AND (LOWER(COALESCE(r.report_title, '')) LIKE %(support_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %(support_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %(support_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %(support_1)s))) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 500",
+      "relevance_score": 0.0,
+      "row_count": 0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 216,
+      "error": "(psycopg2.errors.SyntaxError) syntax error at or near \"%\"\nLINE 1: ..._status = 'active' AND r.publication_date >= CAST(%(start_da...\n                                                             ^\n\n[SQL: SELECT r.id AS report_id, r.publication_date, r.report_title, r.state, r.audit_organization, r.audit_scope, r.original_report_source_url FROM reports AS r WHERE r.hidden = FALSE AND r.lifecycle_status = 'active' AND r.publication_date >= CAST(%%(start_date)s AS DATE) AND r.publication_date <= CAST(%%(end_date)s AS DATE) AND (((LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_3)s) AND (LOWER(COALESCE(r.report_title, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(support_1)s))) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "created_at": "2026-03-06 22:14:33.732416"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T100_extract_responses_and_recoveries",
+    "hypothesis": "Knowing whether financial impacts were recovered and what corrective actions were taken is essential to assess net financial exposure and follow-up risk.",
+    "question": "From each validated report, extract the audit organization's response, stated corrective actions, whether funds were recovered or offset, amounts recovered, recovery dates, and links to any settlement or repayment documentation.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_fetch_pdfs_02:skipped_dependency, T1_validate_scope_03:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_fetch_pdfs_02:skipped_dependency, T1_validate_scope_03:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

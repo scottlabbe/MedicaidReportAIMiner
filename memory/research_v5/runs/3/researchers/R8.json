@@ -1,0 +1,33 @@
+{
+  "question_result": {
+    "question_id": "T2_extract_findings",
+    "hypothesis": "SELECT f.id AS finding_id, f.report_id, r.report_title, r.state, r.publication_date, f.finding_text, f.severity_label, f.severity_score, f.extracted_amount_cents, f.financial_impact FROM findings f JOIN reports r ON f.report_id = r.id WHERE f.report_id IN (/* list of ids from T1 */);",
+    "question": "For the discovered reports, extract structured findings: finding_text, severity_label, severity_score, financial_impact (extracted_amount_cents/total_financial_impact), and linked section/page/report_id.",
+    "status": "skipped_time",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Task did not produce strong report-level evidence."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-9250378e-b0d5-4f04-b7c0-d81eda406c9a"
+    ],
+    "limitations": [
+      "Task stopped due to per-task wall-clock cap."
+    ]
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-9250378e-b0d5-4f04-b7c0-d81eda406c9a",
+      "question_id": "T2_extract_findings",
+      "attempt_index": 1,
+      "query_variant": "SELECT f.id AS finding_id, f.report_id, r.report_title, r.state, r.publication_date, COALESCE(b.page, ea.page) AS page, s.section_id, s.heading_text AS section_heading, f.finding_text, f.severity_label, f.severity_score, f.severity_confidence, f.amount_qualifier, f.extracted_amount_cents, r.total_financial_impact, CASE WHEN r.total_financial_impact IS NULL OR r.total_financial_impact = 0 THEN NULL ELSE ROUND(CAST((CAST(COALESCE(f.extracted_amount_cents, 0) AS DECIMAL) / r.total_financial_impact) AS DECIMAL), 6) END AS extracted_amount_fraction, ea.match_confidence AS evidence_match_confidence FROM findings AS f JOIN reports AS r ON f.report_id = r.id LEFT JOIN entity_anchors AS ea ON ea.entity_type = 'finding' AND ea.entity_id = f.id AND ea.report_pk = r.id LEFT JOIN blocks AS b ON b.block_id = ea.block_id AND b.report_pk = r.id LEFT JOIN sections AS s ON s.section_id = b.section_id AND s.report_pk = r.id WHERE (r.report_title ILIKE '%managed care%' OR r.audit_scope ILIKE '%managed care%' OR r.report_title ILIKE '%medicaid%' OR r.audit_scope ILIKE '%medicaid%') AND r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' ORDER BY r.publication_date, r.id, f.id LIMIT 500",
+      "relevance_score": 0.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 183,
+      "error": "(psycopg2.errors.UndefinedFunction) operator does not exist: character varying = integer\nLINE 1: ...ea ON ea.entity_type = 'finding' AND ea.entity_id = f.id AND...\n                                                             ^\nHINT:  No operator matches the given name and argument types. You might need to add explicit type casts.\n\n[SQL: SELECT f.id AS finding_id, f.report_id, r.report_title, r.state, r.publication_date, COALESCE(b.page, ea.page) AS page, s.section_id, s.heading_text AS section_heading, f.finding_text, f.severity_label, f.severity_score, f.severity_confidence, f.amount_qualifier, f.extracted_amount_cents, r.total_financial_impact, CASE WHEN r.total_financial_impact IS NULL OR r.total_financial_impact = 0 THEN NULL ELSE ROUND(CAST((CAST(COALESCE(f.extracted_amount_cents, 0) AS DECIMAL) / r.total_financial_impact) AS DECIMAL), 6) END AS extracted_amount_fraction, ea.match_confidence AS evidence_match_confidence FROM findings AS f JOIN reports AS r ON f.report_id = r.id LEFT JOIN entity_anchors AS ea ON ea.entity_type = 'finding' AND ea.entity_id = f.id AND ea.report_pk = r.id LEFT JOIN blocks AS b ON b.block_id = ea.block_id AND b.report_pk = r.id LEFT JOIN sections AS s ON s.section_id = b.section_id AND s.report_pk = r.id WHERE (r.report_title ILIKE '%%managed care%%' OR r.audit_scope ILIKE '%%managed care%%' OR r.report_title ILIKE '%%medicaid%%' OR r.audit_scope ILIKE '%%medicaid%%') AND r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' ORDER BY r.publication_date, r.id, f.id LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)",
+      "created_at": "2026-03-06 12:53:50.353862"
+    }
+  ]
+}

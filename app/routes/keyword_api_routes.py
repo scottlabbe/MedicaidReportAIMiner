@@ -6,6 +6,7 @@ from models import (
     Report, Keyword, KeywordMapping, report_keywords_association
 )
 from sqlalchemy import func
+from utils.report_visibility import active_report_filter
 
 keyword_api_bp = Blueprint('keyword_api', __name__)
 
@@ -67,7 +68,7 @@ def api_unmatched_keywords():
                 KeywordMapping.hidden == False
             )
         ).filter(
-            Report.hidden == False,
+            active_report_filter(Report),
             KeywordMapping.id.is_(None)
         ).group_by(
             Keyword.keyword_text
@@ -365,7 +366,7 @@ def api_refresh_report_counts():
                 Keyword, report_keywords_association.c.keyword_id == Keyword.id
             ).filter(
                 func.lower(Keyword.keyword_text) == func.lower(mapping.variation),
-                Report.hidden == False
+                active_report_filter(Report)
             ).count()
             
             # Update if different

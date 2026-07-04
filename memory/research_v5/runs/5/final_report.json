@@ -1,0 +1,565 @@
+{
+  "report_band": "none",
+  "report_relevance_score": 0.0,
+  "observations": [
+    "No report-level audit evidence for managed-care Medicaid audits was identified in the provided task results for the requested period.",
+    "Discovery and extraction tasks were stopped or skipped due to per-task time limits and dependency failures, so no findings could be extracted.",
+    "Because no reports were ingested, no report IDs or titles are available to cite."
+  ],
+  "matched_reports": [],
+  "report_outline": [
+    "Evidence Availability",
+    "Evidence Gap 1",
+    "Evidence Gap 2",
+    "Evidence Gap 3",
+    "Evidence Gap 4"
+  ],
+  "report_sections": [
+    {
+      "section_id": "S1",
+      "title": "Evidence Gap 1",
+      "summary": "Report-level evidence remained limited for this task.",
+      "key_points": [
+        "Report-level evidence remained limited for this task."
+      ],
+      "related_question_ids": [
+        "T1.1_run_corrected_query"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S2",
+      "title": "Evidence Gap 2",
+      "summary": "Evidence status: skipped_dependency.",
+      "key_points": [
+        "Best relevance score: 0.0"
+      ],
+      "related_question_ids": [
+        "T1.2_fetch_full_metadata"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S3",
+      "title": "Evidence Gap 3",
+      "summary": "Evidence status: skipped_dependency.",
+      "key_points": [
+        "Best relevance score: 0.0"
+      ],
+      "related_question_ids": [
+        "T1.3_terms_review"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S4",
+      "title": "Evidence Gap 4",
+      "summary": "Evidence status: skipped_dependency.",
+      "key_points": [
+        "Best relevance score: 0.0"
+      ],
+      "related_question_ids": [
+        "T1.4_manual_verification"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S5",
+      "title": "Evidence Gap 5",
+      "summary": "Evidence status: skipped_dependency.",
+      "key_points": [
+        "Best relevance score: 0.0"
+      ],
+      "related_question_ids": [
+        "T10_map_recommendation_implementation_status"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S6",
+      "title": "Evidence Gap 6",
+      "summary": "Evidence status: skipped_dependency.",
+      "key_points": [
+        "Best relevance score: 0.0"
+      ],
+      "related_question_ids": [
+        "T11_build_issue_taxonomy_and_cluster"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S7",
+      "title": "Evidence Gap 7",
+      "summary": "Evidence status: skipped_dependency.",
+      "key_points": [
+        "Best relevance score: 0.0"
+      ],
+      "related_question_ids": [
+        "T12_assess_financial_impact_consistency"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S8",
+      "title": "Evidence Gap 8",
+      "summary": "Evidence status: skipped_dependency.",
+      "key_points": [
+        "Best relevance score: 0.0"
+      ],
+      "related_question_ids": [
+        "T13_compute_interstate_and_temporal_comparisons"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S9",
+      "title": "Evidence Gap 9",
+      "summary": "Evidence status: skipped_dependency.",
+      "key_points": [
+        "Best relevance score: 0.0"
+      ],
+      "related_question_ids": [
+        "T14_prepare_short_evidence_linked_summary"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S10",
+      "title": "Evidence Gap 10",
+      "summary": "Report-level evidence remained limited for this task.",
+      "key_points": [
+        "Report-level evidence remained limited for this task."
+      ],
+      "related_question_ids": [
+        "T1_discover_reports"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    }
+  ],
+  "claim_audit": [
+    {
+      "claim_id": "claim-T1.1_run_corrected_query-1",
+      "section_id": "S1",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1.2_fetch_full_metadata-1",
+      "section_id": "S2",
+      "claim_text": "Findings for T1.2_fetch_full_metadata remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1.3_terms_review-1",
+      "section_id": "S3",
+      "claim_text": "Findings for T1.3_terms_review remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1.4_manual_verification-1",
+      "section_id": "S4",
+      "claim_text": "Findings for T1.4_manual_verification remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T10_map_recommendation_implementation_status-1",
+      "section_id": "S5",
+      "claim_text": "Findings for T10_map_recommendation_implementation_status remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T11_build_issue_taxonomy_and_cluster-1",
+      "section_id": "S6",
+      "claim_text": "Findings for T11_build_issue_taxonomy_and_cluster remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T12_assess_financial_impact_consistency-1",
+      "section_id": "S7",
+      "claim_text": "Findings for T12_assess_financial_impact_consistency remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T13_compute_interstate_and_temporal_comparisons-1",
+      "section_id": "S8",
+      "claim_text": "Findings for T13_compute_interstate_and_temporal_comparisons remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T14_prepare_short_evidence_linked_summary-1",
+      "section_id": "S9",
+      "claim_text": "Findings for T14_prepare_short_evidence_linked_summary remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_discover_reports-1",
+      "section_id": "S10",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_extract_report_metadata-1",
+      "section_id": null,
+      "claim_text": "Findings for T2_extract_report_metadata remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T3_extract_findings-1",
+      "section_id": null,
+      "claim_text": "Findings for T3_extract_findings remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T4_aggregate_trends_and_geography-1",
+      "section_id": null,
+      "claim_text": "Findings for T4_aggregate_trends_and_geography remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T5_select_citation_candidates-1",
+      "section_id": null,
+      "claim_text": "Findings for T5_select_citation_candidates remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T6_summarize_observations_and_link_evidence-1",
+      "section_id": null,
+      "claim_text": "Findings for T6_summarize_observations_and_link_evidence remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T7_expand_source_discovery-1",
+      "section_id": null,
+      "claim_text": "Findings for T7_expand_source_discovery remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T8_download_and_archive_pdfs-1",
+      "section_id": null,
+      "claim_text": "Findings for T8_download_and_archive_pdfs remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T9_nlp_extract_structured_findings-1",
+      "section_id": null,
+      "claim_text": "Findings for T9_nlp_extract_structured_findings remained limited.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    }
+  ],
+  "grounding_warnings": [],
+  "grounding_stats": {
+    "distinct_report_count": 0,
+    "citation_count": 0,
+    "grounding_ratio": 0.0
+  },
+  "task_diagnostics": [
+    {
+      "question_id": "T1.1_run_corrected_query",
+      "task_kind": "discovery",
+      "status": "skipped_time",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "time",
+      "error_class": "sql_shape",
+      "error_message": "(psycopg2.errors.SyntaxError) syntax error at or near \"%\"\nLINE 1: ..._status = 'active' AND r.publication_date >= CAST(%(start_da...\n                                                             ^\n\n[SQL: SELECT r.id AS report_id, r.publication_date, r.report_title, r.state, r.audit_organization, r.audit_scope, r.original_report_source_url FROM reports AS r WHERE r.hidden = FALSE AND r.lifecycle_status = 'active' AND r.publication_date >= CAST(%%(start_date)s AS DATE) AND r.publication_date <= CAST(%%(end_date)s AS DATE) AND (((LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_3)s) AND (LOWER(COALESCE(r.report_title, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(support_1)s))) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    },
+    {
+      "question_id": "T1.2_fetch_full_metadata",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1.3_terms_review",
+      "task_kind": "discovery",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1.4_manual_verification",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T10_map_recommendation_implementation_status",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T11_build_issue_taxonomy_and_cluster",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T12_assess_financial_impact_consistency",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T13_compute_interstate_and_temporal_comparisons",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T14_prepare_short_evidence_linked_summary",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_discover_reports",
+      "task_kind": "discovery",
+      "status": "skipped_time",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "time",
+      "error_class": "sql_shape",
+      "error_message": "(psycopg2.errors.SyntaxError) syntax error at or near \"%\"\nLINE 1: ..._status = 'active' AND r.publication_date >= CAST(%(start_da...\n                                                             ^\n\n[SQL: SELECT r.id AS report_id, r.publication_date, r.report_title, r.state, r.audit_organization, r.audit_scope, r.original_report_source_url FROM reports AS r WHERE r.hidden = FALSE AND r.lifecycle_status = 'active' AND r.publication_date >= CAST(%%(start_date)s AS DATE) AND r.publication_date <= CAST(%%(end_date)s AS DATE) AND (((LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_1)s OR LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_2)s OR LOWER(COALESCE(r.report_title, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(anchor_3)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(anchor_3)s) AND (LOWER(COALESCE(r.report_title, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.llm_insight, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.audit_scope, '')) LIKE %%(support_1)s OR LOWER(COALESCE(r.potential_objective_summary, '')) LIKE %%(support_1)s))) ORDER BY r.publication_date DESC NULLS LAST, r.id DESC LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    },
+    {
+      "question_id": "T2_extract_report_metadata",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T3_extract_findings",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T4_aggregate_trends_and_geography",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T5_select_citation_candidates",
+      "task_kind": "citation",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T6_summarize_observations_and_link_evidence",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T7_expand_source_discovery",
+      "task_kind": "discovery",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T8_download_and_archive_pdfs",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T9_nlp_extract_structured_findings",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    }
+  ]
+}

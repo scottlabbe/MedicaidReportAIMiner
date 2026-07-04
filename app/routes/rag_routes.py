@@ -9,6 +9,7 @@ from models import (
     ChatFeedback, RAGConfig
 )
 from sqlalchemy import text
+from utils.report_visibility import active_report_filter
 
 rag_bp = Blueprint('rag', __name__)
 
@@ -113,7 +114,9 @@ def rag_batch_upload():
 def rag_test():
     """RAG testing interface"""
     # Get statistics
-    total_reports_with_chunks = db.session.query(Chunk.report_pk).distinct().count()
+    total_reports_with_chunks = db.session.query(Chunk.report_pk).join(
+        Report, Chunk.report_pk == Report.id
+    ).filter(active_report_filter(Report)).distinct().count()
     total_chunks = Chunk.query.count()
     total_blocks = Block.query.count()
     
@@ -122,6 +125,8 @@ def rag_test():
     reports_with_chunks = db.session.query(Chunk.report_pk).distinct().subquery()
     recent_reports = db.session.query(Report).filter(
         Report.id.in_(db.session.query(reports_with_chunks.c.report_pk))
+    ).filter(
+        active_report_filter(Report)
     ).order_by(Report.id.desc()).limit(5).all()
     
     return render_template('rag_test.html',
@@ -163,6 +168,8 @@ def rag_search():
             FROM chunks c
             JOIN reports r ON c.report_pk = r.id
             WHERE c.embedding IS NOT NULL
+              AND r.hidden = false
+              AND r.lifecycle_status = 'active'
               AND (c.embedding <=> CAST(:query_vec AS vector)) < :max_distance
             ORDER BY c.embedding <=> CAST(:query_vec AS vector)
             LIMIT :limit
@@ -208,6 +215,9 @@ def rag_stats():
                 AVG(LENGTH(text)) as avg_chunk_length,
                 COUNT(*) FILTER (WHERE embedding IS NULL) as missing_embeddings
             FROM chunks
+            JOIN reports r ON chunks.report_pk = r.id
+            WHERE r.hidden = false
+              AND r.lifecycle_status = 'active'
         """)).fetchone()
         
         recent_reports = db.session.execute(text("""
@@ -215,6 +225,8 @@ def rag_stats():
             FROM reports r
             JOIN chunks c ON r.id = c.report_pk
             WHERE c.embedding IS NOT NULL
+              AND r.hidden = false
+              AND r.lifecycle_status = 'active'
             GROUP BY r.id, r.report_title
             ORDER BY r.id DESC
             LIMIT 5

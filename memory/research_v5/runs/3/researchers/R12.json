@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T2_run_smoke_test",
+    "hypothesis": "A small targeted run will confirm the corrected SQL and verify that page/section anchors, amounts, and severities are populated before scaling to the full set.",
+    "question": "Run a smoke test of the corrected query for 3\u20135 known report IDs (recent ones) to confirm findings, page/section mapping, and amount extraction are returned correctly.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

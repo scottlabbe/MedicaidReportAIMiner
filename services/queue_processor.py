@@ -9,6 +9,7 @@ from models import ScrapingQueue, Report, DuplicateCheck
 from app import db, app
 from utils.pdf_utils import extract_text_from_pdf_memory, get_file_hash_memory
 from utils.ai_extraction import extract_data_with_ai
+from utils.source_identity import assign_entity_source_uids
 
 logger = logging.getLogger(__name__)
 
@@ -246,26 +247,41 @@ class QueueProcessor:
             # Add extracted entities
             from models import Finding, Recommendation, Objective, Keyword, AIProcessingLog
             
-            # Add findings
-            for finding_text in report_data.findings:
+            finding_source_uids = assign_entity_source_uids(
+                report.source_uid, "finding", report_data.findings
+            )
+            for finding_text, source_uid in zip(
+                report_data.findings, finding_source_uids
+            ):
                 finding = Finding(
                     report_id=report.id,
+                    source_uid=source_uid,
                     finding_text=finding_text
                 )
                 db.session.add(finding)
             
-            # Add recommendations
-            for rec_text in report_data.recommendations:
+            recommendation_source_uids = assign_entity_source_uids(
+                report.source_uid, "recommendation", report_data.recommendations
+            )
+            for rec_text, source_uid in zip(
+                report_data.recommendations, recommendation_source_uids
+            ):
                 recommendation = Recommendation(
                     report_id=report.id,
+                    source_uid=source_uid,
                     recommendation_text=rec_text
                 )
                 db.session.add(recommendation)
             
-            # Add objectives
-            for obj_text in report_data.objectives:
+            objective_source_uids = assign_entity_source_uids(
+                report.source_uid, "objective", report_data.objectives
+            )
+            for obj_text, source_uid in zip(
+                report_data.objectives, objective_source_uids
+            ):
                 objective = Objective(
                     report_id=report.id,
+                    source_uid=source_uid,
                     objective_text=obj_text
                 )
                 db.session.add(objective)

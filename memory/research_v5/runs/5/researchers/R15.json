@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T6_summarize_observations_and_link_evidence",
+    "hypothesis": "Synthesize extracted evidence and selected citations into a compact, evidence-linked summary the user can act on or include in reports/presentations.",
+    "question": "Draft a concise summary (3-6 key observations) about Medicaid managed-care audits in the date range, each observation linked to specific report_ids and relevant finding snippets or metrics.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T4_aggregate_trends_and_geography:skipped_dependency, T5_select_citation_candidates:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T4_aggregate_trends_and_geography:skipped_dependency, T5_select_citation_candidates:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

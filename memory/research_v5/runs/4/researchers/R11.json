@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T1_fetch_pdfs_02",
+    "hypothesis": "Primary documents are required to confirm the audit scope and to cite findings accurately.",
+    "question": "Download or fetch authoritative URLs and PDFs for each candidate report identified in the metadata extraction.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1_extract_metadata_01:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1_extract_metadata_01:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

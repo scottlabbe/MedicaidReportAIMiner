@@ -1,0 +1,254 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-12 d-flex justify-content-between align-items-center">
+        <h1 class="mb-0"><i class="fas fa-triangle-exclamation me-2"></i>Severity Review</h1>
+        <a href="{{ url_for('report.reports') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-folder-open me-1"></i>Back to Reports
+        </a>
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-body">
+                <div class="text-muted">Scored Findings</div>
+                <div class="fs-4">{{ total_scored }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-warning">
+            <div class="card-body">
+                <div class="text-muted">Needs Review</div>
+                <div class="fs-4">{{ needs_review_count }}</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-danger">
+            <div class="card-body">
+                <div class="text-muted">Low Confidence (&lt;0.75)</div>
+                <div class="fs-4">{{ low_confidence_count }}</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header bg-primary">Filters</div>
+    <div class="card-body">
+        <form method="GET" class="row g-2">
+            <div class="col-md-2">
+                <label class="form-label">Needs Review</label>
+                <select class="form-select" name="needs_review">
+                    <option value="all" {% if filters.needs_review == 'all' %}selected{% endif %}>All</option>
+                    <option value="yes" {% if filters.needs_review == 'yes' %}selected{% endif %}>Yes</option>
+                    <option value="no" {% if filters.needs_review == 'no' %}selected{% endif %}>No</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Report Visibility</label>
+                <select class="form-select" name="report_visibility">
+                    <option value="active" {% if filters.report_visibility == 'active' %}selected{% endif %}>Active only</option>
+                    <option value="hidden" {% if filters.report_visibility == 'hidden' %}selected{% endif %}>Hidden only</option>
+                    <option value="all" {% if filters.report_visibility == 'all' %}selected{% endif %}>All</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Max Confidence</label>
+                <input type="number" class="form-control" name="max_confidence" min="0" max="1" step="0.01" value="{{ filters.max_confidence }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Min Score</label>
+                <input type="number" class="form-control" name="min_score" min="0" max="10" step="1" value="{{ filters.min_score }}">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">State</label>
+                <input type="text" class="form-control" name="state" maxlength="2" value="{{ filters.state }}">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">Report ID</label>
+                <input type="number" class="form-control" name="report_id" min="1" value="{{ filters.report_id }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Sort</label>
+                <select class="form-select" name="sort_by">
+                    <option value="triage" {% if filters.sort_by == 'triage' %}selected{% endif %}>Triage</option>
+                    <option value="confidence_asc" {% if filters.sort_by == 'confidence_asc' %}selected{% endif %}>Confidence ASC</option>
+                    <option value="score_desc" {% if filters.sort_by == 'score_desc' %}selected{% endif %}>Score DESC</option>
+                </select>
+            </div>
+            <div class="col-md-9">
+                <label class="form-label">Search Text</label>
+                <input type="text" class="form-control" name="search" value="{{ filters.search }}" placeholder="Finding text, reason, title, organization">
+            </div>
+            <div class="col-md-1">
+                <label class="form-label">Rows</label>
+                <input type="number" class="form-control" name="per_page" min="10" max="200" step="10" value="{{ filters.per_page }}">
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter me-1"></i>Apply
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-dark d-flex justify-content-between">
+        <span>Results</span>
+        <span class="badge bg-secondary">{{ pagination.total }} findings</span>
+    </div>
+    <div class="card-body">
+        {% if rows %}
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Report</th>
+                        <th>Finding</th>
+                        <th>Severity</th>
+                        <th>Confidence</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in rows %}
+                    {% set finding = item.finding %}
+                    {% set report = item.report %}
+                    <tr>
+                        <td>{{ finding.id }}</td>
+                        <td>
+                            <a href="{{ url_for('report.report_detail', report_id=report.id) }}">#{{ report.id }}</a><br>
+                            <small>{{ report.report_title }}</small>
+                            <div class="mt-1">
+                                {% if report.hidden or report.lifecycle_status == 'excluded' %}
+                                <span class="badge bg-secondary">Excluded/Hidden</span>
+                                {% else %}
+                                <span class="badge bg-primary">Active</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td style="min-width: 320px;">
+                            <div>{{ finding.finding_text[:300] }}{% if finding.finding_text|length > 300 %}...{% endif %}</div>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ finding.severity_score }}</span>
+                            <div><small>{{ finding.severity_label }}</small></div>
+                        </td>
+                        <td>
+                            {% if finding.severity_confidence is not none %}
+                            {% set conf = finding.severity_confidence %}
+                            <span class="badge {% if conf < 0.75 %}bg-danger{% elif conf < 0.9 %}bg-warning text-dark{% else %}bg-success{% endif %}">
+                                {{ '%.2f'|format(conf) }}
+                            </span>
+                            {% else %}
+                            <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td style="min-width: 320px;">
+                            {{ finding.severity_reason or 'N/A' }}
+                        </td>
+                        <td>
+                            {% if finding.severity_needs_review %}
+                            <span class="badge bg-warning text-dark">Needs Review</span>
+                            {% else %}
+                            <span class="badge bg-success">Reviewed</span>
+                            {% endif %}
+                            <div><small>{{ finding.severity_method or 'N/A' }}</small></div>
+                        </td>
+                        <td style="min-width: 260px;">
+                            <form method="POST" action="{{ url_for('report.severity_approve_finding', finding_id=finding.id) }}" class="d-inline">
+                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                <button class="btn btn-sm btn-outline-success mb-1" type="submit">Approve</button>
+                            </form>
+                            <form method="POST" action="{{ url_for('report.severity_flag_finding', finding_id=finding.id) }}" class="d-inline">
+                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                <button class="btn btn-sm btn-outline-warning mb-1" type="submit">Needs Review</button>
+                            </form>
+                            <button class="btn btn-sm btn-outline-secondary mb-1" type="button" data-bs-toggle="collapse" data-bs-target="#edit-{{ finding.id }}">
+                                Edit
+                            </button>
+                        </td>
+                    </tr>
+                    <tr class="collapse" id="edit-{{ finding.id }}">
+                        <td colspan="8">
+                            <form method="POST" action="{{ url_for('report.severity_update_finding', finding_id=finding.id) }}" class="row g-2">
+                                <input type="hidden" name="next" value="{{ request.full_path }}">
+                                <div class="col-md-2">
+                                    <label class="form-label">Score</label>
+                                    <input type="number" class="form-control" name="severity_score" min="0" max="10" value="{{ finding.severity_score or 0 }}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Label</label>
+                                    <select class="form-select" name="severity_label" required>
+                                        {% for label in severity_labels %}
+                                        <option value="{{ label }}" {% if finding.severity_label == label %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Confidence</label>
+                                    <input type="number" class="form-control" name="severity_confidence" min="0" max="1" step="0.01" value="{{ finding.severity_confidence if finding.severity_confidence is not none else 0.0 }}" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Reason</label>
+                                    <input type="text" class="form-control" name="severity_reason" value="{{ finding.severity_reason or '' }}" required>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="keep_flagged" id="keep-{{ finding.id }}" {% if finding.severity_needs_review %}checked{% endif %}>
+                                        <label class="form-check-label" for="keep-{{ finding.id }}">Flag</label>
+                                    </div>
+                                </div>
+                                <div class="col-md-1 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary w-100">Save</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <nav aria-label="Severity pagination">
+            <ul class="pagination justify-content-center">
+                {% if pagination.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=pagination.prev_num, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">Previous</a></li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                {% endif %}
+
+                {% for p in pagination.iter_pages(left_edge=2, right_edge=2, left_current=1, right_current=2) %}
+                    {% if p %}
+                        {% if p == pagination.page %}
+                        <li class="page-item active"><span class="page-link">{{ p }}</span></li>
+                        {% else %}
+                        <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=p, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">{{ p }}</a></li>
+                        {% endif %}
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if pagination.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=pagination.next_num, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">Next</a></li>
+                {% else %}
+                <li class="page-item disabled"><span class="page-link">Next</span></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% else %}
+        <div class="alert alert-info mb-0">No findings matched the selected filters.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

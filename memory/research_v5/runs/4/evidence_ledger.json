@@ -1,0 +1,386 @@
+{
+  "citations": [
+    {
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-17",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "report_id": 17,
+      "report_title": "Medicaid CMS Oversight and Guidance Could Improve Recovery Audit Contractor Program",
+      "audit_organization": "United States Government Accountability Office",
+      "state": "US",
+      "publication_date": "2023-06-28",
+      "original_report_source_url": "https://www.gao.gov/assets/gao-23-106025.pdf"
+    },
+    {
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-18",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "report_id": 18,
+      "report_title": "Oregon Medicaid Managed Care Medical Loss Ratio Audit",
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "state": "US",
+      "publication_date": "2023-03-01",
+      "original_report_source_url": "https://www.cms.gov/files/document/oregon-medicaid-managed-care-medical-loss-ratio-report.pdf"
+    },
+    {
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-114",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "report_id": 114,
+      "report_title": "An Audit Report on the Health and Human Services Commission's Medicaid Managed Care Rate-Setting Process",
+      "audit_organization": "Texas State Auditor's Office",
+      "state": "TX",
+      "publication_date": "2022-10-01",
+      "original_report_source_url": "https://sao.texas.gov/Reports/Main/23-005.pdf"
+    },
+    {
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-40",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "report_id": 40,
+      "report_title": "Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States",
+      "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+      "state": "US",
+      "publication_date": "2022-09-01",
+      "original_report_source_url": "https://oig.hhs.gov/oas/reports/region5/52000025.pdf"
+    },
+    {
+      "citation_id": "c-qT1_discover_reports-118",
+      "question_id": "T1_discover_reports",
+      "report_id": 118,
+      "report_title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+    },
+    {
+      "citation_id": "c-qT1_discover_reports-119",
+      "question_id": "T1_discover_reports",
+      "report_id": 119,
+      "report_title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+      "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+    },
+    {
+      "citation_id": "c-qT1_discover_reports-123",
+      "question_id": "T1_discover_reports",
+      "report_id": 123,
+      "report_title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2025-10-22",
+      "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+    },
+    {
+      "citation_id": "c-qT1_discover_reports-125",
+      "question_id": "T1_discover_reports",
+      "report_id": 125,
+      "report_title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+      "audit_organization": "Office of the Legislative Auditor General",
+      "state": "UT",
+      "publication_date": "2025-09-25",
+      "original_report_source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+    },
+    {
+      "citation_id": "c-qT2_extract_report_metadata-91",
+      "question_id": "T2_extract_report_metadata",
+      "report_id": 91,
+      "report_title": "Without Federal Action, States Will Continue to Pay Millions of Dollars in Duplicate Medicaid Payments",
+      "audit_organization": "Oregon Secretary of State Audits Division",
+      "state": "OR",
+      "publication_date": "2024-10-18",
+      "original_report_source_url": "https://sos.oregon.gov/audits/Documents/2024-29.pdf"
+    },
+    {
+      "citation_id": "c-qT2_extract_report_metadata-83",
+      "question_id": "T2_extract_report_metadata",
+      "report_id": 83,
+      "report_title": "Maryland Department Of Health Pharmacy Services Audit Report",
+      "audit_organization": "Office of Legislative Audits, Maryland General Assembly",
+      "state": "MD",
+      "publication_date": "2024-08-09",
+      "original_report_source_url": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/PharmacySvcs24.pdf"
+    },
+    {
+      "citation_id": "c-qT2_extract_report_metadata-59",
+      "question_id": "T2_extract_report_metadata",
+      "report_id": 59,
+      "report_title": "Oversight Of Medicaid Quality Care",
+      "audit_organization": "Louisiana Legislative Auditor",
+      "state": "LA",
+      "publication_date": "2024-05-23",
+      "original_report_source_url": "https://app.lla.state.la.us/PublicReports.nsf/0/AFEC03DFF9D72B0386258B25007287DB/$FILE/00004968.pdf"
+    },
+    {
+      "citation_id": "c-qT2_extract_report_metadata-99",
+      "question_id": "T2_extract_report_metadata",
+      "report_id": 99,
+      "report_title": "California Improperly Claimed $52.7 Million in Federal Medicaid Reimbursement for Capitation Payments Made on Behalf of Noncitizens With Unsatisfactory Immigration Status",
+      "audit_organization": "Office of Inspector General, Department of Health and Human Services",
+      "state": "US",
+      "publication_date": "2024-05-01",
+      "original_report_source_url": "https://oig.hhs.gov/reports/all/2024/california-improperly-claimed-527-million-in-federal-medicaid-reimbursement-for-capitation-payments-made-on-behalf-of-noncitizens-with-unsatisfactory-immigration-status/"
+    },
+    {
+      "citation_id": "c-qT3_extract_findings_and_financials-8",
+      "question_id": "T3_extract_findings_and_financials",
+      "report_id": 8,
+      "report_title": "An Audit Report on Cook Children\u2019s Health Plan, a Managed Care Organization",
+      "audit_organization": "Texas State Auditor\u2019s Office",
+      "state": "TX",
+      "publication_date": "2022-07-01",
+      "original_report_source_url": "https://sao.texas.gov/Reports/Main/22-036.pdf"
+    },
+    {
+      "citation_id": "c-qT3_extract_findings_and_financials-76",
+      "question_id": "T3_extract_findings_and_financials",
+      "report_id": 76,
+      "report_title": "Office Of Medicaid (MassHealth)\u2014Massachusetts Delivery System Reform Incentive Payment Program",
+      "audit_organization": "Office of the State Auditor (Massachusetts)",
+      "state": "MA",
+      "publication_date": "2022-06-29",
+      "original_report_source_url": "https://www.mass.gov/doc/office-of-medicaid-masshealth-massachusetts-delivery-system-reform-incentive-payment-program-2022/download"
+    },
+    {
+      "citation_id": "c-qT3_extract_findings_and_financials-109",
+      "question_id": "T3_extract_findings_and_financials",
+      "report_id": 109,
+      "report_title": "Medicaid Non-Emergency Medical Transportation Services",
+      "audit_organization": "Michigan Office of the Auditor General",
+      "state": "MI",
+      "publication_date": "2022-03-16",
+      "original_report_source_url": "https://audgen.michigan.gov/wp-content/uploads/2022/03/r391071520-2859.pdf"
+    }
+  ],
+  "quotes": [
+    {
+      "quote_id": "q-1",
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-40",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "text": "All 47 States reviewed made capitation payments on behalf of Medicaid beneficiaries who were concurrently enrolled in two States.",
+      "location_hint": "source=report;report_id=40"
+    },
+    {
+      "quote_id": "q-2",
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-40",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "text": "In August 2019, 208,254 concurrently enrolled beneficiaries; in August 2020, 327,497.",
+      "location_hint": "source=report;report_id=40"
+    },
+    {
+      "quote_id": "q-3",
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-40",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "text": "Medicaid program incurred costs of approximately $72.9 million in August 2019 and $117.1 million in August 2020 for capitation payments associated with beneficiaries in one of the two concurrently enrolled States.",
+      "location_hint": "source=report;report_id=40"
+    },
+    {
+      "quote_id": "q-4",
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-40",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "text": "CMS does not actively monitor beneficiaries\u2019 concurrent Medicaid managed care enrollments and does not provide States with national enrollment data to identify concurrent enrollments.",
+      "location_hint": "source=report;report_id=40"
+    },
+    {
+      "quote_id": "q-5",
+      "citation_id": "c-qT102_standardize_severity_and_tag_findings-40",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "text": "Two States often made capitation payments for the same Medicaid beneficiary because they did not have full access to data needed to identify concurrent enrollment in another State.",
+      "location_hint": "source=report;report_id=40"
+    },
+    {
+      "quote_id": "q-6",
+      "citation_id": "c-qT1_discover_reports-118",
+      "question_id": "T1_discover_reports",
+      "text": "Reviewed 409,862 net Medicaid capitation payments of $50 or more totaling $408,465,511 ($263,335,398 Federal share) made during the audit period to MCOs in 35 States, Puerto Rico, and Washington, DC, on behalf of deceased enrollees whose...",
+      "location_hint": "source=report;report_id=118"
+    }
+  ],
+  "claim_support": [
+    {
+      "claim_id": "claim-T100_extract_responses_and_recoveries-1",
+      "question_id": "T100_extract_responses_and_recoveries",
+      "claim_text": "Findings for T100_extract_responses_and_recoveries remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T101_map_recommendation_status-1",
+      "question_id": "T101_map_recommendation_status",
+      "claim_text": "Findings for T101_map_recommendation_status remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T102_standardize_severity_and_tag_findings-1",
+      "question_id": "T102_standardize_severity_and_tag_findings",
+      "claim_text": "Relevant report evidence includes 'Medicaid CMS Oversight and Guidance Could Improve Recovery Audit Contractor Program' (report_id=17).",
+      "citation_ids": [
+        "c-qT102_standardize_severity_and_tag_findings-17",
+        "c-qT102_standardize_severity_and_tag_findings-18",
+        "c-qT102_standardize_severity_and_tag_findings-114",
+        "c-qT102_standardize_severity_and_tag_findings-40"
+      ],
+      "quote_ids": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4",
+        "q-5"
+      ]
+    },
+    {
+      "claim_id": "claim-T103_extract_audit_methods_and_sampling-1",
+      "question_id": "T103_extract_audit_methods_and_sampling",
+      "claim_text": "Findings for T103_extract_audit_methods_and_sampling remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T104_detect_cross-report_overlap_and_repeat_findings-1",
+      "question_id": "T104_detect_cross-report_overlap_and_repeat_findings",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T105_extract_program_types_and_service_lines-1",
+      "question_id": "T105_extract_program_types_and_service_lines",
+      "claim_text": "Findings for T105_extract_program_types_and_service_lines remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T106_calculate_aggregate_materiality_and_thresholds-1",
+      "question_id": "T106_calculate_aggregate_materiality_and_thresholds",
+      "claim_text": "Findings for T106_calculate_aggregate_materiality_and_thresholds remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T107_compile_prioritized_observations_and_citations-1",
+      "question_id": "T107_compile_prioritized_observations_and_citations",
+      "claim_text": "Findings for T107_compile_prioritized_observations_and_citations remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_discover_reports-1",
+      "question_id": "T1_discover_reports",
+      "claim_text": "Relevant report evidence includes 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118).",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-6"
+      ]
+    },
+    {
+      "claim_id": "claim-T1_extract_metadata_01-1",
+      "question_id": "T1_extract_metadata_01",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_fetch_pdfs_02-1",
+      "question_id": "T1_fetch_pdfs_02",
+      "claim_text": "Findings for T1_fetch_pdfs_02 remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_finalize_list_04-1",
+      "question_id": "T1_finalize_list_04",
+      "claim_text": "Findings for T1_finalize_list_04 remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_validate_scope_03-1",
+      "question_id": "T1_validate_scope_03",
+      "claim_text": "Findings for T1_validate_scope_03 remained limited.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T2_extract_report_metadata-1",
+      "question_id": "T2_extract_report_metadata",
+      "claim_text": "Relevant report evidence includes 'Without Federal Action, States Will Continue to Pay Millions of Dollars in Duplicate Medicaid Payments' (report_id=91).",
+      "citation_ids": [
+        "c-qT2_extract_report_metadata-91",
+        "c-qT2_extract_report_metadata-83",
+        "c-qT2_extract_report_metadata-59",
+        "c-qT2_extract_report_metadata-99"
+      ],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T3_extract_findings_and_financials-1",
+      "question_id": "T3_extract_findings_and_financials",
+      "claim_text": "Relevant report evidence includes 'Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States' (report_id=40).",
+      "citation_ids": [
+        "c-qT102_standardize_severity_and_tag_findings-40",
+        "c-qT3_extract_findings_and_financials-8",
+        "c-qT3_extract_findings_and_financials-76",
+        "c-qT3_extract_findings_and_financials-109"
+      ],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T4_trend_and_recency_analysis-1",
+      "question_id": "T4_trend_and_recency_analysis",
+      "claim_text": "Report-level evidence remained limited for this task.",
+      "citation_ids": [],
+      "quote_ids": []
+    }
+  ],
+  "claim_audit": [
+    {
+      "claim_id": "C1",
+      "section_id": "S2",
+      "claim_text": "Concurrent enrollment across States produced substantial duplicate capitation payments, costing Medicaid tens of millions in the snapshots reviewed.",
+      "citation_ids": [
+        "c-qT102_standardize_severity_and_tag_findings-40"
+      ],
+      "quote_ids": [
+        "q-2",
+        "q-3"
+      ],
+      "supported": true,
+      "support_score": 0.8,
+      "rationale": "OIG report (Report ID 40) provides numeric snapshots (Aug 2019 and Aug 2020) and associated capitation cost estimates that support the claim."
+    },
+    {
+      "claim_id": "C2",
+      "section_id": "S2",
+      "claim_text": "States made millions in capitation payments on behalf of deceased enrollees during the audit period.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118"
+      ],
+      "quote_ids": [
+        "q-6"
+      ],
+      "supported": true,
+      "support_score": 0.85,
+      "rationale": "OIG audit (Report ID 118) reviewed 409,862 net payments totaling approximately $408.5M, which supports the assertion of multi-million dollar improper payments."
+    },
+    {
+      "claim_id": "C3",
+      "section_id": "S3",
+      "claim_text": "Federal oversight shortcomings (lack of CMS active monitoring and absence of national enrollment data sharing) impede detection of duplicate payments.",
+      "citation_ids": [
+        "c-qT102_standardize_severity_and_tag_findings-40",
+        "c-qT102_standardize_severity_and_tag_findings-17"
+      ],
+      "quote_ids": [
+        "q-4"
+      ],
+      "supported": true,
+      "support_score": 0.7,
+      "rationale": "Quotes from the OIG report explicitly state CMS did not actively monitor concurrent enrollments or provide national enrollment data; GAO identified program oversight improvements for the RAC program."
+    }
+  ]
+}

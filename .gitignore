@@ -171,6 +171,8 @@ logs/
 
 # Development artifacts
 attached_assets/
+.secrets/
+exports/
 
 # IDE and editor files
 *.swp

@@ -1,0 +1,101 @@
+{
+  "intent": "Create a topic-agnostic research task graph to find, extract, analyze, and cite managed care Medicaid audit reports published between 2022-03-05 and 2026-03-05, maximizing coverage across trend, source, findings, severity, financial, recency, and geography.",
+  "tasks": [
+    {
+      "task_id": "T1_discover_reports",
+      "parent_task_id": null,
+      "depends_on": [],
+      "task_kind": "discovery",
+      "status": "completed",
+      "priority": 1,
+      "question": "Which reports in the corpus are managed-care Medicaid audits published between 2022-03-05 and 2026-03-05 (inclusive)?",
+      "rationale": "Baseline discovery is needed to define the report universe before extraction or analysis.",
+      "coverage_dimension": "source",
+      "sql_hypothesis": "SELECT id FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (report_title ILIKE '%managed care%' OR audit_scope ILIKE '%managed care%' OR report_title ILIKE '%Medicaid managed%' OR audit_organization ILIKE '%managed care%');"
+    },
+    {
+      "task_id": "T2_extract_report_metadata",
+      "parent_task_id": "T1_discover_reports",
+      "depends_on": [
+        "T1_discover_reports"
+      ],
+      "task_kind": "extraction",
+      "status": "completed",
+      "priority": 1,
+      "question": "For each identified report, extract structured metadata: report_id, report_title, state, publication_date, audit_period_start/end, audit_organization, pages, original_report_source_url, and total_financial_impact (if present).",
+      "rationale": "Structured metadata enables aggregation by time, geography, and source and supports citation linking to reports.",
+      "coverage_dimension": "general",
+      "sql_hypothesis": "SELECT id AS report_id, report_title, state, publication_date, audit_period_start_date, audit_period_end_date, audit_organization, pages, original_report_source_url, total_financial_impact FROM reports WHERE id IN (/* ids from T1 */);"
+    },
+    {
+      "task_id": "T3_extract_findings_and_financials",
+      "parent_task_id": "T1_discover_reports",
+      "depends_on": [
+        "T1_discover_reports"
+      ],
+      "task_kind": "extraction",
+      "status": "completed",
+      "priority": 1,
+      "question": "From each identified report, extract all individual findings and related fields: finding_text, severity_label, severity_score, financial_impact (extracted_amount_cents/financial_impact), and linked recommendation ids.",
+      "rationale": "Detailed findings and per-finding financial amounts are required to assess severity, aggregate financial exposure, and support prioritized citations.",
+      "coverage_dimension": "findings",
+      "sql_hypothesis": "SELECT f.id AS finding_id, f.report_id, f.finding_text, f.severity_label, f.severity_score, f.financial_impact, f.extracted_amount_cents FROM findings f WHERE f.report_id IN (/* ids from T1 */);"
+    },
+    {
+      "task_id": "T4_trend_and_recency_analysis",
+      "parent_task_id": null,
+      "depends_on": [
+        "T2_extract_report_metadata",
+        "T3_extract_findings_and_financials"
+      ],
+      "task_kind": "analysis",
+      "status": "skipped_time",
+      "priority": 2,
+      "question": "What are the temporal trends from Mar 5, 2022 through Mar 5, 2026: counts of managed-care Medicaid audits per year, aggregate financial impacts over time, changes in distribution of severity labels, and emergent topic trends in finding_text across the period?",
+      "rationale": "Trend and recency analysis identify whether issues are increasing or decreasing, and highlight time-based shifts in financial exposure and severity.",
+      "coverage_dimension": "trend",
+      "sql_hypothesis": "SELECT publication_year, COUNT(*) AS report_count, SUM(total_financial_impact) AS total_financial_impact FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND id IN (/* ids from T1 */) GROUP BY publication_year ORDER BY publication_year;"
+    },
+    {
+      "task_id": "T5_geography_and_source_breakdown",
+      "parent_task_id": null,
+      "depends_on": [
+        "T2_extract_report_metadata"
+      ],
+      "task_kind": "analysis",
+      "status": "pending",
+      "priority": 2,
+      "question": "How are the identified reports distributed by state and by audit organization (and optionally by program types), and which states or audit organizations account for the largest counts and financial impacts?",
+      "rationale": "Geographic and source breakdowns reveal regional concentrations of problems and the primary audit producers for managed-care findings.",
+      "coverage_dimension": "geography",
+      "sql_hypothesis": "SELECT state, audit_organization, COUNT(*) AS report_count, SUM(total_financial_impact) AS total_financial_impact FROM reports WHERE id IN (/* ids from T1 */) GROUP BY state, audit_organization ORDER BY total_financial_impact DESC NULLS LAST;"
+    },
+    {
+      "task_id": "T6_compile_observations_and_citations",
+      "parent_task_id": null,
+      "depends_on": [
+        "T2_extract_report_metadata",
+        "T3_extract_findings_and_financials",
+        "T4_trend_and_recency_analysis",
+        "T5_geography_and_source_breakdown"
+      ],
+      "task_kind": "citation",
+      "status": "pending",
+      "priority": 1,
+      "question": "Produce a concise set of observations (summary) about managed-care Medicaid audits across the date range, prioritized by severity and financial impact, and include explicit report-level citations (report_id, report_title, state, publication_date, and original_report_source_url) for each supporting statement \u2014 aim to provide the top ~10 supporting reports and any additional high-severity/high-dollar findings.",
+      "rationale": "Final deliverable requested by the user: observations with specific report citations to support claims and enable verification.",
+      "coverage_dimension": "findings",
+      "sql_hypothesis": "SELECT r.id AS report_id, r.report_title, r.state, r.publication_date, r.original_report_source_url, r.total_financial_impact FROM reports r JOIN findings f ON r.id = f.report_id WHERE r.id IN (/* ids from T1 */) ORDER BY COALESCE(f.financial_impact, r.total_financial_impact) DESC LIMIT 50;"
+    }
+  ],
+  "stop_reason_candidate": null,
+  "coverage_targets": [
+    "trend",
+    "source",
+    "findings",
+    "severity",
+    "financial",
+    "recency",
+    "geography"
+  ]
+}

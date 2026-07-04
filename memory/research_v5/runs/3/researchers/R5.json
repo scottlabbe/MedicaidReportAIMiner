@@ -1,0 +1,191 @@
+{
+  "question_result": {
+    "question_id": "T1_extract_reports_01_validate_matches",
+    "hypothesis": "Text matching can miss variants; validation ensures relevance and identifies needed query refinements.",
+    "question": "Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.",
+    "status": "adequate_answered",
+    "best_relevance_score": 88.75,
+    "observations": [
+      "Top match for task 'Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "Task matched 6 report(s)."
+    ],
+    "matched_reports": [
+      {
+        "report_id": 118,
+        "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+        "state": "US",
+        "publication_date": "2025-12-01",
+        "relevance_score": 88.75,
+        "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+      },
+      {
+        "report_id": 119,
+        "title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+        "state": "US",
+        "publication_date": "2025-12-01",
+        "relevance_score": 88.75,
+        "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+      },
+      {
+        "report_id": 123,
+        "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+        "state": "NY",
+        "publication_date": "2025-10-22",
+        "relevance_score": 88.75,
+        "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+        "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+      },
+      {
+        "report_id": 125,
+        "title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+        "state": "UT",
+        "publication_date": "2025-09-25",
+        "relevance_score": 88.75,
+        "audit_organization": "Office of the Legislative Auditor General",
+        "original_report_source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+      },
+      {
+        "report_id": 120,
+        "title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+        "state": "KY",
+        "publication_date": "2025-09-17",
+        "relevance_score": 88.75,
+        "audit_organization": "Kentucky Auditor of Public Accounts",
+        "original_report_source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+      },
+      {
+        "report_id": 124,
+        "title": "Medicaid Program: Improper Premium Payments Made on Behalf of Managed Care Members Residing Outside the State",
+        "state": "NY",
+        "publication_date": "2025-09-09",
+        "relevance_score": 88.75,
+        "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+        "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-22s42.pdf"
+      }
+    ],
+    "attempt_ids": [
+      "QA-fc76afea-155d-4e01-9978-1489857b9525"
+    ],
+    "limitations": []
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-fc76afea-155d-4e01-9978-1489857b9525",
+      "question_id": "T1_extract_reports_01_validate_matches",
+      "attempt_index": 1,
+      "query_variant": "WITH candidate_reports AS (SELECT id AS report_id, report_title, audit_scope, publication_date, original_report_source_url, LOWER(COALESCE(report_title, '')) AS title_l, LOWER(COALESCE(audit_scope, '')) AS scope_l FROM reports WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05'), flagged AS (SELECT *, (title_l LIKE '%managed care%' OR title_l LIKE '%medicaid%') AS exact_title, (scope_l LIKE '%managed care%' OR scope_l LIKE '%medicaid%') AS exact_scope, (title_l ~ '(managed[[:space:]]+care|managed[^[:alnum:]]+care|medicaid)') AS regex_title, (scope_l ~ '(managed[[:space:]]+care|managed[^[:alnum:]]+care|medicaid)') AS regex_scope, (REGEXP_MATCH(title_l, '(managed[[:space:]]+care|managed[^[:alnum:]]+care|medicaid)'))[1] AS title_match_text, (REGEXP_MATCH(scope_l, '(managed[[:space:]]+care|managed[^[:alnum:]]+care|medicaid)'))[1] AS scope_match_text FROM candidate_reports) SELECT report_id, report_title, publication_date, audit_scope, exact_title, exact_scope, (regex_title AND NOT exact_title) AS borderline_title, (regex_scope AND NOT exact_scope) AS borderline_scope, COALESCE(title_match_text, scope_match_text) AS match_text_snippet, CASE WHEN exact_title OR exact_scope THEN 'exact' WHEN (regex_title OR regex_scope) THEN 'borderline' ELSE 'none' END AS match_category, original_report_source_url, 'Suggested expansions: \"managed-care\", \"managed_care\", \"managedcare\"; common misspellings (e.g., \"medicAid\", \"medi-caid\"); search full text/sections/blocks or use fuzzy matching' AS suggestions FROM flagged WHERE (exact_title OR exact_scope OR regex_title OR regex_scope) ORDER BY publication_date DESC, report_id LIMIT 500",
+      "relevance_score": 88.75,
+      "matched_reports": [
+        {
+          "report_id": 118,
+          "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+          "state": "US",
+          "publication_date": "2025-12-01",
+          "relevance_score": 88.75,
+          "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+        },
+        {
+          "report_id": 119,
+          "title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+          "state": "US",
+          "publication_date": "2025-12-01",
+          "relevance_score": 88.75,
+          "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+        },
+        {
+          "report_id": 123,
+          "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+          "state": "NY",
+          "publication_date": "2025-10-22",
+          "relevance_score": 88.75,
+          "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+          "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+        },
+        {
+          "report_id": 125,
+          "title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+          "state": "UT",
+          "publication_date": "2025-09-25",
+          "relevance_score": 88.75,
+          "audit_organization": "Office of the Legislative Auditor General",
+          "original_report_source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+        },
+        {
+          "report_id": 120,
+          "title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+          "state": "KY",
+          "publication_date": "2025-09-17",
+          "relevance_score": 88.75,
+          "audit_organization": "Kentucky Auditor of Public Accounts",
+          "original_report_source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+        },
+        {
+          "report_id": 124,
+          "title": "Medicaid Program: Improper Premium Payments Made on Behalf of Managed Care Members Residing Outside the State",
+          "state": "NY",
+          "publication_date": "2025-09-09",
+          "relevance_score": 88.75,
+          "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+          "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-22s42.pdf"
+        }
+      ],
+      "evidence_items": [
+        {
+          "report_id": 118,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Reviewed 409,862 net Medicaid capitation payments of $50 or more totaling $408,465,511 ($263,335,398 Federal share) made during the audit period to MCOs in 35 States, Puerto Rico, and Washington, DC, on behalf of deceased enrollees whose...",
+          "source_type": "report"
+        },
+        {
+          "report_id": 119,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Audit period October 1, 2020, through September 30, 2023, covering $22.5 million in Medicaid managed care capitation payments made on behalf of 11,722 incarcerated Illinois Medicaid enrollees; stratified random sample of 100 enrollees wi...",
+          "source_type": "report"
+        },
+        {
+          "report_id": 123,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Audit of DOH's oversight of Medicaid managed care provider networks for January 2023 through December 2023; reviewed deficiency reports and SOAs for nine MCOs; used non-statistical, judgmental sampling; evaluated PNDS data reliability.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 125,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "2018 through 2024, with portions of 2025, covering the Office of Inspector General of Medicaid Services (OIG) functions, governance, planning, performance audits, and reporting.",
+          "source_type": "report"
+        },
+        {
+          "report_id": 120,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "Examination period January 1, 2019 through December 31, 2022; Kentucky Medicaid capitation payments to managed care organizations (MCOs) for enrollees concurrently enrolled in Kentucky and at least one other state; analysis of T-MSIS dat...",
+          "source_type": "report"
+        },
+        {
+          "report_id": 124,
+          "chunk_id": null,
+          "finding_id": null,
+          "recommendation_id": null,
+          "snippet": "The audit covered the period July 2017 through October 2024. It examined PARIS matching for NYSOH and Local Districts, data sources including NCOA, Florida Voter Registry, Medicare plan service areas, and MDW address data to identify mem...",
+          "source_type": "report"
+        }
+      ],
+      "duration_ms": 338,
+      "error": null,
+      "created_at": "2026-03-06 12:55:42.778984"
+    }
+  ]
+}

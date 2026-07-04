@@ -1,0 +1,134 @@
+{
+  "citations": [
+    {
+      "citation_id": "c-qQ1-121",
+      "question_id": "Q1",
+      "report_id": 121,
+      "report_title": "Washington Medicaid Managed Care Medical Loss Ratio Audit",
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "state": "US",
+      "publication_date": "2025-08-01",
+      "original_report_source_url": "https://www.cms.gov/files/document/washington-medicaid-managed-care-medical-loss-ratio-audit-report.pdf"
+    },
+    {
+      "citation_id": "c-qQ1-120",
+      "question_id": "Q1",
+      "report_id": 120,
+      "report_title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+      "audit_organization": "Kentucky Auditor of Public Accounts",
+      "state": "KY",
+      "publication_date": "2025-09-17",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+    },
+    {
+      "citation_id": "c-qQ1-118",
+      "question_id": "Q1",
+      "report_id": 118,
+      "report_title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+    },
+    {
+      "citation_id": "c-qQ1-123",
+      "question_id": "Q1",
+      "report_id": 123,
+      "report_title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2025-10-22",
+      "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+    }
+  ],
+  "quotes": [
+    {
+      "quote_id": "q-1",
+      "citation_id": "c-qQ1-118",
+      "question_id": "Q1",
+      "text": "1 OIG, Top Management & Performance Challenges Facing HHS 2024. 2 The audit periods for these 18 audits ranged from 2 to 6 years. 3 U.S. Senate Committee on Finance, letter to Seema Verma, Administrator, CMS, Oct. 1, 2019. Accessed on Ju...",
+      "location_hint": "source=chunk;report_id=118"
+    },
+    {
+      "quote_id": "q-2",
+      "citation_id": "c-qQ1-123",
+      "question_id": "Q1",
+      "text": "11 Report 2023-S-20 Audit Scope, Objective, and Methodology The objective of our audit was to determine if DOH has provided adequate oversight of Medicaid managed care provider networks to ensure cost efficiency and access to adequate in...",
+      "location_hint": "source=chunk;report_id=123"
+    },
+    {
+      "quote_id": "q-3",
+      "citation_id": "c-qQ1-120",
+      "question_id": "Q1",
+      "text": "----------------* Page | 38 analyzed the data provided by HHS\u2019s OIG. The auditors examined the total data population and pulled a random sample of 100 beneficiaries from the top ten states, plus a selection of outliers. Case notes for ea...",
+      "location_hint": "source=chunk;report_id=120"
+    },
+    {
+      "quote_id": "q-4",
+      "citation_id": "c-qQ1-121",
+      "question_id": "Q1",
+      "text": "Department of Health and Human Services Centers for Medicare & Medicaid Services Center for Program Integrity Washington Medicaid Managed Care Medical Loss Ratio (MLR) Audit Audit Period: Calendar Year 2021 Reporting Period Final Report...",
+      "location_hint": "source=chunk;report_id=121"
+    },
+    {
+      "quote_id": "q-5",
+      "citation_id": "c-qQ1-118",
+      "question_id": "Q2",
+      "text": "\ufb01ed in the DMF, and we veri\ufb01ed the enrollee\u2019s DOD using the U.S. Department of the Treasury\u2019s Do Not Pay (DNP)21 portal or Accurint.22 Extrapolating from those 49 capitation payments that were either not recovered or recovered after we s...",
+      "location_hint": "source=chunk;report_id=118"
+    },
+    {
+      "quote_id": "q-6",
+      "citation_id": "c-qQ1-123",
+      "question_id": "Q2",
+      "text": "11 Report 2023-S-20 Audit Scope, Objective, and Methodology The objective of our audit was to determine if DOH has provided adequate oversight of Medicaid managed care provider networks to ensure cost efficiency and access to adequate in...",
+      "location_hint": "source=chunk;report_id=123"
+    }
+  ],
+  "claim_support": [
+    {
+      "claim_id": "claim-Q1-1",
+      "question_id": "Q1",
+      "claim_text": "Q1: Top match is 'Washington Medicaid Managed Care Medical Loss Ratio Audit' (report_id=121) with relevance score 65.9.",
+      "citation_ids": [
+        "c-qQ1-121",
+        "c-qQ1-120",
+        "c-qQ1-118",
+        "c-qQ1-123"
+      ],
+      "quote_ids": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4"
+      ]
+    },
+    {
+      "claim_id": "claim-Q2-1",
+      "question_id": "Q2",
+      "claim_text": "Q2: Top match is 'Washington Medicaid Managed Care Medical Loss Ratio Audit' (report_id=121) with relevance score 66.2.",
+      "citation_ids": [
+        "c-qQ1-121",
+        "c-qQ1-120",
+        "c-qQ1-118",
+        "c-qQ1-123"
+      ],
+      "quote_ids": [
+        "q-5",
+        "q-6"
+      ]
+    },
+    {
+      "claim_id": "claim-Q3-1",
+      "question_id": "Q3",
+      "claim_text": "Q3: Top match is 'Washington Medicaid Managed Care Medical Loss Ratio Audit' (report_id=121) with relevance score 66.4.",
+      "citation_ids": [
+        "c-qQ1-121",
+        "c-qQ1-120",
+        "c-qQ1-118",
+        "c-qQ1-123"
+      ],
+      "quote_ids": []
+    }
+  ]
+}

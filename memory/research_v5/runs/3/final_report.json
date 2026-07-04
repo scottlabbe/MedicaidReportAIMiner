@@ -1,0 +1,689 @@
+{
+  "report_band": "adequate",
+  "report_relevance_score": 88.75,
+  "observations": [
+    "Search returned 6\u20137 high-relevance managed-care/Medicaid audits covering 2022-03-05 through 2026-03-05, including major OIG and state comptroller reviews (report_ids 118,119,120,122,123,124,125).",
+    "OIG report_id=118 documents material capitation payments made on behalf of deceased enrollees: 409,862 payments totaling $408,465,511 (Federal share $263,335,398).",
+    "OIG report_id=119 documents $22.5M in capitation payments for 11,722 incarcerated enrollees for Oct 1, 2020\u2013Sep 30, 2023 (audit sample referenced).",
+    "State audits (report_ids 123, 125) identified governance, data-quality, and oversight gaps in managed care network oversight and Medicaid OIG functions.",
+    "Several matched reports (e.g., report_ids 120,124) were identified but detailed findings were not available in the extraction results to summarize further."
+  ],
+  "matched_reports": [
+    {
+      "report_id": 118,
+      "title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "relevance_score": 88.75,
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+    },
+    {
+      "report_id": 119,
+      "title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "relevance_score": 88.75,
+      "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+    },
+    {
+      "report_id": 123,
+      "title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+      "state": "NY",
+      "publication_date": "2025-10-22",
+      "relevance_score": 88.75,
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+    },
+    {
+      "report_id": 125,
+      "title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+      "state": "UT",
+      "publication_date": "2025-09-25",
+      "relevance_score": 88.75,
+      "audit_organization": "Office of the Legislative Auditor General",
+      "original_report_source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+    },
+    {
+      "report_id": 122,
+      "title": "Review of Durable Medical Equipment Providers",
+      "state": "MA",
+      "publication_date": "2025-10-30",
+      "relevance_score": 88.75,
+      "audit_organization": "Office of the State Auditor, Commonwealth of Massachusetts",
+      "original_report_source_url": "https://www.mass.gov/doc/audit-report-office-of-medicaid-masshealth-review-of-durable-medical-equipment-providers/download"
+    }
+  ],
+  "report_outline": [
+    "Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?",
+    "Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.",
+    "Export the query results to CSV (or provide JSON) with the requested columns and deliver as an attachment or pasted content.",
+    "Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.",
+    "Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.",
+    "Download or confirm the original report sources (PDFs or web pages) for each candidate report and record the actual page count, and whether the document contains managed care/Medicaid sections.",
+    "Review the extracted rows and mark which reports are definitely relevant to managed care/Medicaid based on title, audit_scope, and audit_period. Flag any ambiguous titles for manual review.",
+    "For the discovered reports, extract structured findings: finding_text, severity_label, severity_score, financial_impact (extracted_amount_cents/total_financial_impact), and linked section/page/report_id.",
+    "After fixing joins and confirming via smoke test, run the full extraction to produce structured findings with fields: finding_text, severity_label, severity_score, extracted_amount_cents, total_financial_impact, extracted_amount_fraction, page, section_id, report_id, report_title, publication_date.",
+    "Fix the SQL join type mismatch by casting entity_anchors.entity_id to integer (or findings.id to text) and re-run the extraction query for a small sample of reports."
+  ],
+  "report_sections": [
+    {
+      "section_id": "S1",
+      "title": "Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?",
+      "summary": "Top match for task 'Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 86.9.",
+      "key_points": [
+        "Top match for task 'Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 86.9.",
+        "Task matched 6 report(s)."
+      ],
+      "related_question_ids": [
+        "T1_discover_reports"
+      ],
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4"
+      ],
+      "confidence": 0.8688
+    },
+    {
+      "section_id": "S2",
+      "title": "Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.",
+      "summary": "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "key_points": [
+        "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+        "Task matched 6 report(s)."
+      ],
+      "related_question_ids": [
+        "T1_extract_reports_01"
+      ],
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-5",
+        "q-6"
+      ],
+      "confidence": 0.8875
+    },
+    {
+      "section_id": "S3",
+      "title": "Export the query results to CSV (or provide JSON) with the requested columns and deliver as an attachment or pasted content.",
+      "summary": "Task did not produce strong report-level evidence.",
+      "key_points": [
+        "Task did not produce strong report-level evidence."
+      ],
+      "related_question_ids": [
+        "T1_extract_reports_01_deliver_csv"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S4",
+      "title": "Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.",
+      "summary": "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "key_points": [
+        "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+        "Task matched 6 report(s)."
+      ],
+      "related_question_ids": [
+        "T1_extract_reports_01_run_query"
+      ],
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [],
+      "confidence": 0.8875
+    },
+    {
+      "section_id": "S5",
+      "title": "Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.",
+      "summary": "Top match for task 'Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "key_points": [
+        "Top match for task 'Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+        "Task matched 6 report(s)."
+      ],
+      "related_question_ids": [
+        "T1_extract_reports_01_validate_matches"
+      ],
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [],
+      "confidence": 0.8875
+    },
+    {
+      "section_id": "S6",
+      "title": "Download or confirm the original report sources (PDFs or web pages) for each candidate report and record the actual page count, and whether the document contains managed care/Medicaid sections.",
+      "summary": "Task did not produce strong report-level evidence.",
+      "key_points": [
+        "Task did not produce strong report-level evidence."
+      ],
+      "related_question_ids": [
+        "T1_fetch_sources_03"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S7",
+      "title": "Review the extracted rows and mark which reports are definitely relevant to managed care/Medicaid based on title, audit_scope, and audit_period. Flag any ambiguous titles for manual review.",
+      "summary": "Top match for task 'Review the extracted rows and mark which reports are definitely relevant to managed care/Medicaid based on title, audit_scope, and audit_period. Flag any ambiguous titles for manual review.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "key_points": [
+        "Top match for task 'Review the extracted rows and mark which reports are definitely relevant to managed care/Medicaid based on title, audit_scope, and audit_period. Flag any ambiguous titles for manual review.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+        "Task matched 6 report(s)."
+      ],
+      "related_question_ids": [
+        "T1_validate_reports_02"
+      ],
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_validate_reports_02-122",
+        "c-qT1_discover_reports-123"
+      ],
+      "quote_ids": [],
+      "confidence": 0.8875
+    },
+    {
+      "section_id": "S8",
+      "title": "For the discovered reports, extract structured findings: finding_text, severity_label, severity_score, financial_impact (extracted_amount_cents/total_financial_impact), and linked section/page/report_id.",
+      "summary": "Task did not produce strong report-level evidence.",
+      "key_points": [
+        "Task did not produce strong report-level evidence."
+      ],
+      "related_question_ids": [
+        "T2_extract_findings"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S9",
+      "title": "After fixing joins and confirming via smoke test, run the full extraction to produce structured findings with fields: finding_text, severity_label, severity_score, extracted_amount_cents, total_financial_impact, extracted_amount_fraction, page, section_id, report_id, report_title, publication_date.",
+      "summary": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency, T2_run_smoke_test:skipped_dependency).",
+      "key_points": [
+        "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency, T2_run_smoke_test:skipped_dependency)."
+      ],
+      "related_question_ids": [
+        "T2_extract_findings_full"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    },
+    {
+      "section_id": "S10",
+      "title": "Fix the SQL join type mismatch by casting entity_anchors.entity_id to integer (or findings.id to text) and re-run the extraction query for a small sample of reports.",
+      "summary": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "key_points": [
+        "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+      ],
+      "related_question_ids": [
+        "T2_fix_sql_casts"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.0
+    }
+  ],
+  "claim_audit": [
+    {
+      "claim_id": "claim-T1_discover_reports-1",
+      "section_id": "S1",
+      "claim_text": "Top match for task 'Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 86.9.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4"
+      ],
+      "supported": true,
+      "support_score": 1.0,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01-1",
+      "section_id": "S2",
+      "claim_text": "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-5",
+        "q-6"
+      ],
+      "supported": true,
+      "support_score": 1.0,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_deliver_csv-1",
+      "section_id": "S3",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_run_query-1",
+      "section_id": "S4",
+      "claim_text": "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [],
+      "supported": true,
+      "support_score": 0.9,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_validate_matches-1",
+      "section_id": "S5",
+      "claim_text": "Top match for task 'Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [],
+      "supported": true,
+      "support_score": 0.9,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_fetch_sources_03-1",
+      "section_id": "S6",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_validate_reports_02-1",
+      "section_id": "S7",
+      "claim_text": "Top match for task 'Review the extracted rows and mark which reports are definitely relevant to managed care/Medicaid based on title, audit_scope, and audit_period. Flag any ambiguous titles for manual review.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_validate_reports_02-122",
+        "c-qT1_discover_reports-123"
+      ],
+      "quote_ids": [],
+      "supported": true,
+      "support_score": 0.9,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_extract_findings-1",
+      "section_id": "S8",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_extract_findings_full-1",
+      "section_id": "S9",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency, T2_run_smoke_test:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_fix_sql_casts-1",
+      "section_id": "S10",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_manual_review_uncertain-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_extract_findings_full:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_run_smoke_test-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_validate_types-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T3_trend_and_severity_analysis-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T4_financial_and_geography_analysis-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T5_compile_citations_and_examples-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T4_financial_and_geography_analysis:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T6_coverage_gaps_and_confidence-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T7_standardize_and_clean_findings-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    }
+  ],
+  "grounding_warnings": [],
+  "grounding_stats": {
+    "distinct_report_count": 5,
+    "citation_count": 5,
+    "grounding_ratio": 1.0
+  },
+  "task_diagnostics": [
+    {
+      "question_id": "T1_discover_reports",
+      "task_kind": "discovery",
+      "status": "adequate_answered",
+      "row_count": 95,
+      "matched_report_count": 6,
+      "citation_count": 4,
+      "grounding_ratio": 1.0,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_extract_reports_01",
+      "task_kind": "extraction",
+      "status": "adequate_answered",
+      "row_count": 88,
+      "matched_report_count": 6,
+      "citation_count": 0,
+      "grounding_ratio": 1.0,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_extract_reports_01_deliver_csv",
+      "task_kind": "citation",
+      "status": "skipped_time",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "time",
+      "error_class": "db",
+      "error_message": "(psycopg2.errors.InvalidColumnReference) in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list\nLINE 1: ...RING_AGG(DISTINCT f.finding_text, ' || ' ORDER BY f.id), '')...\n                                                             ^\n\n[SQL: WITH filtered_reports AS (SELECT r.* FROM reports AS r WHERE r.publication_date BETWEEN CAST('2022-03-05' AS DATE) AND CAST('2026-03-05' AS DATE) AND ((COALESCE(LOWER(r.report_title), '') LIKE '%%medicaid%%' AND COALESCE(LOWER(r.report_title), '') LIKE '%%managed care%%') OR COALESCE(LOWER(r.audit_scope), '') LIKE '%%medicaid%%' OR COALESCE(LOWER(r.audit_scope), '') LIKE '%%managed care%%' OR COALESCE(LOWER(r.potential_objective_summary), '') LIKE '%%medicaid%%' OR COALESCE(LOWER(r.potential_objective_summary), '') LIKE '%%managed care%%' OR COALESCE(LOWER(r.llm_insight), '') LIKE '%%medicaid%%' OR COALESCE(LOWER(r.overall_conclusion), '') LIKE '%%medicaid%%')) SELECT fr.id AS report_id, fr.report_title, fr.state, fr.audit_organization, fr.publication_date, fr.audit_period_start_date, fr.audit_period_end_date, fr.audit_period_description, fr.overall_conclusion, fr.total_financial_impact, fr.llm_insight, COALESCE(STRING_AGG(DISTINCT f.finding_text, ' || ' ORDER BY f.id), '') AS findings_texts, COALESCE(CAST(SUM(f.extracted_amount_cents) AS BIGINT), 0) AS findings_extracted_amount_cents_sum, COALESCE(STRING_AGG(DISTINCT rec.recommendation_text, ' || ' ORDER BY rec.id), '') AS recommendations_texts FROM filtered_reports AS fr LEFT JOIN findings AS f ON f.report_id = fr.id LEFT JOIN recommendations AS rec ON rec.report_id = fr.id GROUP BY fr.id, fr.report_title, fr.state, fr.audit_organization, fr.publication_date, fr.audit_period_start_date, fr.audit_period_end_date, fr.audit_period_description, fr.overall_conclusion, fr.total_financial_impact, fr.llm_insight ORDER BY fr.publication_date DESC, fr.id LIMIT 1000]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    },
+    {
+      "question_id": "T1_extract_reports_01_run_query",
+      "task_kind": "extraction",
+      "status": "adequate_answered",
+      "row_count": 88,
+      "matched_report_count": 6,
+      "citation_count": 0,
+      "grounding_ratio": 1.0,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_extract_reports_01_validate_matches",
+      "task_kind": "analysis",
+      "status": "adequate_answered",
+      "row_count": 88,
+      "matched_report_count": 6,
+      "citation_count": 0,
+      "grounding_ratio": 1.0,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T1_fetch_sources_03",
+      "task_kind": "citation",
+      "status": "skipped_time",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "time",
+      "error_class": "db",
+      "error_message": "(psycopg2.errors.InvalidColumnReference) in an aggregate with DISTINCT, ORDER BY expressions must appear in argument list\nLINE 1: ...STRING_AGG(DISTINCT heading_text, ' || ' ORDER BY COALESCE(p...\n                                                             ^\n\n[SQL: WITH sec AS (SELECT report_pk AS report_id, BOOL_OR(heading_text ILIKE '%%medicaid%%' OR heading_text ILIKE '%%managed care%%') AS sections_match, STRING_AGG(DISTINCT heading_text, ' || ' ORDER BY COALESCE(page_start, 0)) FILTER(WHERE heading_text ILIKE '%%medicaid%%' OR heading_text ILIKE '%%managed care%%') AS evidence_headings, MIN(page_start) FILTER(WHERE heading_text ILIKE '%%medicaid%%' OR heading_text ILIKE '%%managed care%%') AS evidence_first_page FROM sections GROUP BY report_pk) SELECT r.id AS report_id, r.report_title, r.audit_organization, r.state, r.publication_date, r.pages, r.original_report_source_url, r.pdf_storage_path, r.original_filename, r.file_size_bytes, (COALESCE(sec.sections_match, FALSE) OR r.report_title ILIKE '%%medicaid%%' OR r.report_title ILIKE '%%managed care%%' OR r.audit_scope ILIKE '%%medicaid%%' OR r.audit_scope ILIKE '%%managed care%%' OR r.potential_objective_summary ILIKE '%%medicaid%%' OR r.potential_objective_summary ILIKE '%%managed care%%') AS contains_medicaid_managedcare, sec.evidence_headings, sec.evidence_first_page, ARRAY_TO_STRING(ARRAY[CASE WHEN r.report_title ILIKE '%%medicaid%%' OR r.report_title ILIKE '%%managed care%%' THEN 'title' END, CASE WHEN r.audit_scope ILIKE '%%medicaid%%' OR r.audit_scope ILIKE '%%managed care%%' THEN 'scope' END, CASE WHEN r.potential_objective_summary ILIKE '%%medicaid%%' OR r.potential_objective_summary ILIKE '%%managed care%%' THEN 'summary' END, CASE WHEN COALESCE(sec.sections_match, FALSE) THEN 'sections' END], ',') AS matched_in_fields FROM reports AS r LEFT JOIN sec ON sec.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND (r.report_title ILIKE '%%medicaid%%' OR r.report_title ILIKE '%%managed care%%' OR r.audit_scope ILIKE '%%medicaid%%' OR r.audit_scope ILIKE '%%managed care%%' OR r.potential_objective_summary ILIKE '%%medicaid%%' OR r.potential_objective_summary ILIKE '%%managed care%%' OR COALESCE(sec.sections_match, FALSE)) ORDER BY r.publication_date DESC, r.id LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    },
+    {
+      "question_id": "T1_validate_reports_02",
+      "task_kind": "analysis",
+      "status": "adequate_answered",
+      "row_count": 99,
+      "matched_report_count": 6,
+      "citation_count": 1,
+      "grounding_ratio": 1.0,
+      "skip_reason": null,
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T2_extract_findings",
+      "task_kind": "extraction",
+      "status": "skipped_time",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "time",
+      "error_class": "sql_shape",
+      "error_message": "(psycopg2.errors.UndefinedFunction) operator does not exist: character varying = integer\nLINE 1: ...ea ON ea.entity_type = 'finding' AND ea.entity_id = f.id AND...\n                                                             ^\nHINT:  No operator matches the given name and argument types. You might need to add explicit type casts.\n\n[SQL: SELECT f.id AS finding_id, f.report_id, r.report_title, r.state, r.publication_date, COALESCE(b.page, ea.page) AS page, s.section_id, s.heading_text AS section_heading, f.finding_text, f.severity_label, f.severity_score, f.severity_confidence, f.amount_qualifier, f.extracted_amount_cents, r.total_financial_impact, CASE WHEN r.total_financial_impact IS NULL OR r.total_financial_impact = 0 THEN NULL ELSE ROUND(CAST((CAST(COALESCE(f.extracted_amount_cents, 0) AS DECIMAL) / r.total_financial_impact) AS DECIMAL), 6) END AS extracted_amount_fraction, ea.match_confidence AS evidence_match_confidence FROM findings AS f JOIN reports AS r ON f.report_id = r.id LEFT JOIN entity_anchors AS ea ON ea.entity_type = 'finding' AND ea.entity_id = f.id AND ea.report_pk = r.id LEFT JOIN blocks AS b ON b.block_id = ea.block_id AND b.report_pk = r.id LEFT JOIN sections AS s ON s.section_id = b.section_id AND s.report_pk = r.id WHERE (r.report_title ILIKE '%%managed care%%' OR r.audit_scope ILIKE '%%managed care%%' OR r.report_title ILIKE '%%medicaid%%' OR r.audit_scope ILIKE '%%medicaid%%') AND r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' ORDER BY r.publication_date, r.id, f.id LIMIT 500]\n(Background on this error at: https://sqlalche.me/e/20/f405)"
+    },
+    {
+      "question_id": "T2_extract_findings_full",
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T2_fix_sql_casts",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T2_manual_review_uncertain",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T2_run_smoke_test",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T2_validate_types",
+      "task_kind": "discovery",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T3_trend_and_severity_analysis",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T4_financial_and_geography_analysis",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T5_compile_citations_and_examples",
+      "task_kind": "citation",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T6_coverage_gaps_and_confidence",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    },
+    {
+      "question_id": "T7_standardize_and_clean_findings",
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "row_count": 0,
+      "matched_report_count": 0,
+      "citation_count": 0,
+      "grounding_ratio": 0.0,
+      "skip_reason": "dependency",
+      "error_class": "none",
+      "error_message": null
+    }
+  ]
+}

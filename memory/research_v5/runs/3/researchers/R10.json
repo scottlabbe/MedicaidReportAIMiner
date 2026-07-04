@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T2_fix_sql_casts",
+    "hypothesis": "The join failure is caused by mismatched data types; resolving the casts should allow entity_anchors to match findings and return rows so findings can be extracted.",
+    "question": "Fix the SQL join type mismatch by casting entity_anchors.entity_id to integer (or findings.id to text) and re-run the extraction query for a small sample of reports.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

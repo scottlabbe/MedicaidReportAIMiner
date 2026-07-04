@@ -1,0 +1,100 @@
+{
+  "intent": "Assemble a reproducible, topic-agnostic research task graph to find, extract, analyze, and cite Medicaid audit reports about Managed Care published between 2022-03-05 and 2026-03-05.",
+  "tasks": [
+    {
+      "task_id": "T1_discover_reports",
+      "parent_task_id": null,
+      "depends_on": [],
+      "task_kind": "discovery",
+      "status": "skipped_time",
+      "priority": 5,
+      "question": "Which reports in the corpus reference 'managed care' (or close variants) and have publication_date between '2022-03-05' and '2026-03-05'?",
+      "rationale": "Identify the candidate universe of relevant audits before extraction. Needed to bound all downstream tasks to the specified date range and topic.",
+      "coverage_dimension": "source",
+      "sql_hypothesis": "SELECT id FROM reports WHERE (report_title ILIKE '%managed care%' OR audit_scope ILIKE '%managed care%' OR report_title ILIKE '%managedcare%') AND publication_date BETWEEN '2022-03-05' AND '2026-03-05';"
+    },
+    {
+      "task_id": "T2_extract_report_metadata",
+      "parent_task_id": null,
+      "depends_on": [
+        "T1_discover_reports"
+      ],
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "priority": 4,
+      "question": "For the reports identified in T1, extract metadata (report_id, report_title, publication_date, state, audit_organization, total_financial_impact, audit_period_start_date, audit_period_end_date, original_report_source_url).",
+      "rationale": "Collect standardized report-level fields to support geographic, temporal, and financial summaries and to produce citation lines.",
+      "coverage_dimension": "recency",
+      "sql_hypothesis": "SELECT id, report_title, publication_date, state, audit_organization, total_financial_impact, audit_period_start_date, audit_period_end_date, original_report_source_url FROM reports WHERE id IN (/* ids from T1_discover_reports */);"
+    },
+    {
+      "task_id": "T3_extract_findings",
+      "parent_task_id": null,
+      "depends_on": [
+        "T1_discover_reports"
+      ],
+      "task_kind": "extraction",
+      "status": "skipped_dependency",
+      "priority": 4,
+      "question": "From findings linked to the reports found in T1, extract finding_text, financial_impact, severity_label, severity_score, and any recommendation references.",
+      "rationale": "Findings provide the evidence for observations (types of issues, severity, and financial effects) and are required for theme and severity analysis.",
+      "coverage_dimension": "findings",
+      "sql_hypothesis": "SELECT id, report_id, finding_text, financial_impact, severity_label, severity_score FROM findings WHERE report_id IN (/* ids from T1_discover_reports */);"
+    },
+    {
+      "task_id": "T4_aggregate_trends_and_geography",
+      "parent_task_id": null,
+      "depends_on": [
+        "T2_extract_report_metadata",
+        "T3_extract_findings"
+      ],
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "priority": 3,
+      "question": "Aggregate trends and geographic patterns: reports per year, top states by report count and financial impact, severity distribution, total and median financial impact, and common finding keywords/phrases.",
+      "rationale": "Produce quantitative trend and geographic summaries and surface the most frequent issue themes to support high-level observations.",
+      "coverage_dimension": "trend",
+      "sql_hypothesis": "/* reports per year */\nSELECT publication_year, COUNT(*) AS report_count FROM reports WHERE id IN (/* ids from T1 */) GROUP BY publication_year ORDER BY publication_year;\n\n/* total financial impact */\nSELECT SUM(total_financial_impact) AS total_impact, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY total_financial_impact) AS median_impact FROM reports WHERE id IN (/* ids from T1 */);\n\n/* top states */\nSELECT state, COUNT(*) AS report_count, SUM(total_financial_impact) AS state_total_impact FROM reports WHERE id IN (/* ids from T1 */) GROUP BY state ORDER BY state_total_impact DESC LIMIT 10;\n\n/* severity distribution */\nSELECT severity_label, COUNT(*) FROM findings WHERE report_id IN (/* ids from T1 */) GROUP BY severity_label ORDER BY COUNT DESC;\n\n/* frequent tokens (simple heuristic) */\nSELECT token, COUNT(*) FROM (\n  SELECT unnest(string_to_array(lower(regexp_replace(finding_text,'[^a-zA-Z0-9 ]',' ','g')),' ')) AS token FROM findings WHERE report_id IN (/* ids from T1 */)\n) t GROUP BY token ORDER BY COUNT DESC LIMIT 50;"
+    },
+    {
+      "task_id": "T5_select_citation_candidates",
+      "parent_task_id": null,
+      "depends_on": [
+        "T2_extract_report_metadata",
+        "T3_extract_findings"
+      ],
+      "task_kind": "citation",
+      "status": "skipped_dependency",
+      "priority": 3,
+      "question": "Select a set of specific reports (8-12) to cite that together illustrate the major observations: prioritize by highest financial impact, representation across states, and diversity of finding types/severity.",
+      "rationale": "Produce a manageable, representative list of report-level citations that can be referenced in the summary to support claims.",
+      "coverage_dimension": "source",
+      "sql_hypothesis": "SELECT id, report_title, publication_date, state, total_financial_impact FROM reports WHERE id IN (/* ids from T1 */) ORDER BY total_financial_impact DESC LIMIT 12;"
+    },
+    {
+      "task_id": "T6_summarize_observations_and_link_evidence",
+      "parent_task_id": null,
+      "depends_on": [
+        "T4_aggregate_trends_and_geography",
+        "T5_select_citation_candidates"
+      ],
+      "task_kind": "analysis",
+      "status": "skipped_dependency",
+      "priority": 2,
+      "question": "Draft a concise summary (3-6 key observations) about Medicaid managed-care audits in the date range, each observation linked to specific report_ids and relevant finding snippets or metrics.",
+      "rationale": "Synthesize extracted evidence and selected citations into a compact, evidence-linked summary the user can act on or include in reports/presentations.",
+      "coverage_dimension": "general",
+      "sql_hypothesis": null
+    }
+  ],
+  "stop_reason_candidate": null,
+  "coverage_targets": [
+    "trend",
+    "source",
+    "findings",
+    "severity",
+    "financial",
+    "recency",
+    "geography"
+  ]
+}

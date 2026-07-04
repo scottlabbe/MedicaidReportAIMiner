@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T7_expand_source_discovery",
+    "hypothesis": "Primary sources and agency websites may contain audits not indexed in the central database; expanding sources increases recall and reduces bias in the candidate universe.",
+    "question": "Search additional authoritative sources (state auditors/inspectors general, CMS OIG, GAO, state Medicaid agencies, NASBO) for audits/reports that substantively analyze managed-care/MCO activity published between 2022-03-05 and 2026-03-05. Return identifier or URL, title, publication_date, state (if applicable), audit_organization, and original_report_source_url (limit 1000).",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1.1_run_corrected_query:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1.1_run_corrected_query:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

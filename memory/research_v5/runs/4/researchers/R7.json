@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T106_calculate_aggregate_materiality_and_thresholds",
+    "hypothesis": "Aggregated materiality helps stakeholders prioritize oversight efforts and communicates the scale of unmanaged risk.",
+    "question": "Compute aggregate gross and net financial impacts across validated reports, apply common materiality thresholds, and produce state- and year-level summaries of material exposures.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T100_extract_responses_and_recoveries:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T100_extract_responses_and_recoveries:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

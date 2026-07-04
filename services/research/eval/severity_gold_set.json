@@ -1,0 +1,9 @@
+{
+  "metadata": {
+    "version": "1.0",
+    "description": "Manual gold labels for severity scoring evaluation",
+    "note": "Populate with manually labeled findings and compare with LLM outputs."
+  },
+  "cases": []
+}
+

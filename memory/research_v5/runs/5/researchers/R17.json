@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T8_download_and_archive_pdfs",
+    "hypothesis": "Stable local copies are required for reliable NLP extraction, citation, and to guard against link rot or later edits to online content.",
+    "question": "For all candidate reports identified, download the full report PDFs and create an archival record (original_report_source_url, local_file_path, file_size_bytes, SHA256 checksum, crawl_date).",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T1.2_fetch_full_metadata:skipped_dependency, T7_expand_source_discovery:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T1.2_fetch_full_metadata:skipped_dependency, T7_expand_source_discovery:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

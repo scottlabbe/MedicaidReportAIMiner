@@ -1,0 +1,127 @@
+{
+  "timestamp": "20260301_072233",
+  "total": 4,
+  "passed": 4,
+  "failed": 0,
+  "results": [
+    {
+      "case_id": "agg_01",
+      "category": "aggregation",
+      "question": "What recommendation categories are most common?",
+      "pattern": "recommendation_categories",
+      "params": {},
+      "row_count": 10,
+      "error": null,
+      "passed": true,
+      "checks": [
+        {
+          "name": "no_error",
+          "passed": true,
+          "detail": "Query executed successfully"
+        },
+        {
+          "name": "min_rows",
+          "passed": true,
+          "detail": "Expected >= 0, got 10"
+        },
+        {
+          "name": "required_columns",
+          "passed": true,
+          "detail": "All required columns present"
+        },
+        {
+          "name": "no_null_categories",
+          "passed": true,
+          "detail": "No null categories"
+        }
+      ]
+    },
+    {
+      "case_id": "agg_02",
+      "category": "aggregation",
+      "question": "Recommendation categories for federal reports",
+      "pattern": "recommendation_categories",
+      "params": {
+        "source_type": "federal"
+      },
+      "row_count": 1,
+      "error": null,
+      "passed": true,
+      "checks": [
+        {
+          "name": "no_error",
+          "passed": true,
+          "detail": "Query executed successfully"
+        },
+        {
+          "name": "min_rows",
+          "passed": true,
+          "detail": "Expected >= 0, got 1"
+        },
+        {
+          "name": "has_nonzero_financial_data",
+          "passed": true,
+          "detail": "Financial totals present"
+        },
+        {
+          "name": "all_rows_federal",
+          "passed": true,
+          "detail": "Rows are federal-scoped"
+        }
+      ]
+    },
+    {
+      "case_id": "agg_03",
+      "category": "aggregation",
+      "question": "Recommendation categories for state reports",
+      "pattern": "recommendation_categories",
+      "params": {
+        "source_type": "state"
+      },
+      "row_count": 10,
+      "error": null,
+      "passed": true,
+      "checks": [
+        {
+          "name": "no_error",
+          "passed": true,
+          "detail": "Query executed successfully"
+        },
+        {
+          "name": "min_rows",
+          "passed": true,
+          "detail": "Expected >= 0, got 10"
+        },
+        {
+          "name": "all_rows_state",
+          "passed": true,
+          "detail": "Rows are state-scoped"
+        }
+      ]
+    },
+    {
+      "case_id": "agg_04",
+      "category": "aggregation",
+      "question": "Recommendation categories in last two years",
+      "pattern": "recommendation_categories",
+      "params": {
+        "start_date": "2024-01-01"
+      },
+      "row_count": 9,
+      "error": null,
+      "passed": true,
+      "checks": [
+        {
+          "name": "no_error",
+          "passed": true,
+          "detail": "Query executed successfully"
+        },
+        {
+          "name": "min_rows",
+          "passed": true,
+          "detail": "Expected >= 0, got 9"
+        }
+      ]
+    }
+  ]
+}

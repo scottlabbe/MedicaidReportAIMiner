@@ -1,0 +1,72 @@
+{
+  "question_result": {
+    "question_id": "T6_severity_financial_risk_stratification",
+    "hypothesis": "WITH f AS (SELECT id AS finding_id, report_id, severity_score, extracted_amount_cents FROM findings WHERE report_id IN (/* list */)) SELECT CASE WHEN severity_score >= 0.8 OR extracted_amount_cents >= 10000000 THEN 'High' WHEN severity_score >= 0.5 OR extracted_amount_cents >= 1000000 THEN 'Medium' ELSE 'Low' END AS risk_tier, COUNT(*) AS count, SUM(extracted_amount_cents)/100.0 AS total_dollars FROM f GROUP BY risk_tier;",
+    "question": "Classify findings into risk tiers (e.g., High/Medium/Low) using severity_label/score and extracted_amount_cents thresholds; report counts and total dollars per tier and list report_ids containing high-tier findings.",
+    "status": "no_evidence",
+    "best_relevance_score": 7.0,
+    "observations": [
+      "Task did not produce strong report-level evidence."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [
+      "QA-f26ff34b-3490-4c60-b193-526f0e89206d",
+      "QA-ee3723b0-b10f-4ac3-a620-58052f081b87",
+      "QA-9fc59a32-95a6-44b8-9a2b-e0fb8843dc50",
+      "QA-5b11d8d2-e130-4d08-86b5-3508d7564924"
+    ],
+    "limitations": [
+      "Task evidence remained below sparse relevance threshold."
+    ]
+  },
+  "attempts": [
+    {
+      "attempt_id": "QA-f26ff34b-3490-4c60-b193-526f0e89206d",
+      "question_id": "T6_severity_financial_risk_stratification",
+      "attempt_index": 1,
+      "query_variant": "WITH candidate_reports AS (SELECT id FROM reports AS r WHERE publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND ((LOWER(COALESCE(r.report_title, '')) LIKE '%managed%' AND LOWER(COALESCE(r.report_title, '')) LIKE '%medicaid%') OR (LOWER(COALESCE(r.audit_scope, '')) LIKE '%managed%' AND LOWER(COALESCE(r.audit_scope, '')) LIKE '%medicaid%') OR (LOWER(COALESCE(r.audit_organization, '')) LIKE '%managed%' AND LOWER(COALESCE(r.audit_organization, '')) LIKE '%medicaid%'))), f AS (SELECT fi.id AS finding_id, fi.report_id, COALESCE(fi.severity_score, 0) AS severity_score, COALESCE(fi.extracted_amount_cents, 0) AS extracted_amount_cents FROM findings AS fi JOIN candidate_reports AS cr ON cr.id = fi.report_id), tiered AS (SELECT finding_id, report_id, severity_score, extracted_amount_cents, CASE WHEN severity_score >= 0.8 OR extracted_amount_cents >= 10000000 THEN 'High' WHEN severity_score >= 0.5 OR extracted_amount_cents >= 1000000 THEN 'Medium' ELSE 'Low' END AS risk_tier FROM f) SELECT risk_tier, COUNT(*) AS findings_count, SUM(extracted_amount_cents) / 100.0 AS total_dollars, ARRAY_AGG(DISTINCT report_id ORDER BY report_id) AS report_ids FROM tiered GROUP BY risk_tier ORDER BY CASE risk_tier WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END LIMIT 500",
+      "relevance_score": 7.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 339,
+      "error": null,
+      "created_at": "2026-03-05 19:40:23.332013"
+    },
+    {
+      "attempt_id": "QA-ee3723b0-b10f-4ac3-a620-58052f081b87",
+      "question_id": "T6_severity_financial_risk_stratification",
+      "attempt_index": 2,
+      "query_variant": "WITH candidate_reports AS (SELECT id FROM reports AS r WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND ((LOWER(COALESCE(r.report_title, '')) LIKE '%managed%' AND LOWER(COALESCE(r.report_title, '')) LIKE '%medicaid%') OR (LOWER(COALESCE(r.audit_scope, '')) LIKE '%managed%' AND LOWER(COALESCE(r.audit_scope, '')) LIKE '%medicaid%') OR (LOWER(COALESCE(r.audit_organization, '')) LIKE '%managed%' AND LOWER(COALESCE(r.audit_organization, '')) LIKE '%medicaid%'))), f AS (SELECT fi.id AS finding_id, fi.report_id, COALESCE(fi.severity_score, 0) AS severity_score, COALESCE(fi.extracted_amount_cents, 0) AS extracted_amount_cents FROM findings AS fi JOIN candidate_reports AS cr ON cr.id = fi.report_id), tiered AS (SELECT finding_id, report_id, severity_score, extracted_amount_cents, CASE WHEN severity_score >= 0.8 OR extracted_amount_cents >= 10000000 THEN 'High' WHEN severity_score >= 0.5 OR extracted_amount_cents >= 1000000 THEN 'Medium' ELSE 'Low' END AS risk_tier FROM f), high_reports AS (SELECT ARRAY_AGG(DISTINCT report_id ORDER BY report_id) AS high_report_ids FROM tiered WHERE risk_tier = 'High') SELECT t.risk_tier, COUNT(*) AS findings_count, SUM(t.extracted_amount_cents) / 100.0 AS total_dollars, ARRAY_AGG(DISTINCT t.report_id ORDER BY t.report_id) AS report_ids_in_tier, hr.high_report_ids FROM tiered AS t CROSS JOIN high_reports AS hr GROUP BY t.risk_tier, hr.high_report_ids ORDER BY CASE t.risk_tier WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END LIMIT 500",
+      "relevance_score": 7.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 320,
+      "error": null,
+      "created_at": "2026-03-05 19:41:48.643189"
+    },
+    {
+      "attempt_id": "QA-9fc59a32-95a6-44b8-9a2b-e0fb8843dc50",
+      "question_id": "T6_severity_financial_risk_stratification",
+      "attempt_index": 3,
+      "query_variant": "WITH candidate_reports AS (SELECT id FROM reports AS r WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND ((LOWER(COALESCE(r.report_title, '')) LIKE '%managed%' AND LOWER(COALESCE(r.report_title, '')) LIKE '%medicaid%') OR (LOWER(COALESCE(r.audit_scope, '')) LIKE '%managed%' AND LOWER(COALESCE(r.audit_scope, '')) LIKE '%medicaid%') OR (LOWER(COALESCE(r.audit_organization, '')) LIKE '%managed%' AND LOWER(COALESCE(r.audit_organization, '')) LIKE '%medicaid%'))), f AS (SELECT fi.id AS finding_id, fi.report_id, COALESCE(fi.severity_score, 0) AS severity_score, COALESCE(fi.extracted_amount_cents, 0) AS extracted_amount_cents FROM findings AS fi JOIN candidate_reports AS cr ON cr.id = fi.report_id), tiered AS (SELECT finding_id, report_id, severity_score, extracted_amount_cents, CASE WHEN severity_score >= 0.8 OR extracted_amount_cents >= 10000000 THEN 'High' WHEN severity_score >= 0.5 OR extracted_amount_cents >= 1000000 THEN 'Medium' ELSE 'Low' END AS risk_tier FROM f), high_reports AS (SELECT ARRAY_AGG(DISTINCT report_id ORDER BY report_id) AS high_report_ids FROM tiered WHERE risk_tier = 'High') SELECT t.risk_tier, COUNT(*) AS findings_count, SUM(t.extracted_amount_cents) / 100.0 AS total_dollars, ARRAY_AGG(DISTINCT t.report_id ORDER BY t.report_id) AS report_ids_in_tier, hr.high_report_ids FROM tiered AS t CROSS JOIN high_reports AS hr GROUP BY t.risk_tier, hr.high_report_ids ORDER BY CASE t.risk_tier WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END LIMIT 500",
+      "relevance_score": 7.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 310,
+      "error": null,
+      "created_at": "2026-03-05 19:42:56.593151"
+    },
+    {
+      "attempt_id": "QA-5b11d8d2-e130-4d08-86b5-3508d7564924",
+      "question_id": "T6_severity_financial_risk_stratification",
+      "attempt_index": 4,
+      "query_variant": "WITH candidate_reports AS (SELECT id FROM reports AS r WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND ((LOWER(COALESCE(r.report_title, '')) LIKE '%managed%' AND LOWER(COALESCE(r.report_title, '')) LIKE '%medicaid%') OR (LOWER(COALESCE(r.audit_scope, '')) LIKE '%managed%' AND LOWER(COALESCE(r.audit_scope, '')) LIKE '%medicaid%') OR (LOWER(COALESCE(r.audit_organization, '')) LIKE '%managed%' AND LOWER(COALESCE(r.audit_organization, '')) LIKE '%medicaid%'))), f AS (SELECT fi.id AS finding_id, fi.report_id, COALESCE(fi.severity_score, 0) AS severity_score, COALESCE(fi.extracted_amount_cents, 0) AS extracted_amount_cents FROM findings AS fi JOIN candidate_reports AS cr ON cr.id = fi.report_id), tiered AS (SELECT finding_id, report_id, severity_score, extracted_amount_cents, CASE WHEN severity_score >= 0.8 OR extracted_amount_cents >= 10000000 THEN 'High' WHEN severity_score >= 0.5 OR extracted_amount_cents >= 1000000 THEN 'Medium' ELSE 'Low' END AS risk_tier FROM f), high_reports AS (SELECT ARRAY_AGG(DISTINCT report_id ORDER BY report_id) AS high_report_ids FROM tiered WHERE risk_tier = 'High') SELECT t.risk_tier, COUNT(*) AS findings_count, SUM(t.extracted_amount_cents) / 100.0 AS total_dollars, ARRAY_AGG(DISTINCT t.report_id ORDER BY t.report_id) AS report_ids_in_tier, hr.high_report_ids AS report_ids_with_high_tier FROM tiered AS t CROSS JOIN high_reports AS hr GROUP BY t.risk_tier, hr.high_report_ids ORDER BY CASE t.risk_tier WHEN 'High' THEN 1 WHEN 'Medium' THEN 2 ELSE 3 END, t.risk_tier LIMIT 500",
+      "relevance_score": 7.0,
+      "matched_reports": [],
+      "evidence_items": [],
+      "duration_ms": 307,
+      "error": null,
+      "created_at": "2026-03-05 19:44:30.758330"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T14_prepare_short_evidence_linked_summary",
+    "hypothesis": "The final deliverable requested by the user is a compact, evidence-linked summary that can be used in reports or presentations.",
+    "question": "Draft a concise summary (3\u20136 key observations) about Medicaid managed-care audits in the date range. For each observation, link to 2\u20134 representative report_ids, include relevant finding snippets or metrics, and note implementation status if available.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T13_compute_interstate_and_temporal_comparisons:skipped_dependency, T12_assess_financial_impact_consistency:skipped_dependency, T11_build_issue_taxonomy_and_cluster:skipped_dependency, T10_map_recommendation_implementation_status:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T13_compute_interstate_and_temporal_comparisons:skipped_dependency, T12_assess_financial_impact_consistency:skipped_dependency, T11_build_issue_taxonomy_and_cluster:skipped_dependency, T10_map_recommendation_implementation_status:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

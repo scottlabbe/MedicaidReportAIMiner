@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T3_trend_and_severity_analysis",
+    "hypothesis": "SELECT date_trunc('quarter', r.publication_date) AS quarter, f.severity_label, count(*) AS findings_count FROM findings f JOIN reports r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND f.report_id IN (/* T1 ids */) GROUP BY quarter, f.severity_label ORDER BY quarter;",
+    "question": "What temporal trends and severity patterns appear across the period (2022-03-05 to 2026-03-05): counts by quarter/year, top recurring issue categories, and severity distribution over time?",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

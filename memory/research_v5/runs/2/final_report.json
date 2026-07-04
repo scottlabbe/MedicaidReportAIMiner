@@ -1,0 +1,93 @@
+{
+  "report_band": "sparse",
+  "report_relevance_score": 35.0,
+  "observations": [
+    "Provided tasks returned sparse or no-evidence outcomes; no report-level documents were surfaced.",
+    "Time-trend (T3) and geography/impact (T4) tasks were flagged as producing weak evidence.",
+    "Severity/financial-risk stratification (T6) returned no evidence and scored well below relevance thresholds.",
+    "The search/run was prematurely stopped (noted as budget or global time cap), reducing the completeness of results."
+  ],
+  "matched_reports": [],
+  "report_outline": [
+    "What temporal trends appear between Mar 2022 and Mar 2026 in (a) number of findings, (b) total financial impact, and (c) average severity_score? Provide quarterly or yearly aggregates and highlight significant changes.",
+    "How are findings distributed geographically by state? For each state provide number of findings, total financial impact, average severity_score, and the top 3 report_ids contributing the most financial impact.",
+    "Classify findings into risk tiers (e.g., High/Medium/Low) using severity_label/score and extracted_amount_cents thresholds; report counts and total dollars per tier and list report_ids containing high-tier findings."
+  ],
+  "report_sections": [
+    {
+      "section_id": "S1",
+      "title": "What temporal trends appear between Mar 2022 and Mar 2026 in (a) number of findings, (b) total financial impact, and (c) average severity_score? Provide quarterly or yearly aggregates and highlight significant changes.",
+      "summary": "Task did not produce strong report-level evidence.",
+      "key_points": [
+        "Task did not produce strong report-level evidence."
+      ],
+      "related_question_ids": [
+        "T3_time_trend_analysis"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.35
+    },
+    {
+      "section_id": "S2",
+      "title": "How are findings distributed geographically by state? For each state provide number of findings, total financial impact, average severity_score, and the top 3 report_ids contributing the most financial impact.",
+      "summary": "Task did not produce strong report-level evidence.",
+      "key_points": [
+        "Task did not produce strong report-level evidence."
+      ],
+      "related_question_ids": [
+        "T4_geography_and_impact"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.35
+    },
+    {
+      "section_id": "S3",
+      "title": "Classify findings into risk tiers (e.g., High/Medium/Low) using severity_label/score and extracted_amount_cents thresholds; report counts and total dollars per tier and list report_ids containing high-tier findings.",
+      "summary": "Task did not produce strong report-level evidence.",
+      "key_points": [
+        "Task did not produce strong report-level evidence."
+      ],
+      "related_question_ids": [
+        "T6_severity_financial_risk_stratification"
+      ],
+      "citation_ids": [],
+      "quote_ids": [],
+      "confidence": 0.07
+    }
+  ],
+  "claim_audit": [
+    {
+      "claim_id": "claim-T3_time_trend_analysis-1",
+      "section_id": "S1",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T4_geography_and_impact-1",
+      "section_id": "S2",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T6_severity_financial_risk_stratification-1",
+      "section_id": "S3",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    }
+  ],
+  "grounding_warnings": []
+}

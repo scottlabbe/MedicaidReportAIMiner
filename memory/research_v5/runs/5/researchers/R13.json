@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T4_aggregate_trends_and_geography",
+    "hypothesis": "/* reports per year */\nSELECT publication_year, COUNT(*) AS report_count FROM reports WHERE id IN (/* ids from T1 */) GROUP BY publication_year ORDER BY publication_year;\n\n/* total financial impact */\nSELECT SUM(total_financial_impact) AS total_impact, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY total_financial_impact) AS median_impact FROM reports WHERE id IN (/* ids from T1 */);\n\n/* top states */\nSELECT state, COUNT(*) AS report_count, SUM(total_financial_impact) AS state_total_impact FROM reports WHERE id IN (/* ids from T1 */) GROUP BY state ORDER BY state_total_impact DESC LIMIT 10;\n\n/* severity distribution */\nSELECT severity_label, COUNT(*) FROM findings WHERE report_id IN (/* ids from T1 */) GROUP BY severity_label ORDER BY COUNT DESC;\n\n/* frequent tokens (simple heuristic) */\nSELECT token, COUNT(*) FROM (\n  SELECT unnest(string_to_array(lower(regexp_replace(finding_text,'[^a-zA-Z0-9 ]',' ','g')),' ')) AS token FROM findings WHERE report_id IN (/* ids from T1 */)\n) t GROUP BY token ORDER BY COUNT DESC LIMIT 50;",
+    "question": "Aggregate trends and geographic patterns: reports per year, top states by report count and financial impact, severity distribution, total and median financial impact, and common finding keywords/phrases.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_report_metadata:skipped_dependency, T3_extract_findings:skipped_dependency)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_report_metadata:skipped_dependency, T3_extract_findings:skipped_dependency)."
+    ]
+  },
+  "attempts": []
+}

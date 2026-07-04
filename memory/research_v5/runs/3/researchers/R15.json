@@ -1,0 +1,18 @@
+{
+  "question_result": {
+    "question_id": "T4_financial_and_geography_analysis",
+    "hypothesis": "SELECT r.state, SUM(COALESCE(f.extracted_amount_cents,0))/100.0 AS total_impact_usd, COUNT(DISTINCT f.report_id) AS affected_reports FROM findings f JOIN reports r ON f.report_id = r.id WHERE r.publication_date BETWEEN '2022-03-05' AND '2026-03-05' AND f.report_id IN (/* T1 ids */) GROUP BY r.state ORDER BY total_impact_usd DESC;",
+    "question": "Aggregate financial impact and map it by state and issue type: total financial impact per state, top 10 reports by monetary impact, and per-issue-dollar summaries.",
+    "status": "skipped_dependency",
+    "best_relevance_score": 0.0,
+    "observations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ],
+    "matched_reports": [],
+    "attempt_ids": [],
+    "limitations": [
+      "Dependency chain did not produce evidence (T2_extract_findings:skipped_time)."
+    ]
+  },
+  "attempts": []
+}

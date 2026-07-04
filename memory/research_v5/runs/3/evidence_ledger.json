@@ -1,0 +1,474 @@
+{
+  "citations": [
+    {
+      "citation_id": "c-qT1_discover_reports-118",
+      "question_id": "T1_discover_reports",
+      "report_id": 118,
+      "report_title": "Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11433/A-04-23-09010.pdf"
+    },
+    {
+      "citation_id": "c-qT1_discover_reports-119",
+      "question_id": "T1_discover_reports",
+      "report_id": 119,
+      "report_title": "Illinois Medicaid Managed Care Capitation Payments for Incarcerated Enrollees",
+      "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+      "state": "US",
+      "publication_date": "2025-12-01",
+      "original_report_source_url": "https://oig.hhs.gov/documents/audit/11429/A-05-24-00019.pdf"
+    },
+    {
+      "citation_id": "c-qT1_discover_reports-123",
+      "question_id": "T1_discover_reports",
+      "report_id": 123,
+      "report_title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2025-10-22",
+      "original_report_source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+    },
+    {
+      "citation_id": "c-qT1_discover_reports-125",
+      "question_id": "T1_discover_reports",
+      "report_id": 125,
+      "report_title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+      "audit_organization": "Office of the Legislative Auditor General",
+      "state": "UT",
+      "publication_date": "2025-09-25",
+      "original_report_source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+    },
+    {
+      "citation_id": "c-qT1_validate_reports_02-122",
+      "question_id": "T1_validate_reports_02",
+      "report_id": 122,
+      "report_title": "Review of Durable Medical Equipment Providers",
+      "audit_organization": "Office of the State Auditor, Commonwealth of Massachusetts",
+      "state": "MA",
+      "publication_date": "2025-10-30",
+      "original_report_source_url": "https://www.mass.gov/doc/audit-report-office-of-medicaid-masshealth-review-of-durable-medical-equipment-providers/download"
+    }
+  ],
+  "quotes": [
+    {
+      "quote_id": "q-1",
+      "citation_id": "c-qT1_discover_reports-118",
+      "question_id": "T1_discover_reports",
+      "text": "This audit highlights persistent vulnerability in Medicaid capitation payments to MCOs for deceased enrollees, emphasizing the need for robust DMF/T-MSIS data matching and quarterly death records checks under the OBBB Act; findings suppo...",
+      "location_hint": "source=report;report_id=118"
+    },
+    {
+      "quote_id": "q-2",
+      "citation_id": "c-qT1_discover_reports-119",
+      "question_id": "T1_discover_reports",
+      "text": "The Illinois audit highlights gaps in inmate data integration and enrollment suspension controls that allow capitation payments for incarcerated enrollees to continue. Strengthening automated penalties and cross-agency data sharing can s...",
+      "location_hint": "source=report;report_id=119"
+    },
+    {
+      "quote_id": "q-3",
+      "citation_id": "c-qT1_discover_reports-123",
+      "question_id": "T1_discover_reports",
+      "text": "The audit highlights systemic gaps in DOH's network adequacy oversight, primarily around data reliability, process consistency, and timely communication with MCOs, suggesting that strengthening PNDS governance and cross-agency collaborat...",
+      "location_hint": "source=report;report_id=123"
+    },
+    {
+      "quote_id": "q-4",
+      "citation_id": "c-qT1_discover_reports-125",
+      "question_id": "T1_discover_reports",
+      "text": "This systemic performance audit identifies chronic governance, planning, and transparency gaps in Utah's OIG for Medicaid, revealing a reactive, under-resourced oversight model with uneven performance metrics. The findings suggest meanin...",
+      "location_hint": "source=report;report_id=125"
+    },
+    {
+      "quote_id": "q-5",
+      "citation_id": "c-qT1_discover_reports-118",
+      "question_id": "T1_extract_reports_01",
+      "text": "Reviewed 409,862 net Medicaid capitation payments of $50 or more totaling $408,465,511 ($263,335,398 Federal share) made during the audit period to MCOs in 35 States, Puerto Rico, and Washington, DC, on behalf of deceased enrollees whose...",
+      "location_hint": "source=report;report_id=118"
+    },
+    {
+      "quote_id": "q-6",
+      "citation_id": "c-qT1_discover_reports-119",
+      "question_id": "T1_extract_reports_01",
+      "text": "Audit period October 1, 2020, through September 30, 2023, covering $22.5 million in Medicaid managed care capitation payments made on behalf of 11,722 incarcerated Illinois Medicaid enrollees; stratified random sample of 100 enrollees wi...",
+      "location_hint": "source=report;report_id=119"
+    }
+  ],
+  "claim_support": [
+    {
+      "claim_id": "claim-T1_discover_reports-1",
+      "question_id": "T1_discover_reports",
+      "claim_text": "Top match for task 'Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 86.9.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4"
+      ]
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01-1",
+      "question_id": "T1_extract_reports_01",
+      "claim_text": "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-5",
+        "q-6"
+      ]
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_deliver_csv-1",
+      "question_id": "T1_extract_reports_01_deliver_csv",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_run_query-1",
+      "question_id": "T1_extract_reports_01_run_query",
+      "claim_text": "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_validate_matches-1",
+      "question_id": "T1_extract_reports_01_validate_matches",
+      "claim_text": "Top match for task 'Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_fetch_sources_03-1",
+      "question_id": "T1_fetch_sources_03",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T1_validate_reports_02-1",
+      "question_id": "T1_validate_reports_02",
+      "claim_text": "Top match for task 'Review the extracted rows and mark which reports are definitely relevant to managed care/Medicaid based on title, audit_scope, and audit_period. Flag any ambiguous titles for manual review.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_validate_reports_02-122",
+        "c-qT1_discover_reports-123"
+      ],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T2_extract_findings-1",
+      "question_id": "T2_extract_findings",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T2_extract_findings_full-1",
+      "question_id": "T2_extract_findings_full",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency, T2_run_smoke_test:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T2_fix_sql_casts-1",
+      "question_id": "T2_fix_sql_casts",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T2_manual_review_uncertain-1",
+      "question_id": "T2_manual_review_uncertain",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_extract_findings_full:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T2_run_smoke_test-1",
+      "question_id": "T2_run_smoke_test",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T2_validate_types-1",
+      "question_id": "T2_validate_types",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T3_trend_and_severity_analysis-1",
+      "question_id": "T3_trend_and_severity_analysis",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T4_financial_and_geography_analysis-1",
+      "question_id": "T4_financial_and_geography_analysis",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T5_compile_citations_and_examples-1",
+      "question_id": "T5_compile_citations_and_examples",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T4_financial_and_geography_analysis:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T6_coverage_gaps_and_confidence-1",
+      "question_id": "T6_coverage_gaps_and_confidence",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": []
+    },
+    {
+      "claim_id": "claim-T7_standardize_and_clean_findings-1",
+      "question_id": "T7_standardize_and_clean_findings",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": []
+    }
+  ],
+  "claim_audit": [
+    {
+      "claim_id": "claim-T1_discover_reports-1",
+      "section_id": "S1",
+      "claim_text": "Top match for task 'Which audit reports in the database fall within 2022-03-05 through 2026-03-05 and match managed care / Medicaid relevance?' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 86.9.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-1",
+        "q-2",
+        "q-3",
+        "q-4"
+      ],
+      "supported": true,
+      "support_score": 1.0,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01-1",
+      "section_id": "S2",
+      "claim_text": "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [
+        "q-5",
+        "q-6"
+      ],
+      "supported": true,
+      "support_score": 1.0,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_deliver_csv-1",
+      "section_id": "S3",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_run_query-1",
+      "section_id": "S4",
+      "claim_text": "Top match for task 'Run the SQL query to return candidate reports published between '2022-03-05' and '2026-03-05' that mention 'managed care' or 'Medicaid' in title or audit_scope. Return columns: id (report_id), report_title, state, publication_date, publication_year, original_report_source_url, pages, audit_scope, audit_period_start_date, audit_period_end_date, file_path_if_any.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [],
+      "supported": true,
+      "support_score": 0.9,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_extract_reports_01_validate_matches-1",
+      "section_id": "S5",
+      "claim_text": "Top match for task 'Validate that returned rows actually mention 'managed care' or 'Medicaid' (case-insensitive) in title or audit_scope; flag borderline matches (e.g., 'managed-care', misspellings) and suggest expanded search terms if needed.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_discover_reports-123",
+        "c-qT1_discover_reports-125"
+      ],
+      "quote_ids": [],
+      "supported": true,
+      "support_score": 0.9,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_fetch_sources_03-1",
+      "section_id": "S6",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T1_validate_reports_02-1",
+      "section_id": "S7",
+      "claim_text": "Top match for task 'Review the extracted rows and mark which reports are definitely relevant to managed care/Medicaid based on title, audit_scope, and audit_period. Flag any ambiguous titles for manual review.' is 'Medicaid Agencies Made Millions in Unallowable Capitation Payments to Managed Care Organizations on Behalf of Deceased Enrollees' (report_id=118) with relevance 88.8.",
+      "citation_ids": [
+        "c-qT1_discover_reports-118",
+        "c-qT1_discover_reports-119",
+        "c-qT1_validate_reports_02-122",
+        "c-qT1_discover_reports-123"
+      ],
+      "quote_ids": [],
+      "supported": true,
+      "support_score": 0.9,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_extract_findings-1",
+      "section_id": "S8",
+      "claim_text": "Task did not produce strong report-level evidence.",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_extract_findings_full-1",
+      "section_id": "S9",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency, T2_run_smoke_test:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_fix_sql_casts-1",
+      "section_id": "S10",
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_manual_review_uncertain-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_extract_findings_full:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_run_smoke_test-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T2_fix_sql_casts:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T2_validate_types-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T3_trend_and_severity_analysis-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T4_financial_and_geography_analysis-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T5_compile_citations_and_examples-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time, T4_financial_and_geography_analysis:skipped_dependency).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T6_coverage_gaps_and_confidence-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    },
+    {
+      "claim_id": "claim-T7_standardize_and_clean_findings-1",
+      "section_id": null,
+      "claim_text": "Dependency chain did not produce evidence (T2_extract_findings:skipped_time).",
+      "citation_ids": [],
+      "quote_ids": [],
+      "supported": false,
+      "support_score": 0.3,
+      "rationale": "Derived from deterministic claim-support mapping."
+    }
+  ]
+}
