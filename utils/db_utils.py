@@ -3,7 +3,7 @@ import json
 from datetime import datetime
 from flask import current_app
 from app import db
-from models import Report, Finding, Recommendation, Objective, Keyword, AIProcessingLog
+from models import Report, Finding, Recommendation, Objective, GlossaryTerm, Keyword, AIProcessingLog
 from utils.source_identity import assign_entity_source_uids
 
 
@@ -249,45 +249,53 @@ def update_report_in_db(report_id, updated_data):
                 else:
                     logging.warning(f"Ignoring unknown field: {key}")
 
-        # Update objectives
+        # Update objectives (only if actually changed — the edit form always
+        # submits every section, and rebuilding rows unnecessarily churns IDs)
         if 'objectives' in updated_data:
             objectives_data = updated_data['objectives']
-            logging.info(f"Updating {len(objectives_data)} objectives")
-
-            # Delete existing objectives
-            deleted_count = Objective.query.filter_by(
-                report_id=report_id).delete()
-            logging.debug(f"Deleted {deleted_count} existing objectives")
 
             objective_texts = [
                 item if isinstance(item, str) else item.get('objective_text', '')
                 for item in objectives_data
             ]
             objective_texts = [item for item in objective_texts if item and item.strip()]
-            for obj_text, source_uid in zip(
-                objective_texts,
-                assign_entity_source_uids(
-                    report.source_uid, "objective", objective_texts
-                ),
-            ):
-                db.session.add(
-                    Objective(
-                        report_id=report_id,
-                        source_uid=source_uid,
-                        objective_text=obj_text,
+
+            existing_objective_texts = [
+                o.objective_text
+                for o in Objective.query.filter_by(report_id=report_id)
+                .order_by(Objective.id).all()
+            ]
+
+            if objective_texts == existing_objective_texts:
+                logging.debug("Objectives unchanged, leaving existing rows")
+            else:
+                logging.info(f"Updating {len(objective_texts)} objectives")
+                deleted_count = Objective.query.filter_by(
+                    report_id=report_id).delete()
+                logging.debug(f"Deleted {deleted_count} existing objectives")
+
+                for obj_text, source_uid in zip(
+                    objective_texts,
+                    assign_entity_source_uids(
+                        report.source_uid, "objective", objective_texts
+                    ),
+                ):
+                    db.session.add(
+                        Objective(
+                            report_id=report_id,
+                            source_uid=source_uid,
+                            objective_text=obj_text,
+                        )
                     )
-                )
 
-        # Update findings
+        # Update findings and recommendations together: recommendations
+        # reference findings via related_finding_id (FK without ON DELETE),
+        # so recommendations must be deleted before findings. Rebuilding
+        # these rows also wipes enrichment data (severity scores, dollar
+        # amounts, categories, finding links), so unchanged sections are
+        # left untouched.
+        finding_rows = None
         if 'findings' in updated_data:
-            findings_data = updated_data['findings']
-            logging.info(f"Updating {len(findings_data)} findings")
-
-            # Delete existing findings
-            deleted_count = Finding.query.filter_by(
-                report_id=report_id).delete()
-            logging.debug(f"Deleted {deleted_count} existing findings")
-
             finding_rows = [
                 {
                     "text": item if isinstance(item, str) else item.get('finding_text', ''),
@@ -295,11 +303,67 @@ def update_report_in_db(report_id, updated_data):
                     if isinstance(item, str)
                     else item.get('financial_impact'),
                 }
-                for item in findings_data
+                for item in updated_data['findings']
             ]
             finding_rows = [
                 item for item in finding_rows if item["text"] and item["text"].strip()
             ]
+
+        recommendation_texts = None
+        if 'recommendations' in updated_data:
+            recommendation_texts = [
+                item if isinstance(item, str) else item.get('recommendation_text', '')
+                for item in updated_data['recommendations']
+            ]
+            recommendation_texts = [
+                item for item in recommendation_texts if item and item.strip()
+            ]
+
+        findings_changed = False
+        existing_findings = []
+        if finding_rows is not None:
+            existing_findings = (
+                Finding.query.filter_by(report_id=report_id)
+                .order_by(Finding.id).all()
+            )
+            findings_changed = (
+                [item["text"] for item in finding_rows]
+                != [f.finding_text for f in existing_findings]
+            )
+
+        recommendations_changed = False
+        if recommendation_texts is not None:
+            existing_recommendation_texts = [
+                r.recommendation_text
+                for r in Recommendation.query.filter_by(report_id=report_id)
+                .order_by(Recommendation.id).all()
+            ]
+            recommendations_changed = (
+                recommendation_texts != existing_recommendation_texts
+            )
+
+        if recommendations_changed:
+            logging.info(f"Updating {len(recommendation_texts)} recommendations")
+            deleted_count = Recommendation.query.filter_by(
+                report_id=report_id).delete()
+            logging.debug(f"Deleted {deleted_count} existing recommendations")
+        elif recommendation_texts is not None:
+            logging.debug("Recommendations unchanged, leaving existing rows")
+
+        if findings_changed:
+            logging.info(f"Updating {len(finding_rows)} findings")
+
+            if not recommendations_changed:
+                # Surviving recommendations still point at the old findings;
+                # clear the links so the finding delete passes FK checks.
+                Recommendation.query.filter_by(report_id=report_id).update(
+                    {'related_finding_id': None}
+                )
+
+            deleted_count = Finding.query.filter_by(
+                report_id=report_id).delete()
+            logging.debug(f"Deleted {deleted_count} existing findings")
+
             finding_source_uids = assign_entity_source_uids(
                 report.source_uid,
                 "finding",
@@ -314,25 +378,17 @@ def update_report_in_db(report_id, updated_data):
                         financial_impact=item["financial_impact"],
                     )
                 )
+        elif finding_rows is not None:
+            logging.debug("Finding texts unchanged, leaving existing rows")
+            # Still apply financial impact edits in place.
+            for existing, item in zip(existing_findings, finding_rows):
+                if (
+                    item["financial_impact"] is not None
+                    and existing.financial_impact != item["financial_impact"]
+                ):
+                    existing.financial_impact = item["financial_impact"]
 
-        # Update recommendations
-        if 'recommendations' in updated_data:
-            recommendations_data = updated_data['recommendations']
-            logging.info(
-                f"Updating {len(recommendations_data)} recommendations")
-
-            # Delete existing recommendations
-            deleted_count = Recommendation.query.filter_by(
-                report_id=report_id).delete()
-            logging.debug(f"Deleted {deleted_count} existing recommendations")
-
-            recommendation_texts = [
-                item if isinstance(item, str) else item.get('recommendation_text', '')
-                for item in recommendations_data
-            ]
-            recommendation_texts = [
-                item for item in recommendation_texts if item and item.strip()
-            ]
+        if recommendations_changed:
             for rec_text, source_uid in zip(
                 recommendation_texts,
                 assign_entity_source_uids(
@@ -346,6 +402,55 @@ def update_report_in_db(report_id, updated_data):
                         recommendation_text=rec_text,
                     )
                 )
+
+        # Update glossary terms (rebuild only when actually changed)
+        if 'glossary' in updated_data:
+            glossary_rows = []
+            seen_acronyms = set()
+            for item in updated_data['glossary']:
+                if not isinstance(item, dict):
+                    continue
+                acronym = (item.get('acronym') or '').strip()
+                definition = (item.get('definition') or '').strip()
+                if not acronym or not definition:
+                    continue
+                dedupe_key = acronym.upper()
+                if dedupe_key in seen_acronyms:
+                    continue
+                seen_acronyms.add(dedupe_key)
+                glossary_rows.append({
+                    "acronym": acronym,
+                    "definition": definition,
+                    "source": item.get('source') or 'manual',
+                })
+
+            existing_glossary = (
+                GlossaryTerm.query.filter_by(report_id=report_id)
+                .order_by(GlossaryTerm.id).all()
+            )
+            existing_pairs = [(g.acronym, g.definition) for g in existing_glossary]
+            new_pairs = [(g["acronym"], g["definition"]) for g in glossary_rows]
+
+            if new_pairs == existing_pairs:
+                logging.debug("Glossary unchanged, leaving existing rows")
+            else:
+                logging.info(f"Updating {len(glossary_rows)} glossary terms")
+                GlossaryTerm.query.filter_by(report_id=report_id).delete()
+                glossary_source_uids = assign_entity_source_uids(
+                    report.source_uid,
+                    "glossary_term",
+                    [item["acronym"] for item in glossary_rows],
+                )
+                for item, source_uid in zip(glossary_rows, glossary_source_uids):
+                    db.session.add(
+                        GlossaryTerm(
+                            report_id=report_id,
+                            source_uid=source_uid,
+                            acronym=item["acronym"],
+                            definition=item["definition"],
+                            source=item["source"],
+                        )
+                    )
 
         # Update keywords - with many-to-many relationship
         keywords_data = None

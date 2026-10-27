@@ -188,3 +188,7 @@ exports/
 Thumbs.db
 ehthumbs.db
 Desktop.ini
+
+# Stored report PDFs (backed by the database, re-downloadable)
+storage/
+backups/

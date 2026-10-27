@@ -11,6 +11,13 @@ from utils.token_usage_logger import TokenUsageLogger
 # Using Gemini 2.5 Flash model for structured output
 GEMINI_MODEL = "gemini-2.5-flash"
 
+class GlossaryEntry(BaseModel):
+    """One acronym definition for the per-report glossary."""
+    acronym: str = Field(..., description="The acronym or initialism exactly as it appears in the extracted fields, e.g. 'MCO'")
+    definition: str = Field(..., description="The expanded form, preferring the expansion given in the report itself")
+    from_document: bool = Field(..., description="True if the report text itself expands this acronym; False if inferred from general knowledge")
+
+
 class ReportData(BaseModel):
     """Pydantic model for structured audit report data extraction - compatible with existing database schema"""
     report_title: str = Field(..., description="The full title of the audit report, converted to standard title case (e.g., 'Annual Audit Report') even if it appears in all caps in the source.")
@@ -28,6 +35,7 @@ class ReportData(BaseModel):
     state: str = Field(..., description="The US state code related to the report (e.g., 'NY', 'CA'). Use 'US' for federal agencies and nationwide reports.")
     audit_scope: str = Field(..., description="The scope of the audit, including only the time period.")
     extracted_keywords: List[str] = Field(default_factory=list, description="Relevant keywords extracted from the report content")
+    glossary: List[GlossaryEntry] = Field(default_factory=list, description="Glossary of every acronym or initialism that appears in the extracted objectives, findings, recommendations, overall conclusion, or audit scope. Prefer the report's own expansion; set from_document=False when inferred from general knowledge.")
 
 class AIExtractionLog(BaseModel):
     """Log entry for AI extraction operations - compatible with existing database schema"""
@@ -72,6 +80,7 @@ def extract_data_with_gemini(pdf_text: str, api_key: str) -> tuple[ReportData, A
         - Extract all distinct findings, recommendations, and objectives as separate list items.
         - Identify the US state code or use 'US' for federal reports.
         - Generate relevant keywords that would help with searching and categorization.
+        - Build a glossary defining every acronym or initialism that appears in the extracted objectives, findings, recommendations, overall conclusion, or audit scope. Prefer the report's own expansion (set from_document=true); if the report never expands it, define it from general knowledge of Medicaid/government auditing (set from_document=false). Do not define acronyms that only appear elsewhere in the report, US state codes, or report numbers.
         
         Here is the audit report text to analyze:
         

@@ -20,20 +20,30 @@ class AuditSearchService:
         self.classifier = MedicaidAuditClassifier()
     
     def get_classifier_status(self):
-        """Get the current status of the classifier service."""
+        """Get the current status of the classifier service.
+
+        Returns the shape the audit-search page expects:
+        {success, status: {available, provider, provider_name, model}}
+        """
         try:
+            available = self.classifier.classifier.is_available()
+            provider = self.classifier.provider
+            provider_names = {'openai': 'OpenAI', 'gemini': 'Google Gemini'}
             return {
-                'available': True,
-                'classifier_type': 'MedicaidAuditClassifier',
-                'searcher_type': 'MedicaidAuditSearcher',
-                'status': 'ready'
+                'success': True,
+                'status': {
+                    'available': available,
+                    'provider': provider,
+                    'provider_name': provider_names.get(provider, provider),
+                    'model': self.classifier.model,
+                }
             }
         except Exception as e:
             logger.error(f"Error getting classifier status: {e}")
             return {
-                'available': False,
+                'success': False,
                 'error': str(e),
-                'status': 'error'
+                'status': {'available': False, 'provider': None}
             }
     
     def search(self, query, state=None, start_date=None, num_results=10):
@@ -74,10 +84,12 @@ class AuditSearchService:
             }
             
         except Exception as e:
-            logger.error(f"Search error: {e}")
+            from scraper.search import mask_api_key
+            safe_error = mask_api_key(e)
+            logger.error(f"Search error: {safe_error}")
             return {
                 'success': False,
-                'error': str(e),
+                'error': safe_error,
                 'results': [],
                 'count': 0
             }
@@ -179,34 +191,61 @@ class AuditSearchService:
             ScrapingQueue.status.in_(['pending_review', 'pending'])
         ).order_by(ScrapingQueue.created_at.desc()).all()
     
-    def approve_for_processing(self, item_ids, ai_provider="openai", ai_model=None):
-        """Approve selected items for full AI processing with specified provider and model."""
+    def approve_for_processing(self, item_ids, ai_provider="openai", ai_model=None,
+                               run_summary=True, run_embeddings=True):
+        """Approve selected items for AI processing with provider/model and pipeline choices."""
         approved_count = 0
-        
+
         for item_id in item_ids:
             item = db.session.query(ScrapingQueue).filter_by(
                 id=item_id
             ).filter(
                 ScrapingQueue.status.in_(['pending_review', 'pending'])
             ).first()
-            
+
             if item:
                 item.status = 'pending'
-                # Store AI provider and model preferences in metadata
+                item.user_override = True
+                # Store processing preferences in metadata (MutableDict, so
+                # in-place updates are tracked and persisted).
                 if not item.document_metadata:
                     item.document_metadata = {}
                 item.document_metadata['ai_provider'] = ai_provider
-                if ai_model:
-                    item.document_metadata['ai_model'] = ai_model
+                item.document_metadata['ai_model'] = ai_model
+                item.document_metadata['run_summary'] = run_summary
+                item.document_metadata['run_embeddings'] = run_embeddings
                 approved_count += 1
-        
+
         db.session.commit()
-        
+
         # Start background processing for approved items
         if approved_count > 0:
             self._start_background_processing()
-            
+
         return approved_count
+
+    def retry_failed_items(self, item_ids):
+        """Reset failed queue items to pending and restart processing."""
+        retried_count = 0
+
+        for item_id in item_ids:
+            item = db.session.query(ScrapingQueue).filter_by(
+                id=item_id, status='failed'
+            ).first()
+
+            if item:
+                item.status = 'pending'
+                item.retry_count = 0
+                item.error_message = None
+                item.completed_at = None
+                retried_count += 1
+
+        db.session.commit()
+
+        if retried_count > 0:
+            self._start_background_processing()
+
+        return retried_count
     
     def skip_items(self, item_ids):
         """Skip selected items (mark as skipped)."""

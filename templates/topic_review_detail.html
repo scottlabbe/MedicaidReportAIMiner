@@ -23,6 +23,51 @@
     Confidence values are model self-assessments and are not calibrated. Approve only when the selected evidence directly supports the topic.
 </div>
 
+{% if current_review and current_review.review_origin == 'agent' and current_review.state == 'complete' %}
+<div class="card border-info mb-4">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+            <span class="badge text-bg-info">Agent review</span>
+            <span class="badge {% if current_review.audit_status == 'endorsed' %}text-bg-success{% elif current_review.audit_status == 'corrected' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                {{ current_review.audit_status|replace('_', ' ')|title }}
+            </span>
+            <span class="ms-2">{{ current_review.reviewer_id }} · {{ current_review.reviewed_at }}</span>
+        </div>
+        {% if current_review.audited_by %}
+        <div class="small text-muted">Audited by {{ current_review.audited_by }} at {{ current_review.audited_at }}</div>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        {% if current_review.auto_flags %}
+        <p class="mb-1 fw-semibold">Automatic flags raised during agent review:</p>
+        <ul class="mb-3">
+            {% for flag in current_review.auto_flags %}
+            <li>
+                <code>{{ flag.code }}</code>
+                {% if flag.topicKey %} — {{ topic_definitions.get(flag.topicKey, {}).get('name', flag.topicKey) }}{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="mb-3">The agent review completed without flags. This report was sampled for monitoring.</p>
+        {% endif %}
+        {% if current_review.audit_status == 'unaudited' %}
+        <form method="post" action="{{ url_for('topic_review.topic_review_endorse', input_id=input.id) }}" class="d-flex flex-wrap align-items-end gap-2">
+            <div>
+                <label class="form-label" for="auditor-id">Auditor ID</label>
+                <input id="auditor-id" class="form-control" name="auditor_id" required value="{{ default_reviewer }}">
+            </div>
+            <button class="btn btn-outline-success" type="submit">Endorse agent review</button>
+            <div class="small text-muted w-100 mt-1">
+                Endorsing records that you audited this review and it needs no changes.
+                To correct it instead, edit the decisions below and complete a new review — it will supersede the agent review.
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
 <form method="post">
     <div class="row g-3 mb-4">
         <div class="col-md-4">
@@ -135,6 +180,10 @@
             <span class="badge {% if review.state == 'complete' %}text-bg-success{% elif review.state == 'superseded' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
                 {{ review.state|title }}
             </span>
+            {% if review.review_origin == 'agent' %}
+            <span class="badge text-bg-info">Agent</span>
+            {% if review.audit_status == 'corrected' %}<span class="badge text-bg-secondary">Corrected</span>{% endif %}
+            {% endif %}
             {{ review.reviewer_id }} · {{ review.reviewed_at or "Not completed" }}
         </div>
         <div class="card-body">

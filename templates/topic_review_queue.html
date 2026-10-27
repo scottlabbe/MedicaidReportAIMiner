@@ -3,12 +3,17 @@
 {% block content %}
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
-        <h1 class="mb-1"><i class="fas fa-layer-group me-2"></i>Topic Review</h1>
-        <p class="text-muted mb-0">Review model proposals before any topic assignment can be exported.</p>
+        <h1 class="mb-1"><i class="fas fa-layer-group me-2"></i>Topic Review Monitor</h1>
+        <p class="text-muted mb-0">Agent reviews complete automatically; audit flagged and sampled reviews here, then endorse or correct them.</p>
     </div>
-    <a class="btn btn-outline-primary" href="{{ url_for('topic_review.topic_export_index') }}">
-        View signed exports
-    </a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary" href="{{ url_for('topic_review.topic_review_metrics') }}">
+            Metrics
+        </a>
+        <a class="btn btn-outline-primary" href="{{ url_for('topic_review.topic_export_index') }}">
+            View signed exports
+        </a>
+    </div>
 </div>
 
 <div class="card mb-4">
@@ -17,7 +22,9 @@
             <div class="col-md-3">
                 <label class="form-label" for="topic-review-status">Review status</label>
                 <select id="topic-review-status" class="form-select" name="status">
-                    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="flagged" {% if filters.status == 'flagged' %}selected{% endif %}>Flagged for audit</option>
+                    <option value="unaudited" {% if filters.status == 'unaudited' %}selected{% endif %}>Unaudited agent reviews</option>
+                    <option value="pending" {% if filters.status == 'pending' %}selected{% endif %}>Pending review</option>
                     <option value="completed" {% if filters.status == 'completed' %}selected{% endif %}>Completed</option>
                     <option value="all" {% if filters.status == 'all' %}selected{% endif %}>All</option>
                 </select>
@@ -70,6 +77,15 @@
                     <span class="badge {% if row.review.state == 'complete' %}text-bg-success{% else %}text-bg-warning{% endif %}">
                         {{ row.review.state|replace('_', ' ')|title }}
                     </span>
+                    {% if row.review.review_origin == 'agent' %}
+                    <span class="badge text-bg-info">Agent</span>
+                    <span class="badge {% if row.review.audit_status == 'endorsed' %}text-bg-success{% elif row.review.audit_status == 'corrected' %}text-bg-secondary{% else %}text-bg-warning{% endif %}">
+                        {{ row.review.audit_status|replace('_', ' ')|title }}
+                    </span>
+                    {% if row.review.auto_flags %}
+                    <span class="badge text-bg-danger">{{ row.review.auto_flags|length }} flag{{ 's' if row.review.auto_flags|length != 1 }}</span>
+                    {% endif %}
+                    {% endif %}
                     <div class="small text-muted mt-1">{{ row.review.reviewer_id }}</div>
                     {% else %}
                     <span class="badge text-bg-warning">Not reviewed</span>

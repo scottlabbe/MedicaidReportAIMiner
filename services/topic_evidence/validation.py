@@ -53,6 +53,20 @@ def validate_classification_output(
         )
 
     content = classifier_input.get("content", {})
+    for topic in output.topics:
+        errors.extend(
+            validate_evidence_items(topic.evidence, content, topic.topic_key)
+        )
+    return errors
+
+
+def validate_evidence_items(
+    evidence_items,
+    content: dict,
+    topic_key: str | None,
+) -> list[ProposalValidationError]:
+    """Validate evidence citations against an immutable classifier-input payload."""
+    errors: list[ProposalValidationError] = []
     findings = {
         item["sourceUid"]: item for item in content.get("findings", [])
     }
@@ -61,61 +75,60 @@ def validate_classification_output(
     }
     report_fields = content.get("report", {})
 
-    for topic in output.topics:
-        for evidence in topic.evidence:
-            if evidence.source_type == "finding":
-                source = findings.get(str(evidence.source_uid))
-                if source is None:
-                    errors.append(
-                        ProposalValidationError(
-                            "finding-not-owned-by-report",
-                            f"Finding {evidence.source_uid} is not in the classifier input",
-                            topic.topic_key,
-                        )
+    for evidence in evidence_items:
+        if evidence.source_type == "finding":
+            source = findings.get(str(evidence.source_uid))
+            if source is None:
+                errors.append(
+                    ProposalValidationError(
+                        "finding-not-owned-by-report",
+                        f"Finding {evidence.source_uid} is not in the classifier input",
+                        topic_key,
                     )
-                elif source["textSha256"] != evidence.text_sha256:
-                    errors.append(
-                        ProposalValidationError(
-                            "finding-hash-mismatch",
-                            f"Finding {evidence.source_uid} hash does not match",
-                            topic.topic_key,
-                        )
+                )
+            elif source["textSha256"] != evidence.text_sha256:
+                errors.append(
+                    ProposalValidationError(
+                        "finding-hash-mismatch",
+                        f"Finding {evidence.source_uid} hash does not match",
+                        topic_key,
                     )
-            elif evidence.source_type == "recommendation":
-                source = recommendations.get(str(evidence.source_uid))
-                if source is None:
-                    errors.append(
-                        ProposalValidationError(
-                            "recommendation-not-owned-by-report",
-                            f"Recommendation {evidence.source_uid} is not in the classifier input",
-                            topic.topic_key,
-                        )
+                )
+        elif evidence.source_type == "recommendation":
+            source = recommendations.get(str(evidence.source_uid))
+            if source is None:
+                errors.append(
+                    ProposalValidationError(
+                        "recommendation-not-owned-by-report",
+                        f"Recommendation {evidence.source_uid} is not in the classifier input",
+                        topic_key,
                     )
-                elif source["textSha256"] != evidence.text_sha256:
-                    errors.append(
-                        ProposalValidationError(
-                            "recommendation-hash-mismatch",
-                            f"Recommendation {evidence.source_uid} hash does not match",
-                            topic.topic_key,
-                        )
+                )
+            elif source["textSha256"] != evidence.text_sha256:
+                errors.append(
+                    ProposalValidationError(
+                        "recommendation-hash-mismatch",
+                        f"Recommendation {evidence.source_uid} hash does not match",
+                        topic_key,
                     )
-            else:
-                input_field = REPORT_FIELD_MAP[evidence.field_name]
-                value = report_fields.get(input_field)
-                if not isinstance(value, str) or not value.strip():
-                    errors.append(
-                        ProposalValidationError(
-                            "report-metadata-missing",
-                            f"Report metadata field {evidence.field_name} is empty",
-                            topic.topic_key,
-                        )
+                )
+        else:
+            input_field = REPORT_FIELD_MAP[evidence.field_name]
+            value = report_fields.get(input_field)
+            if not isinstance(value, str) or not value.strip():
+                errors.append(
+                    ProposalValidationError(
+                        "report-metadata-missing",
+                        f"Report metadata field {evidence.field_name} is empty",
+                        topic_key,
                     )
-                elif entity_text_sha256(value) != evidence.value_sha256:
-                    errors.append(
-                        ProposalValidationError(
-                            "report-metadata-hash-mismatch",
-                            f"Report metadata field {evidence.field_name} hash does not match",
-                            topic.topic_key,
-                        )
+                )
+            elif entity_text_sha256(value) != evidence.value_sha256:
+                errors.append(
+                    ProposalValidationError(
+                        "report-metadata-hash-mismatch",
+                        f"Report metadata field {evidence.field_name} hash does not match",
+                        topic_key,
                     )
+                )
     return errors

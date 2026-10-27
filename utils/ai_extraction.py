@@ -23,6 +23,21 @@ except ImportError:
     GEMINI_AVAILABLE = False
 
 
+class GlossaryEntry(BaseModel):
+    acronym: str = Field(
+        ...,
+        description="The acronym or initialism exactly as it appears in the extracted fields, e.g. 'MCO'"
+    )
+    definition: str = Field(
+        ...,
+        description="The expanded form, preferring the expansion given in the report itself"
+    )
+    from_document: bool = Field(
+        ...,
+        description="True if the report text itself expands this acronym; False if the definition is inferred from general knowledge"
+    )
+
+
 class ReportData(BaseModel):
     report_title: str = Field(
         ...,
@@ -76,6 +91,11 @@ class ReportData(BaseModel):
         ..., description="The scope of the audit, including the time period.")
     extracted_keywords: List[str] = Field(
         [], description="Relevant keywords extracted from the report content")
+    glossary: List[GlossaryEntry] = Field(
+        [],
+        description=
+        "Glossary of every acronym or initialism that appears in the extracted objectives, findings, recommendations, overall conclusion, or audit scope above. Prefer the report's own expansion of each acronym; set from_document=False when the definition comes from general knowledge instead."
+    )
 
 
 class AIExtractionLog(BaseModel):
@@ -117,6 +137,13 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
         Focus on accuracy and be as detailed as possible. If some information is not present in the text, leave those fields empty or null.
         
         Always generate a potential_objective_summary that builds on the report objectives of the audit for future audits in a concise paragraph.
+
+        Glossary: build a glossary defining every acronym or initialism that appears in the
+        objectives, findings, recommendations, overall conclusion, or audit scope you extract.
+        Audit reports usually expand an acronym on first use - prefer that expansion and set
+        from_document=true. If the report never expands an acronym, define it from general
+        knowledge of Medicaid/government auditing and set from_document=false. Do not define
+        acronyms that only appear elsewhere in the report, US state codes, or report numbers.
         """
 
         # Prepare the user prompt
@@ -158,20 +185,6 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
             raw_response = response._raw_response
             if hasattr(raw_response, 'usage'):
                 actual_usage = raw_response.usage
-                # Log actual token usage
-                TokenUsageLogger.log_extraction(
-                    provider="OpenAI",
-                    model=model,
-                    input_tokens=actual_usage.prompt_tokens,
-                    output_tokens=actual_usage.completion_tokens,
-                    total_tokens=actual_usage.total_tokens,
-                    input_cost=0,  # Will be calculated below
-                    output_cost=0,  # Will be calculated below
-                    total_cost=0,  # Will be calculated below
-                    processing_time_ms=0,  # Will be set below
-                    status="IN_PROGRESS",
-                    report_title=response.report_title
-                )
         
         # Print extraction result for debugging
         print("\n=== AI EXTRACTION RESULT ===")

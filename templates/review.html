@@ -75,11 +75,14 @@
                         <button class="nav-link" id="keywords-tab" data-bs-toggle="tab" data-bs-target="#keywords" type="button" role="tab" aria-controls="keywords" aria-selected="false">Keywords</button>
                     </li>
                     <li class="nav-item" role="presentation">
+                        <button class="nav-link" id="glossary-tab" data-bs-toggle="tab" data-bs-target="#glossary" type="button" role="tab" aria-controls="glossary" aria-selected="false">Glossary</button>
+                    </li>
+                    <li class="nav-item" role="presentation">
                         <button class="nav-link" id="ai-info-tab" data-bs-toggle="tab" data-bs-target="#ai-info" type="button" role="tab" aria-controls="ai-info" aria-selected="false">AI Info</button>
                     </li>
                 </ul>
                 
-                <form id="extractionForm" action="{% if is_edit %}{{ url_for('report.report_edit', report_id=report_id) }}{% else %}{{ url_for('report.review', temp_id=temp_id) }}{% endif %}" method="POST">
+                <form id="extractionForm" action="{{ url_for('report.report_edit', report_id=report_id) }}" method="POST">
                     <input type="hidden" name="report_data" id="reportDataJson">
                     
                     <div class="tab-content" id="extractionTabsContent">
@@ -324,6 +327,46 @@
                             </div>
                         </div>
                         
+                        <!-- Glossary Tab -->
+                        <div class="tab-pane fade" id="glossary" role="tabpanel" aria-labelledby="glossary-tab">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h5>Acronym Glossary</h5>
+                                    <button type="button" class="btn btn-sm btn-success" id="addGlossaryBtn">
+                                        <i class="fas fa-plus"></i> Add Term
+                                    </button>
+                                </div>
+                                <p class="text-muted mt-2">Acronyms used in the extracted fields and their definitions. Manually edited terms are marked as "manual".</p>
+
+                                <div id="glossaryList" class="mt-3">
+                                    {% for term in report_data.glossary or [] %}
+                                    <div class="list-item glossary-item" data-source="{{ term.source }}">
+                                        <button type="button" class="btn btn-sm btn-danger remove-item">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        <div class="row mb-2">
+                                            <div class="col-md-3">
+                                                <label class="form-label">Acronym</label>
+                                                <input type="text" class="form-control glossary-acronym" value="{{ term.acronym }}">
+                                            </div>
+                                            <div class="col-md-9">
+                                                <label class="form-label">
+                                                    Definition
+                                                    {% if term.source == 'inferred' %}
+                                                    <span class="badge bg-secondary">inferred</span>
+                                                    {% elif term.source == 'manual' %}
+                                                    <span class="badge bg-info">manual</span>
+                                                    {% endif %}
+                                                </label>
+                                                <input type="text" class="form-control glossary-definition" value="{{ term.definition }}">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
                         <!-- AI Info Tab -->
                         <div class="tab-pane fade" id="ai-info" role="tabpanel" aria-labelledby="ai-info-tab">
                             <div class="mb-3">
@@ -414,6 +457,17 @@ document.addEventListener('DOMContentLoaded', function() {
         if (newKeyword && newKeyword.trim()) {
             addKeyword(newKeyword.trim());
         }
+    });
+
+    document.getElementById('addGlossaryBtn').addEventListener('click', function() {
+        addGlossaryTerm('', '');
+    });
+
+    // Editing an AI-provided glossary entry reclassifies it as manual
+    document.querySelectorAll('.glossary-item input').forEach(input => {
+        input.addEventListener('input', function() {
+            this.closest('.glossary-item').dataset.source = 'manual';
+        });
     });
     
     document.getElementById('addMultipleKeywordsBtn').addEventListener('click', function() {
@@ -512,6 +566,36 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
     
+    // Add new glossary term function
+    function addGlossaryTerm(acronym, definition) {
+        const glossaryList = document.getElementById('glossaryList');
+
+        const div = document.createElement('div');
+        div.className = 'list-item glossary-item';
+        div.dataset.source = 'manual';
+        div.innerHTML = `
+            <button type="button" class="btn btn-sm btn-danger remove-item">
+                <i class="fas fa-times"></i>
+            </button>
+            <div class="row mb-2">
+                <div class="col-md-3">
+                    <label class="form-label">Acronym</label>
+                    <input type="text" class="form-control glossary-acronym" value="${acronym}">
+                </div>
+                <div class="col-md-9">
+                    <label class="form-label">Definition <span class="badge bg-info">manual</span></label>
+                    <input type="text" class="form-control glossary-definition" value="${definition}">
+                </div>
+            </div>
+        `;
+
+        glossaryList.appendChild(div);
+
+        div.querySelector('.remove-item').addEventListener('click', function() {
+            div.remove();
+        });
+    }
+
     // Add new keyword function
     function addKeyword(text) {
         const keywordsList = document.getElementById('keywordsList');
@@ -574,7 +658,16 @@ document.addEventListener('DOMContentLoaded', function() {
             // Get keywords (trim remove-icon artifact and send both keys for compatibility)
             keywords: Array.from(document.querySelectorAll('.keyword-item')).map(item => {
                 return item.textContent.replace('×', '').trim();
-            }).filter(text => text.length > 0)
+            }).filter(text => text.length > 0),
+
+            // Get glossary terms
+            glossary: Array.from(document.querySelectorAll('.glossary-item'))
+                .map(item => ({
+                    acronym: item.querySelector('.glossary-acronym').value.trim(),
+                    definition: item.querySelector('.glossary-definition').value.trim(),
+                    source: item.dataset.source || 'manual'
+                }))
+                .filter(term => term.acronym.length > 0 && term.definition.length > 0)
         };
 
         reportData.extracted_keywords = reportData.keywords;

@@ -16,11 +16,17 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 
 from app import db
-from models import Report, Finding, Recommendation, Objective, Chunk, Block, Section
+from models import Report, Finding, Recommendation, Objective, GlossaryTerm, Chunk, Block, Section
 from utils.report_visibility import LIFECYCLE_ACTIVE, LIFECYCLE_EXCLUDED, LIFECYCLE_QUARANTINED
 from utils.source_identity import assign_entity_source_uids
+from utils.pdf_storage import save_pdf_bytes, has_stored_pdf
 
 logger = logging.getLogger(__name__)
+
+# PDFs whose extracted text is shorter than this are rejected as scanned/image-only.
+# The content hash is derived from extracted text, so empty-text PDFs would all
+# collide on the same hash and be silently skipped as duplicates of each other.
+MIN_EXTRACTABLE_TEXT_CHARS = 100
 
 
 class IngestionAction(Enum):
@@ -128,6 +134,21 @@ class IngestionService:
             return "completed"
         return "failed"
 
+    def _ensure_pdf_stored(self, report: Report, metadata: "PDFMetadata") -> None:
+        """
+        Persist the PDF bytes to filesystem storage and record the path.
+
+        Storage failures are logged but never fail ingestion.
+        """
+        try:
+            if has_stored_pdf(report) and report.pdf_storage_path:
+                return
+            relative_path = save_pdf_bytes(metadata.content_hash, metadata.raw_bytes)
+            if report.pdf_storage_path != relative_path:
+                report.pdf_storage_path = relative_path
+        except Exception as e:
+            logger.warning("Failed to store PDF for report %s: %s", report.id, e)
+
     def _acquire_ingestion_lock(self, content_hash: str) -> None:
         """
         Acquire a transaction-scoped advisory lock for this content hash.
@@ -204,14 +225,17 @@ class IngestionService:
         
         if existing:
             return existing
-        
-        if source_url:
+
+        # Only trust URL matching for real URLs. Pseudo-URLs like
+        # "Manual Upload: report.pdf" are filename-based, and different
+        # documents can share a filename.
+        if source_url and source_url.lower().startswith(("http://", "https://")):
             existing = self.db_session.query(Report).filter(
                 Report.original_report_source_url == source_url
             ).first()
             if existing:
                 return existing
-        
+
         return None
     
     def determine_action(
@@ -353,10 +377,7 @@ class IngestionService:
             
             from utils.ai_extraction import extract_data_with_ai
             from models import AIProcessingLog, Keyword
-            from services.research.severity_llm import (
-                FindingsSeverityLLMService,
-                mark_findings_for_manual_review,
-            )
+            from services.enrichment import EnrichmentService
 
             report_data, ai_log = extract_data_with_ai(raw_text, provider=ai_provider, model=ai_model)
 
@@ -375,9 +396,12 @@ class IngestionService:
                 report.llm_insight = data.get('llm_insight')
                 report.potential_objective_summary = data.get('potential_objective_summary')
 
-                self.db_session.query(Finding).filter_by(report_id=report.id).delete()
+                # Recommendations reference findings via related_finding_id
+                # (FK without ON DELETE), so they must be deleted first.
                 self.db_session.query(Recommendation).filter_by(report_id=report.id).delete()
+                self.db_session.query(Finding).filter_by(report_id=report.id).delete()
                 self.db_session.query(Objective).filter_by(report_id=report.id).delete()
+                self.db_session.query(GlossaryTerm).filter_by(report_id=report.id).delete()
 
                 finding_texts = []
                 for finding_text in data.get('findings', []):
@@ -407,6 +431,7 @@ class IngestionService:
                 recommendation_source_uids = assign_entity_source_uids(
                     report.source_uid, "recommendation", recommendation_texts
                 )
+                created_recommendations = []
                 for rec_text, source_uid in zip(
                     recommendation_texts, recommendation_source_uids
                 ):
@@ -416,6 +441,7 @@ class IngestionService:
                         recommendation_text=rec_text,
                     )
                     self.db_session.add(rec)
+                    created_recommendations.append(rec)
 
                 objective_texts = []
                 for obj_text in data.get('objectives', []):
@@ -434,35 +460,64 @@ class IngestionService:
                     )
                     self.db_session.add(obj)
 
-                # Assign LLM severity scores using full report context.
-                if created_findings:
+                # Glossary: keep only entries whose acronym actually appears in
+                # the extracted fields; log dropped and uncovered acronyms.
+                from utils.glossary import validate_glossary
+                glossary_validation = validate_glossary(
+                    data.get('glossary', []) or [],
+                    [
+                        report.report_title or "",
+                        report.overall_conclusion or "",
+                        report.audit_scope or "",
+                        *objective_texts,
+                        *finding_texts,
+                        *recommendation_texts,
+                    ],
+                )
+                if glossary_validation.dropped:
+                    logger.info(
+                        "Report %s glossary: dropped %d entries not present in extracted fields: %s",
+                        report.id, len(glossary_validation.dropped),
+                        ", ".join(glossary_validation.dropped),
+                    )
+                if glossary_validation.missing:
+                    logger.info(
+                        "Report %s glossary: %d acronyms in extracted fields without definitions: %s",
+                        report.id, len(glossary_validation.missing),
+                        ", ".join(glossary_validation.missing),
+                    )
+                glossary_source_uids = assign_entity_source_uids(
+                    report.source_uid,
+                    "glossary_term",
+                    [entry["acronym"] for entry in glossary_validation.kept],
+                )
+                for entry, source_uid in zip(glossary_validation.kept, glossary_source_uids):
+                    self.db_session.add(
+                        GlossaryTerm(
+                            report_id=report.id,
+                            source_uid=source_uid,
+                            acronym=entry["acronym"],
+                            definition=entry["definition"],
+                            source=entry["source"],
+                        )
+                    )
+
+                # Enrich the extracted entities: dollar amounts, LLM severity
+                # scores, recommendation categories and finding links.
+                if created_findings or created_recommendations:
                     self.db_session.flush()
-                    try:
-                        severity_service = FindingsSeverityLLMService()
-                        severity_stats = severity_service.score_report(
-                            db_session=self.db_session,
-                            report=report,
-                            finding_ids=[finding.id for finding in created_findings if finding.id is not None],
-                        )
-                        logger.info(
-                            "Severity scoring completed for report %s: scored=%s review_needed=%s batches=%s",
+                    enrichment_result = EnrichmentService().enrich_report(
+                        db_session=self.db_session,
+                        report=report,
+                        findings=created_findings,
+                        recommendations=created_recommendations,
+                    )
+                    if enrichment_result.errors:
+                        logger.warning(
+                            "Enrichment for report %s completed with errors: %s",
                             report.id,
-                            severity_stats.scored_count,
-                            severity_stats.review_needed_count,
-                            severity_stats.batches,
+                            "; ".join(enrichment_result.errors),
                         )
-                    except Exception as severity_error:
-                        logger.error(
-                            "Severity scoring failed for report %s: %s",
-                            report.id,
-                            severity_error,
-                        )
-                        mark_findings_for_manual_review(created_findings, str(severity_error))
-                        for finding in created_findings:
-                            finding.severity_model = "gpt-5-mini"
-                            finding.severity_version = 1
-                            if finding.severity_scored_at is None:
-                                finding.severity_scored_at = datetime.utcnow()
 
                 # Replace keyword associations with the latest extracted set.
                 raw_keywords = data.get('extracted_keywords', []) or []
@@ -643,6 +698,23 @@ class IngestionService:
         try:
             metadata = self.extract_pdf_metadata(file_obj, filename)
             logger.info(f"Extracted metadata for {filename}: file_hash={metadata.file_hash[:8]}, content_hash={metadata.content_hash[:8]}, pages={metadata.page_count}")
+
+            if len(metadata.raw_text.strip()) < MIN_EXTRACTABLE_TEXT_CHARS:
+                logger.warning(
+                    "Rejecting %s: only %d characters of extractable text (likely a scanned image)",
+                    filename,
+                    len(metadata.raw_text.strip()),
+                )
+                return IngestionResult(
+                    success=False,
+                    report_id=None,
+                    action_taken=IngestionAction.SKIP_DUPLICATE,
+                    error_message=(
+                        "PDF contains no extractable text (likely a scanned image). "
+                        "Run OCR on the file before ingesting."
+                    ),
+                )
+
             self._acquire_ingestion_lock(metadata.content_hash)
             
             existing_report = self.find_existing_report(metadata, source_url)
@@ -658,6 +730,9 @@ class IngestionService:
             logger.info(f"Determined action: {action.value}, needs_summary={needs['summary']}, needs_embeddings={needs['embeddings']}")
             
             if action == IngestionAction.SKIP_DUPLICATE:
+                # Still capture the PDF file if we don't have it yet.
+                if existing_report is not None:
+                    self._ensure_pdf_stored(existing_report, metadata)
                 self.db_session.commit()
                 return IngestionResult(
                     success=True,
@@ -669,7 +744,8 @@ class IngestionService:
                 )
             
             report, is_new = self.get_or_create_report(metadata, source_url)
-            
+            self._ensure_pdf_stored(report, metadata)
+
             summary_completed = report.has_summary
             embeddings_completed = report.has_embeddings
             
@@ -784,6 +860,12 @@ class IngestionService:
             )
 
         try:
+            if report.content_sha256:
+                try:
+                    report.pdf_storage_path = save_pdf_bytes(report.content_sha256, raw_bytes)
+                except Exception as e:
+                    logger.warning("Failed to store PDF for report %s: %s", report.id, e)
+
             summary_completed = report.has_summary
             embeddings_completed = report.has_embeddings
 

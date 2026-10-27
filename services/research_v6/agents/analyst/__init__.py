@@ -1,2 +1,0 @@
-"""Analyst agent package."""
-

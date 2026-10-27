@@ -107,8 +107,14 @@ class TopicClassifierService:
             self.db_session.flush()
             proposals.append(proposal)
 
+            seen_findings: set[str] = set()
+            seen_recommendations: set[str] = set()
+            seen_fields: set[str] = set()
             for evidence in topic.evidence:
                 if evidence.source_type == "finding":
+                    if str(evidence.source_uid) in seen_findings:
+                        continue
+                    seen_findings.add(str(evidence.source_uid))
                     snapshot = finding_snapshots.get(str(evidence.source_uid))
                     finding = self.db_session.query(Finding).filter_by(
                         report_id=classifier_input.report_id,
@@ -127,6 +133,9 @@ class TopicClassifierService:
                             )
                         )
                 elif evidence.source_type == "recommendation":
+                    if str(evidence.source_uid) in seen_recommendations:
+                        continue
+                    seen_recommendations.add(str(evidence.source_uid))
                     snapshot = recommendation_snapshots.get(str(evidence.source_uid))
                     recommendation = self.db_session.query(Recommendation).filter_by(
                         report_id=classifier_input.report_id,
@@ -145,6 +154,9 @@ class TopicClassifierService:
                             )
                         )
                 else:
+                    if evidence.field_name in seen_fields:
+                        continue
+                    seen_fields.add(evidence.field_name)
                     input_field = report_field_map[evidence.field_name]
                     value = content["report"].get(input_field)
                     if isinstance(value, str) and value.strip():

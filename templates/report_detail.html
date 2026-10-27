@@ -13,6 +13,44 @@
                 Report Details
             </h1>
             <div>
+                {% if has_stored_pdf %}
+                <div class="btn-group me-2">
+                    <button type="button" class="btn btn-outline-warning dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-sync-alt me-1"></i> Reprocess
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <form method="post" action="{{ url_for('report.report_reprocess', report_id=report.id) }}"
+                                  onsubmit="return confirm('Re-run AI extraction and rebuild embeddings? Existing findings, recommendations, objectives and keywords will be replaced.');">
+                                <input type="hidden" name="run_summary" value="true">
+                                <input type="hidden" name="run_embeddings" value="true">
+                                <button type="submit" class="dropdown-item">Full reprocess (summary + embeddings)</button>
+                            </form>
+                        </li>
+                        <li>
+                            <form method="post" action="{{ url_for('report.report_reprocess', report_id=report.id) }}"
+                                  onsubmit="return confirm('Re-run AI extraction? Existing findings, recommendations, objectives and keywords will be replaced.');">
+                                <input type="hidden" name="run_summary" value="true">
+                                <input type="hidden" name="run_embeddings" value="false">
+                                <button type="submit" class="dropdown-item">Re-extract summary only</button>
+                            </form>
+                        </li>
+                        <li>
+                            <form method="post" action="{{ url_for('report.report_reprocess', report_id=report.id) }}"
+                                  onsubmit="return confirm('Rebuild RAG chunks and embeddings for this report?');">
+                                <input type="hidden" name="run_summary" value="false">
+                                <input type="hidden" name="run_embeddings" value="true">
+                                <button type="submit" class="dropdown-item">Rebuild embeddings only</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+                {% else %}
+                <button type="button" class="btn btn-outline-secondary me-2" disabled
+                        title="No stored PDF for this report. Run the PDF backfill script or re-upload it once.">
+                    <i class="fas fa-sync-alt me-1"></i> Reprocess
+                </button>
+                {% endif %}
                 <a href="{{ url_for('report.report_edit', report_id=report.id) }}" class="btn btn-outline-primary me-2">
                     <i class="fas fa-edit me-1"></i> Edit Report
                 </a>
@@ -34,6 +72,45 @@
                 <h5 class="mb-0">{{ report.report_title }}</h5>
             </div>
             <div class="card-body">
+                <!-- Processing status -->
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-3 pb-3 border-bottom">
+                    {% if report.lifecycle_status == 'excluded' %}
+                        <span class="badge bg-secondary">Excluded from analysis</span>
+                        {% if report.exclusion_reason %}
+                        <small class="text-muted">Reason: {{ report.exclusion_reason }}</small>
+                        {% endif %}
+                    {% elif report.lifecycle_status == 'active' %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-warning text-dark">Quarantined (not visible in analysis)</span>
+                    {% endif %}
+
+                    {% if report.summary_status == 'completed' %}
+                        <span class="badge bg-success"><i class="fas fa-check me-1"></i>Summary</span>
+                    {% elif report.summary_status == 'failed' %}
+                        <span class="badge bg-danger" title="{{ report.summary_error or '' }}"><i class="fas fa-times me-1"></i>Summary failed</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Summary: {{ report.summary_status or 'pending' }}</span>
+                    {% endif %}
+
+                    {% if report.embedding_status == 'completed' %}
+                        <span class="badge bg-success"><i class="fas fa-check me-1"></i>Embeddings</span>
+                    {% elif report.embedding_status == 'failed' %}
+                        <span class="badge bg-danger" title="{{ report.embedding_error or '' }}"><i class="fas fa-times me-1"></i>Embeddings failed</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Embeddings: {{ report.embedding_status or 'pending' }}</span>
+                    {% endif %}
+                </div>
+                {% if report.summary_error or report.embedding_error %}
+                <div class="alert alert-danger py-2 mb-3">
+                    {% if report.summary_error %}
+                    <div><strong>Summary error:</strong> <small>{{ report.summary_error }}</small></div>
+                    {% endif %}
+                    {% if report.embedding_error %}
+                    <div><strong>Embedding error:</strong> <small>{{ report.embedding_error }}</small></div>
+                    {% endif %}
+                </div>
+                {% endif %}
                 <div class="row mb-4">
                     <div class="col-md-4">
                         <h6 class="fw-bold">Audit Organization:</h6>
@@ -64,11 +141,13 @@
                         
                         <h6 class="fw-bold">Original Source:</h6>
                         <p>
-                            {% if report.original_report_source_url %}
+                            {% if report.original_report_source_url and report.original_report_source_url.lower().startswith('http') %}
                             <a href="{{ report.original_report_source_url }}" target="_blank">
                                 {{ report.original_report_source_url }}
                                 <i class="fas fa-external-link-alt ms-1"></i>
                             </a>
+                            {% elif report.original_report_source_url %}
+                            <span>{{ report.original_report_source_url }}</span>
                             {% else %}
                             <span class="text-muted">Not available</span>
                             {% endif %}
@@ -167,6 +246,41 @@
             </div>
         </div>
         
+        <!-- Glossary Section -->
+        <div class="card mb-4">
+            <div class="card-header bg-secondary">
+                <h5 class="mb-0">Glossary</h5>
+            </div>
+            <div class="card-body">
+                {% if report.glossary_terms %}
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <tbody>
+                            {% for term in report.glossary_terms %}
+                            <tr>
+                                <th scope="row" class="text-nowrap" style="width: 10rem;">{{ term.acronym }}</th>
+                                <td>
+                                    {{ term.definition }}
+                                    {% if term.source == 'inferred' %}
+                                    <span class="badge bg-secondary ms-1" title="Definition inferred by AI; the report does not expand this acronym">inferred</span>
+                                    {% elif term.source == 'manual' %}
+                                    <span class="badge bg-info ms-1" title="Definition edited manually">manual</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert alert-secondary mb-0">
+                    No glossary terms for this report.
+                    {% if not report.glossary_terms %}<small class="d-block text-muted">Glossaries are generated during AI extraction; reprocess the summary to build one for older reports.</small>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
         <!-- Keywords Section -->
         <div class="card mb-4">
             <div class="card-header bg-secondary">

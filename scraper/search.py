@@ -3,6 +3,7 @@
 Google Custom Search integration for finding Medicaid audit PDFs.
 """
 import os
+import re
 from typing import List, Dict, Any
 from datetime import datetime, timedelta
 
@@ -17,6 +18,17 @@ import yaml
 load_dotenv()
 
 console = Console()
+
+_KEY_PARAM_PATTERN = re.compile(r"(key=)[^&\s]+")
+
+
+def mask_api_key(text: str) -> str:
+    """Remove API keys from error/log text (Google errors embed the full request URL)."""
+    masked = _KEY_PARAM_PATTERN.sub(r"\1[API_KEY_HIDDEN]", str(text))
+    api_key = os.getenv("GOOGLE_API_KEY")
+    if api_key:
+        masked = masked.replace(api_key, "[API_KEY_HIDDEN]")
+    return masked
 
 
 class MedicaidAuditSearcher:

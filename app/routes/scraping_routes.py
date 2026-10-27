@@ -65,8 +65,10 @@ def execute_audit_search():
             return jsonify({'error': 'Either query or days_back parameter is required'}), 400
         
     except Exception as e:
-        logging.error(f"Error executing audit search: {e}")
-        return jsonify({'success': False, 'error': str(e)}), 500
+        from scraper.search import mask_api_key
+        safe_error = mask_api_key(e)
+        logging.error(f"Error executing audit search: {safe_error}")
+        return jsonify({'success': False, 'error': safe_error}), 500
 
 @scraping_bp.route('/api/queue/add', methods=['POST'])
 def add_to_scraping_queue():
@@ -74,18 +76,23 @@ def add_to_scraping_queue():
     try:
         data = request.get_json() if request.get_json() else {}
         items_to_add = data.get('items', [])
-        
+        user_overrides = data.get('overrides', {})
+
         if not items_to_add:
-            return jsonify({'error': 'No items to add'}), 400
-        
+            return jsonify({'success': False, 'error': 'No items to add'}), 400
+
         service = AuditSearchService(current_app)
-        result = service.add_to_queue(items_to_add)
-        
-        return jsonify(result)
-        
+        added_count = service.add_to_queue(items_to_add, user_overrides=user_overrides)
+
+        return jsonify({
+            'success': True,
+            'added': added_count,
+            'message': f'Added {added_count} report{"s" if added_count != 1 else ""} to review queue'
+        })
+
     except Exception as e:
         logging.error(f"Error adding items to queue: {e}")
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 @scraping_bp.route('/queue-review')
 def queue_review():
@@ -94,56 +101,78 @@ def queue_review():
     queue_items = ScrapingQueue.query.filter_by(status='pending_review').order_by(
         ScrapingQueue.created_at.desc()
     ).all()
-    
-    return render_template('queue_review.html', queue_items=queue_items)
+
+    # Failed items surfaced so they can be inspected and retried
+    failed_items = ScrapingQueue.query.filter_by(status='failed').order_by(
+        ScrapingQueue.completed_at.desc().nullslast()
+    ).all()
+
+    return render_template(
+        'queue_review.html',
+        pending_items=queue_items,
+        total_pending=len(queue_items),
+        failed_items=failed_items,
+    )
 
 @scraping_bp.route('/api/queue/approve', methods=['POST'])
 def approve_queue_items():
-    """Approve queue items for processing with new ingestion pipeline"""
+    """Approve queue items for processing with the unified ingestion pipeline"""
     try:
         data = request.get_json() if request.get_json() else {}
         item_ids = data.get('item_ids', [])
-        run_summary = data.get('run_summary', True)
-        run_embeddings = data.get('run_embeddings', True)
+        run_summary = bool(data.get('run_summary', True))
+        run_embeddings = bool(data.get('run_embeddings', True))
         ai_provider = data.get('ai_provider', 'openai')
-        
+        ai_model = data.get('ai_model')
+
         if not item_ids:
-            return jsonify({'error': 'No items to approve'}), 400
-        
-        updated_count = ScrapingQueue.query.filter(
-            ScrapingQueue.id.in_(item_ids)
-        ).update(
-            {'status': 'pending', 'user_override': True},
-            synchronize_session=False
+            return jsonify({'success': False, 'error': 'No items to approve'}), 400
+        if not run_summary and not run_embeddings:
+            return jsonify({'success': False,
+                            'error': 'Enable at least one of summary/embeddings'}), 400
+
+        service = AuditSearchService(current_app)
+        approved_count = service.approve_for_processing(
+            item_ids,
+            ai_provider=ai_provider,
+            ai_model=ai_model,
+            run_summary=run_summary,
+            run_embeddings=run_embeddings,
         )
-        
-        for item_id in item_ids:
-            item = ScrapingQueue.query.get(item_id)
-            if item and item.document_metadata:
-                item.document_metadata['ai_provider'] = ai_provider
-                item.document_metadata['run_summary'] = run_summary
-                item.document_metadata['run_embeddings'] = run_embeddings
-            elif item:
-                item.document_metadata = {
-                    'ai_provider': ai_provider,
-                    'run_summary': run_summary,
-                    'run_embeddings': run_embeddings
-                }
-        
-        db.session.commit()
-        
-        service = AuditSearchService()
-        service._start_background_processing()
-        
+
         return jsonify({
             'success': True,
-            'message': f'Approved {updated_count} items for processing'
+            'message': f'Approved {approved_count} items for processing'
         })
-        
+
     except Exception as e:
         db.session.rollback()
         logging.error(f"Error approving queue items: {e}")
-        return jsonify({'error': str(e)}), 500
+        return jsonify({'success': False, 'error': str(e)}), 500
+
+
+@scraping_bp.route('/api/queue/retry', methods=['POST'])
+def retry_queue_items():
+    """Retry failed queue items"""
+    try:
+        data = request.get_json() if request.get_json() else {}
+        item_ids = data.get('item_ids', [])
+
+        if not item_ids:
+            return jsonify({'success': False, 'error': 'No items to retry'}), 400
+
+        service = AuditSearchService(current_app)
+        retried_count = service.retry_failed_items(item_ids)
+
+        return jsonify({
+            'success': True,
+            'message': f'Retrying {retried_count} item{"s" if retried_count != 1 else ""}'
+        })
+
+    except Exception as e:
+        db.session.rollback()
+        logging.error(f"Error retrying queue items: {e}")
+        return jsonify({'success': False, 'error': str(e)}), 500
 
 @scraping_bp.route('/api/queue/skip', methods=['POST'])
 def skip_queue_items():
@@ -197,7 +226,7 @@ def scraping_queue_status():
         
         return jsonify({
             'success': True,
-            'status_summary': status_dict,
+            'stats': status_dict,
             'total_items': sum(status_dict.values()),
             'recent_items': [
                 {

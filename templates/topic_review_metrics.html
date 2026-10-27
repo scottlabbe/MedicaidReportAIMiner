@@ -1,0 +1,112 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <a href="{{ url_for('topic_review.topic_review_queue') }}" class="small">&larr; Topic review monitor</a>
+        <h1 class="mt-2 mb-1"><i class="fas fa-chart-line me-2"></i>Topic Review Metrics</h1>
+        <p class="text-muted mb-0">Agent review health: audit coverage, corrections, and per-topic outcomes.</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-2 col-6">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="h3 mb-0">{{ summary.agent_complete }}</div>
+            <div class="small text-muted">Agent reviews</div>
+        </div></div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="h3 mb-0">{{ summary.human_complete }}</div>
+            <div class="small text-muted">Human reviews</div>
+        </div></div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center h-100 {% if summary.flagged_unaudited %}border-danger{% endif %}"><div class="card-body">
+            <div class="h3 mb-0">{{ summary.flagged_unaudited }}</div>
+            <div class="small text-muted">Flagged, unaudited</div>
+        </div></div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="h3 mb-0">{{ summary.unaudited }}</div>
+            <div class="small text-muted">Unaudited total</div>
+        </div></div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="h3 mb-0">{{ summary.endorsed }}</div>
+            <div class="small text-muted">Endorsed</div>
+        </div></div>
+    </div>
+    <div class="col-md-2 col-6">
+        <div class="card text-center h-100"><div class="card-body">
+            <div class="h3 mb-0">{{ summary.corrected }}</div>
+            <div class="small text-muted">Corrected</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">Audit outcomes</div>
+            <div class="card-body">
+                <p class="mb-2">
+                    Correction rate among audited agent reviews:
+                    <strong>
+                        {% if summary.correction_rate is not none %}
+                        {{ "%.1f"|format(summary.correction_rate * 100) }}%
+                        {% else %}
+                        no audits yet
+                        {% endif %}
+                    </strong>
+                </p>
+                <p class="small text-muted mb-3">A rising correction rate means the agent is drifting from what human monitors expect — tighten the threshold or route affected topics back to blocking review.</p>
+                <h3 class="h6">Flag volume (all agent reviews)</h3>
+                {% if flag_counts %}
+                <ul class="mb-0">
+                    {% for code, count in flag_counts.items() %}
+                    <li><code>{{ code }}</code> — {{ count }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No flags raised yet.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header">Per-topic outcomes (current completed reviews)</div>
+            <div class="card-body table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">Topic</th>
+                            <th scope="col" class="text-end">Decisions</th>
+                            <th scope="col" class="text-end">Included</th>
+                            <th scope="col" class="text-end">Include rate</th>
+                            <th scope="col" class="text-end">Agent-decided</th>
+                            <th scope="col" class="text-end">Human changed</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for topic_key, row in topic_rows.items() %}
+                        <tr>
+                            <td>{{ topic_names.get(topic_key, topic_key) }}</td>
+                            <td class="text-end">{{ row.total }}</td>
+                            <td class="text-end">{{ row.included }}</td>
+                            <td class="text-end">{{ "%.1f"|format(row.included / row.total * 100) if row.total else "—" }}%</td>
+                            <td class="text-end">{{ row.agent_decided }}</td>
+                            <td class="text-end {% if row.human_changed %}text-danger fw-semibold{% endif %}">{{ row.human_changed }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

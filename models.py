@@ -1,8 +1,9 @@
 from datetime import datetime
 from app import db
-from sqlalchemy import Column, Integer, String, Text, Boolean, Float, Date, ForeignKey, DateTime, Table, BigInteger, CheckConstraint, Index, UniqueConstraint
+from sqlalchemy import Column, Integer, String, Text, Boolean, Float, Date, ForeignKey, DateTime, Table, BigInteger, CheckConstraint, Computed, Index, UniqueConstraint
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import JSONB, UUID
+from sqlalchemy.ext.mutable import MutableDict
 from pgvector.sqlalchemy import Vector
 import uuid
 
@@ -32,7 +33,11 @@ class Report(db.Model):
     publication_year = Column(Integer, nullable=False)
     publication_month = Column(Integer, nullable=False)
     publication_day = Column(Integer)
-    publication_date = Column(Date)
+    # GENERATED ALWAYS in Postgres; Computed keeps the ORM from writing to it.
+    publication_date = Column(Date, Computed(
+        "make_date(publication_year, COALESCE(publication_month, 1), COALESCE(publication_day, 1))",
+        persisted=True,
+    ))
     overall_conclusion = Column(Text)
     llm_insight = Column(Text)
     potential_objective_summary = Column(Text)
@@ -75,6 +80,9 @@ class Report(db.Model):
     findings = relationship("Finding", back_populates="report", cascade="all, delete-orphan")
     recommendations = relationship("Recommendation", back_populates="report", cascade="all, delete-orphan")
     objectives = relationship("Objective", back_populates="report", cascade="all, delete-orphan")
+    glossary_terms = relationship(
+        "GlossaryTerm", back_populates="report",
+        cascade="all, delete-orphan", order_by="GlossaryTerm.acronym")
     keywords = relationship("Keyword", 
                            secondary=report_keywords_association,
                            back_populates="reports")
@@ -139,9 +147,32 @@ class Objective(db.Model):
     
     # Relationships
     report = relationship("Report", back_populates="objectives")
-    
+
     def __repr__(self):
         return f"<Objective {self.id} for Report {self.report_id}>"
+
+
+class GlossaryTerm(db.Model):
+    __tablename__ = 'glossary_terms'
+    __table_args__ = (
+        UniqueConstraint('report_id', 'acronym', name='uq_glossary_report_acronym'),
+    )
+
+    id = Column(Integer, primary_key=True)
+    source_uid = Column(UUID(as_uuid=True), nullable=False, unique=True)
+    report_id = Column(Integer, ForeignKey('reports.id'), nullable=False)
+    acronym = Column(String(50), nullable=False)
+    definition = Column(Text, nullable=False)
+    # 'document' = expansion found in the report text; 'inferred' = model
+    # knowledge; 'manual' = edited by a human in the report edit page.
+    source = Column(String(20), nullable=False, default='document')
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    # Relationships
+    report = relationship("Report", back_populates="glossary_terms")
+
+    def __repr__(self):
+        return f"<GlossaryTerm {self.acronym} for Report {self.report_id}>"
 
 
 class Keyword(db.Model):
@@ -414,7 +445,16 @@ class TopicReportReview(db.Model):
             "state IN ('in_progress', 'complete', 'reopened', 'superseded')",
             name='ck_topic_report_reviews_state',
         ),
+        CheckConstraint(
+            "review_origin IN ('human', 'agent')",
+            name='ck_topic_report_reviews_origin',
+        ),
+        CheckConstraint(
+            "audit_status IN ('not_required', 'unaudited', 'endorsed', 'corrected')",
+            name='ck_topic_report_reviews_audit_status',
+        ),
         Index('ix_topic_report_reviews_state_reviewed', 'state', 'reviewed_at'),
+        Index('ix_topic_report_reviews_origin_audit', 'review_origin', 'audit_status'),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -425,6 +465,11 @@ class TopicReportReview(db.Model):
     )
     state = Column(String(20), nullable=False, default='in_progress')
     reviewer_id = Column(String(120), nullable=False)
+    review_origin = Column(String(20), nullable=False, default='human')
+    auto_flags = Column(JSONB, nullable=False, default=list)
+    audit_status = Column(String(20), nullable=False, default='not_required')
+    audited_by = Column(String(120))
+    audited_at = Column(DateTime)
     reviewed_at = Column(DateTime)
     final_assignment_sha256 = Column(String(64))
     notes = Column(Text)
@@ -508,8 +553,10 @@ class ScrapingQueue(db.Model):
     url = Column(Text, nullable=False, unique=True)
     title = Column(Text, nullable=False)
     source_domain = Column(String(255))
-    document_metadata = Column(JSONB)
-    ai_classification = Column(JSONB)
+    # MutableDict so in-place edits (e.g. metadata['ai_provider'] = ...) are
+    # detected and persisted; plain JSONB columns silently drop them.
+    document_metadata = Column(MutableDict.as_mutable(JSONB))
+    ai_classification = Column(MutableDict.as_mutable(JSONB))
     status = Column(String(50), default='pending_review')  # pending_review, pending, downloading, processing, completed, failed, duplicate, skipped
     retry_count = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -552,312 +599,6 @@ class SearchHistory(db.Model):
     
     def __repr__(self):
         return f"<SearchHistory {self.id}: {self.results_count} results>"
-
-
-class ResearchAgentRun(db.Model):
-    __tablename__ = 'research_agent_runs'
-
-    id = Column(Integer, primary_key=True)
-    correlation_id = Column(UUID(as_uuid=True), default=uuid.uuid4, nullable=False, unique=True)
-    query_text = Column(Text, nullable=False)
-    request_payload = Column(JSONB, nullable=False)
-    plan_payload = Column(JSONB)
-    evidence_payload = Column(JSONB)
-    answer_payload = Column(JSONB)
-    verifier_payload = Column(JSONB)
-    step_count = Column(Integer, default=0, nullable=False)
-    citation_count = Column(Integer, default=0, nullable=False)
-    needs_clarification = Column(Boolean, default=False, nullable=False)
-    verifier_approved = Column(Boolean, default=False, nullable=False)
-    status = Column(String(30), nullable=False, default='completed')
-    error_message = Column(Text)
-    latency_ms = Column(Integer)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    def to_dict(self):
-        return {
-            "id": self.id,
-            "correlation_id": str(self.correlation_id) if self.correlation_id else None,
-            "query_text": self.query_text,
-            "step_count": self.step_count,
-            "citation_count": self.citation_count,
-            "needs_clarification": self.needs_clarification,
-            "verifier_approved": self.verifier_approved,
-            "status": self.status,
-            "error_message": self.error_message,
-            "latency_ms": self.latency_ms,
-            "created_at": self.created_at.isoformat() if self.created_at else None,
-            "updated_at": self.updated_at.isoformat() if self.updated_at else None,
-        }
-
-    def __repr__(self):
-        return f"<ResearchAgentRun {self.id} status={self.status}>"
-
-
-class ResearchAgentV4Run(db.Model):
-    __tablename__ = 'research_agent_v4_runs'
-
-    id = Column(Integer, primary_key=True)
-    correlation_id = Column(UUID(as_uuid=True), default=uuid.uuid4, nullable=False, unique=True)
-    query_text = Column(Text, nullable=False)
-    request_payload = Column(JSONB, nullable=False)
-    report_mode = Column(String(20), nullable=False)
-    status = Column(String(30), nullable=False, default='completed')
-    overall_confidence = Column(Float, nullable=False, default=0.0)
-    report_markdown = Column(Text, nullable=False)
-    report_markdown_public = Column(Text)
-    report_appendix_markdown = Column(Text)
-    citations_payload = Column(JSONB)
-    quotes_payload = Column(JSONB)
-    claim_support_payload = Column(JSONB)
-    limitations = Column(JSONB, nullable=False, default=list)
-    latency_ms = Column(Integer)
-    error_message = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    subquestions = relationship("ResearchAgentV4SubQuestion", back_populates="run", cascade="all, delete-orphan")
-    sql_attempts = relationship("ResearchAgentV4SQLAttempt", back_populates="run", cascade="all, delete-orphan")
-    followups = relationship("ResearchAgentV4Followup", back_populates="run", cascade="all, delete-orphan")
-    events = relationship("ResearchAgentV4Event", back_populates="run", cascade="all, delete-orphan")
-
-
-class ResearchAgentV4SubQuestion(db.Model):
-    __tablename__ = 'research_agent_v4_subquestions'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v4_runs.id', ondelete='CASCADE'), nullable=False)
-    subquestion_id = Column(String(64), nullable=False)
-    hypothesis = Column(Text, nullable=False)
-    question = Column(Text, nullable=False)
-    priority = Column(Integer, nullable=False, default=3)
-    intended_signal = Column(Text)
-    expected_metric_types = Column(JSONB, nullable=False, default=list)
-    initial_confidence_target = Column(Float, nullable=False, default=0.72)
-    status = Column(String(30), nullable=False, default='unresolved')
-    verifier_approved = Column(Boolean, nullable=False, default=False)
-    verifier_confidence = Column(Float, nullable=False, default=0.0)
-    verifier_rationale = Column(Text)
-    evidence_summary = Column(Text)
-    key_points = Column(JSONB, nullable=False, default=list)
-    limitations = Column(JSONB, nullable=False, default=list)
-    trace_payload = Column(JSONB, nullable=False, default=dict)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV4Run", back_populates="subquestions")
-    sql_attempts = relationship("ResearchAgentV4SQLAttempt", back_populates="subquestion_row", cascade="all, delete-orphan")
-    followups = relationship("ResearchAgentV4Followup", back_populates="subquestion_row", cascade="all, delete-orphan")
-
-
-class ResearchAgentV4SQLAttempt(db.Model):
-    __tablename__ = 'research_agent_v4_sql_attempts'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v4_runs.id', ondelete='CASCADE'), nullable=False)
-    subquestion_row_id = Column(Integer, ForeignKey('research_agent_v4_subquestions.id', ondelete='CASCADE'), nullable=False)
-    subquestion_id = Column(String(64), nullable=False)
-    attempt_id = Column(String(80), nullable=False, unique=True)
-    round_index = Column(Integer, nullable=False, default=1)
-    attempt_index = Column(Integer, nullable=False, default=1)
-    generated_sql = Column(Text, nullable=False)
-    normalized_sql = Column(Text)
-    sql_params = Column(JSONB, nullable=False, default=dict)
-    approved_by_sql_checker = Column(Boolean, nullable=False, default=False)
-    sql_checker_reasons = Column(JSONB, nullable=False, default=list)
-    inferred_tables = Column(JSONB, nullable=False, default=list)
-    duration_ms = Column(Integer)
-    row_count = Column(Integer, nullable=False, default=0)
-    sample_rows = Column(JSONB, nullable=False, default=list)
-    error = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV4Run", back_populates="sql_attempts")
-    subquestion_row = relationship("ResearchAgentV4SubQuestion", back_populates="sql_attempts")
-
-
-class ResearchAgentV4Followup(db.Model):
-    __tablename__ = 'research_agent_v4_followups'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v4_runs.id', ondelete='CASCADE'), nullable=False)
-    subquestion_row_id = Column(Integer, ForeignKey('research_agent_v4_subquestions.id', ondelete='CASCADE'), nullable=False)
-    subquestion_id = Column(String(64), nullable=False)
-    round_index = Column(Integer, nullable=False, default=1)
-    question = Column(Text, nullable=False)
-    rationale = Column(Text, nullable=False)
-    answer_summary = Column(Text)
-    linked_attempt_ids = Column(JSONB, nullable=False, default=list)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV4Run", back_populates="followups")
-    subquestion_row = relationship("ResearchAgentV4SubQuestion", back_populates="followups")
-
-
-class ResearchAgentV4Event(db.Model):
-    __tablename__ = 'research_agent_v4_events'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v4_runs.id', ondelete='CASCADE'), nullable=False)
-    subquestion_id = Column(String(64))
-    event_type = Column(String(80), nullable=False)
-    payload = Column(JSONB, nullable=False, default=dict)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV4Run", back_populates="events")
-
-
-class ResearchAgentV5Run(db.Model):
-    __tablename__ = 'research_agent_v5_runs'
-
-    id = Column(Integer, primary_key=True)
-    correlation_id = Column(UUID(as_uuid=True), default=uuid.uuid4, nullable=False, unique=True)
-    query_text = Column(Text, nullable=False)
-    request_payload = Column(JSONB, nullable=False)
-    report_mode = Column(String(20), nullable=False)
-    status = Column(String(30), nullable=False, default='completed')
-    report_band = Column(String(20), nullable=False, default='none')
-    report_relevance_score = Column(Float, nullable=False, default=0.0)
-    overall_confidence = Column(Float, nullable=False, default=0.0)
-    report_markdown = Column(Text, nullable=False)
-    report_markdown_public = Column(Text)
-    report_appendix_markdown = Column(Text)
-    observations_payload = Column(JSONB)
-    matched_reports_payload = Column(JSONB)
-    citations_payload = Column(JSONB)
-    quotes_payload = Column(JSONB)
-    claim_support_payload = Column(JSONB)
-    report_outline_payload = Column(JSONB)
-    report_sections_payload = Column(JSONB)
-    claim_audit_payload = Column(JSONB)
-    grounding_warnings_payload = Column(JSONB)
-    learning_updates_payload = Column(JSONB)
-    run_memory_paths_payload = Column(JSONB)
-    limitations = Column(JSONB, nullable=False, default=list)
-    budget_limit_usd = Column(Float, nullable=False, default=3.0)
-    budget_estimated_usd = Column(Float, nullable=False, default=0.0)
-    budget_stop_reason = Column(String(40))
-    memory_root_path = Column(Text)
-    latency_ms = Column(Integer)
-    error_message = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    questions = relationship("ResearchAgentV5Question", back_populates="run", cascade="all, delete-orphan")
-    attempts = relationship("ResearchAgentV5Attempt", back_populates="run", cascade="all, delete-orphan")
-    events = relationship("ResearchAgentV5Event", back_populates="run", cascade="all, delete-orphan")
-    learning_updates = relationship("ResearchAgentV5LearningUpdate", back_populates="run", cascade="all, delete-orphan")
-    sections = relationship("ResearchAgentV5Section", back_populates="run", cascade="all, delete-orphan")
-    claim_audit_entries = relationship("ResearchAgentV5ClaimAudit", back_populates="run", cascade="all, delete-orphan")
-
-
-class ResearchAgentV5Question(db.Model):
-    __tablename__ = 'research_agent_v5_questions'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v5_runs.id', ondelete='CASCADE'), nullable=False)
-    question_id = Column(String(64), nullable=False)
-    hypothesis = Column(Text, nullable=False)
-    question = Column(Text, nullable=False)
-    intended_signal = Column(Text)
-    status = Column(String(40), nullable=False, default='no_evidence')
-    best_relevance_score = Column(Float, nullable=False, default=0.0)
-    observations = Column(JSONB, nullable=False, default=list)
-    limitations = Column(JSONB, nullable=False, default=list)
-    attempt_ids = Column(JSONB, nullable=False, default=list)
-    matched_reports_payload = Column(JSONB, nullable=False, default=list)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV5Run", back_populates="questions")
-    attempts = relationship("ResearchAgentV5Attempt", back_populates="question_row", cascade="all, delete-orphan")
-
-
-class ResearchAgentV5Attempt(db.Model):
-    __tablename__ = 'research_agent_v5_attempts'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v5_runs.id', ondelete='CASCADE'), nullable=False)
-    question_row_id = Column(Integer, ForeignKey('research_agent_v5_questions.id', ondelete='CASCADE'), nullable=False)
-    question_id = Column(String(64), nullable=False)
-    attempt_id = Column(String(80), nullable=False, unique=True)
-    attempt_index = Column(Integer, nullable=False, default=1)
-    query_variant = Column(Text, nullable=False)
-    relevance_score = Column(Float, nullable=False, default=0.0)
-    matched_reports_payload = Column(JSONB, nullable=False, default=list)
-    evidence_payload = Column(JSONB, nullable=False, default=list)
-    duration_ms = Column(Integer)
-    error = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV5Run", back_populates="attempts")
-    question_row = relationship("ResearchAgentV5Question", back_populates="attempts")
-
-
-class ResearchAgentV5Event(db.Model):
-    __tablename__ = 'research_agent_v5_events'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v5_runs.id', ondelete='CASCADE'), nullable=False)
-    question_id = Column(String(64))
-    event_type = Column(String(80), nullable=False)
-    payload = Column(JSONB, nullable=False, default=dict)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV5Run", back_populates="events")
-
-
-class ResearchAgentV5LearningUpdate(db.Model):
-    __tablename__ = 'research_agent_v5_learning_updates'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v5_runs.id', ondelete='CASCADE'), nullable=False)
-    update_type = Column(String(40), nullable=False)
-    rule_id = Column(String(120))
-    payload = Column(JSONB, nullable=False, default=dict)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV5Run", back_populates="learning_updates")
-
-
-class ResearchAgentV5Section(db.Model):
-    __tablename__ = 'research_agent_v5_sections'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v5_runs.id', ondelete='CASCADE'), nullable=False)
-    section_id = Column(String(80), nullable=False)
-    title = Column(Text, nullable=False)
-    summary = Column(Text, nullable=False)
-    key_points = Column(JSONB, nullable=False, default=list)
-    related_question_ids = Column(JSONB, nullable=False, default=list)
-    citation_ids = Column(JSONB, nullable=False, default=list)
-    quote_ids = Column(JSONB, nullable=False, default=list)
-    confidence = Column(Float, nullable=False, default=0.0)
-    position = Column(Integer, nullable=False, default=1)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV5Run", back_populates="sections")
-    claim_entries = relationship("ResearchAgentV5ClaimAudit", back_populates="section_row", cascade="all, delete-orphan")
-
-
-class ResearchAgentV5ClaimAudit(db.Model):
-    __tablename__ = 'research_agent_v5_claim_audit'
-
-    id = Column(Integer, primary_key=True)
-    run_id = Column(Integer, ForeignKey('research_agent_v5_runs.id', ondelete='CASCADE'), nullable=False)
-    section_row_id = Column(Integer, ForeignKey('research_agent_v5_sections.id', ondelete='SET NULL'))
-    claim_id = Column(String(120), nullable=False)
-    claim_text = Column(Text, nullable=False)
-    citation_ids = Column(JSONB, nullable=False, default=list)
-    quote_ids = Column(JSONB, nullable=False, default=list)
-    supported = Column(Boolean, nullable=False, default=False)
-    support_score = Column(Float, nullable=False, default=0.0)
-    rationale = Column(Text)
-    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
-
-    run = relationship("ResearchAgentV5Run", back_populates="claim_audit_entries")
-    section_row = relationship("ResearchAgentV5Section", back_populates="claim_entries")
 
 
 class DuplicateCheck(db.Model):

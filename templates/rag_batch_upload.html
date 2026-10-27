@@ -81,7 +81,18 @@
                            required>
                     <div class="form-text">Select up to 5 PDF files to process through the RAG pipeline</div>
                 </div>
-                
+
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="runSummary" name="run_summary" value="true" checked>
+                    <label class="form-check-label" for="runSummary">
+                        <strong>Also extract summary</strong>
+                        <small class="d-block text-muted">
+                            Required for the report to become active and appear in RAG search.
+                            Embeddings-only reports stay quarantined and their chunks are not searchable.
+                        </small>
+                    </label>
+                </div>
+
                 <button type="submit" class="btn btn-primary">Upload and Process</button>
                 <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">Cancel</a>
             </form>

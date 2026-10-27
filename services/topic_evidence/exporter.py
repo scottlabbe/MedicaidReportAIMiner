@@ -272,6 +272,9 @@ def _build_report_entry(
             "reviewId": str(review.id),
             "reviewerId": review.reviewer_id,
             "completedAt": _utc_iso(review.reviewed_at),
+            "origin": review.review_origin,
+            "auditStatus": review.audit_status,
+            "autoFlags": review.auto_flags or [],
         },
         "replacement": {
             "mode": "replace-all-reviewed-topics",

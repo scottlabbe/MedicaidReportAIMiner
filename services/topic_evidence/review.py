@@ -134,10 +134,14 @@ def record_review(
     complete: bool,
     confirm_zero_topics: bool = False,
     notes: str | None = None,
+    review_origin: str = "human",
+    auto_flags: list[dict] | None = None,
 ) -> TopicReportReview:
     reviewer_id = reviewer_id.strip()
     if not reviewer_id:
         raise ValueError("Reviewer ID is required")
+    if review_origin not in {"human", "agent"}:
+        raise ValueError(f"Invalid review origin: {review_origin}")
 
     proposals = {
         proposal.id: proposal
@@ -213,6 +217,8 @@ def record_review(
     supersedes_review_id = None
     for current in current_reviews:
         current.state = "superseded"
+        if review_origin == "human" and current.review_origin == "agent":
+            current.audit_status = "corrected"
         supersedes_review_id = current.id
 
     final_assignments = [
@@ -231,6 +237,9 @@ def record_review(
         input_id=classifier_input.id,
         state="complete" if complete else "in_progress",
         reviewer_id=reviewer_id,
+        review_origin=review_origin,
+        auto_flags=auto_flags or [],
+        audit_status="unaudited" if review_origin == "agent" else "not_required",
         reviewed_at=now,
         final_assignment_sha256=sha256_canonical_json(final_assignments),
         notes=(notes or "").strip() or None,

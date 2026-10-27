@@ -61,6 +61,22 @@ class TopicClassification(BaseModel):
         return self
 
 
+class AdjudicationOutput(BaseModel):
+    schema_version: Literal["topic-adjudication/1"] = "topic-adjudication/1"
+    decision: Literal["include", "exclude"]
+    rationale: str = Field(min_length=1, max_length=2000)
+    evidence: list[Evidence] = Field(default_factory=list, max_length=20)
+
+    @model_validator(mode="after")
+    def validate_included_evidence(self):
+        if self.decision == "include" and not self.evidence:
+            raise ValueError("An include adjudication requires at least one evidence item")
+        ranks = [item.rank for item in self.evidence]
+        if len(ranks) != len(set(ranks)):
+            raise ValueError("Evidence ranks must be unique")
+        return self
+
+
 class ClassificationOutput(BaseModel):
     schema_version: Literal["topic-proposal/1"] = "topic-proposal/1"
     topics: list[TopicClassification]

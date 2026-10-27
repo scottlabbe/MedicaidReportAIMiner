@@ -18,6 +18,60 @@ from services.topic_evidence.exporter import (
 )
 
 
+def agent_reviewed_report_entry():
+    return {
+        "sourceIdentity": {"reportUid": str(uuid.uuid4())},
+        "websiteIdentity": {"reportId": 1},
+        "sourceContentSha256": "b" * 64,
+        "classifierInputSha256": "c" * 64,
+        "review": {
+            "state": "complete",
+            "reviewId": str(uuid.uuid4()),
+            "reviewerId": "agent:topic-auto-review/v1",
+            "completedAt": datetime.now(timezone.utc).isoformat(),
+            "origin": "agent",
+            "auditStatus": "unaudited",
+            "autoFlags": [
+                {"code": "defaulted-exclude", "topicKey": "managed-care"},
+                {"code": "sampled"},
+            ],
+        },
+        "replacement": {
+            "mode": "replace-all-reviewed-topics",
+            "previousAssignmentSetSha256": None,
+            "retireTopicKeys": [],
+        },
+        "assignments": [
+            {
+                "assignmentUid": str(uuid.uuid4()),
+                "topicKey": "rebates",
+                "operation": "activate",
+                "rationale": "Findings describe rebate collection failures.",
+                "modelConfidence": 0.91,
+                "confidenceCalibrated": False,
+                "evidence": [
+                    {
+                        "sourceType": "finding",
+                        "sourceUid": str(uuid.uuid4()),
+                        "websiteId": 10,
+                        "textSha256": "d" * 64,
+                        "snapshot": "The agency did not collect rebates.",
+                        "rank": 1,
+                    }
+                ],
+            }
+        ],
+        "validation": {
+            "status": "valid",
+            "checks": [
+                "review-complete",
+                "report-active-and-visible",
+                "classifier-input-current",
+            ],
+        },
+    }
+
+
 def valid_unsigned_bundle():
     return {
         "schemaVersion": "topic-evidence-bundle/1",
@@ -75,9 +129,7 @@ class TopicEvidenceExporterTests(unittest.TestCase):
             verify_bundle_signature(bundle, load_public_key(public_path))
             self.assertEqual(private_path.stat().st_mode & 0o777, 0o600)
 
-    def test_bundle_matches_website_contract(self):
-        private_key = Ed25519PrivateKey.generate()
-        bundle = sign_bundle(valid_unsigned_bundle(), private_key, key_id="test-key")
+    def website_contract_path(self):
         contract = (
             Path(__file__).resolve().parents[2]
             / "MedicaidAuditIntelligence"
@@ -87,7 +139,29 @@ class TopicEvidenceExporterTests(unittest.TestCase):
         )
         if not contract.is_file():
             self.skipTest("Website contract repository is not checked out")
-        validate_bundle(bundle, contract)
+        return contract
+
+    def test_bundle_matches_website_contract(self):
+        private_key = Ed25519PrivateKey.generate()
+        bundle = sign_bundle(valid_unsigned_bundle(), private_key, key_id="test-key")
+        validate_bundle(bundle, self.website_contract_path())
+
+    def test_agent_review_provenance_matches_website_contract(self):
+        private_key = Ed25519PrivateKey.generate()
+        unsigned = valid_unsigned_bundle()
+        unsigned["reports"] = [agent_reviewed_report_entry()]
+        bundle = sign_bundle(unsigned, private_key, key_id="test-key")
+        validate_bundle(bundle, self.website_contract_path())
+
+    def test_review_without_provenance_still_matches_contract(self):
+        private_key = Ed25519PrivateKey.generate()
+        unsigned = valid_unsigned_bundle()
+        entry = agent_reviewed_report_entry()
+        for key in ("origin", "auditStatus", "autoFlags"):
+            del entry["review"][key]
+        unsigned["reports"] = [entry]
+        bundle = sign_bundle(unsigned, private_key, key_id="test-key")
+        validate_bundle(bundle, self.website_contract_path())
 
 
 if __name__ == "__main__":

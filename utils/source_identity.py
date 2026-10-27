@@ -29,7 +29,7 @@ def entity_source_uid(
     text: str,
     occurrence_index: int = 0,
 ) -> uuid.UUID:
-    if entity_type not in {"finding", "recommendation", "objective"}:
+    if entity_type not in {"finding", "recommendation", "objective", "glossary_term"}:
         raise ValueError(f"Unsupported entity type: {entity_type}")
     if occurrence_index < 0:
         raise ValueError("occurrence_index must be non-negative")
