@@ -126,12 +126,37 @@
                             {% endif %}
                         </p>
                         
-                        <h6 class="fw-bold">State:</h6>
+                        <h6 class="fw-bold">Legacy State:</h6>
                         <p>
                             {% if report.state %}
                             <span class="badge bg-info">{{ report.state }}</span>
                             {% else %}
                             <span class="text-muted">N/A</span>
+                            {% endif %}
+                        </p>
+
+                        <h6 class="fw-bold">Source Jurisdiction:</h6>
+                        <p>
+                            {% if report.source_jurisdiction_code %}
+                            <span class="badge bg-primary">{{ report.source_jurisdiction_code }}</span>
+                            <span class="badge bg-secondary">{{ report.source_jurisdiction_review_status }}</span>
+                            {% else %}
+                            <span class="text-muted">Unresolved</span>
+                            {% endif %}
+                        </p>
+
+                        <h6 class="fw-bold">Subject Jurisdictions:</h6>
+                        <p>
+                            {% set active_subjects = report.jurisdiction_assignments
+                                |selectattr('retired_at', 'none')
+                                |selectattr('review_status', 'equalto', 'reviewed')
+                                |list %}
+                            {% if active_subjects %}
+                                {% for assignment in active_subjects %}
+                                <span class="badge bg-info me-1">{{ assignment.jurisdiction_code }} · {{ assignment.subject_relationship|replace('_', ' ') }}</span>
+                                {% endfor %}
+                            {% else %}
+                            <span class="text-muted">No reviewed subjects</span>
                             {% endif %}
                         </p>
                     </div>

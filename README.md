@@ -15,7 +15,7 @@ Both pipelines share a unified ingestion service with content-hash-based dedupli
 
 ## Features
 
-- **PDF upload** with in-memory processing (no files written to disk)
+- **PDF upload** with validated, content-addressed local source storage
 - **Dual AI providers** -- OpenAI GPT or Google Gemini (selected per upload)
 - **Audit search** -- Google Custom Search API integration to discover new reports
 - **AI classification** -- Automated classification of search results as Medicaid audits
@@ -34,7 +34,7 @@ Both pipelines share a unified ingestion service with content-hash-based dedupli
 | Database | PostgreSQL on Neon (with pgvector) |
 | AI Extraction | OpenAI GPT, Google Gemini |
 | Embeddings | OpenAI text-embedding-3-small |
-| PDF Processing | PyMuPDF (in-memory) |
+| PDF Processing | PyMuPDF with immutable raw-hash asset storage |
 | Structured Output | Instructor (OpenAI), native Pydantic (Gemini) |
 | Search | Google Custom Search API |
 
@@ -118,6 +118,9 @@ python migrations/promote_quarantined_reports_to_active.py
 python migrations/add_finding_severity_fields.py
 python migrations/add_source_uids.py
 python migrations/add_topic_evidence_tables.py
+python migrations/add_jurisdiction_model.py
+python migrations/add_publisher_model.py
+python migrations/add_report_listing_indexes.py
 ```
 
 Backfill LLM severity scores for existing findings:
@@ -125,6 +128,113 @@ Backfill LLM severity scores for existing findings:
 ```bash
 python -m services.research.eval.backfill_severity_llm
 ```
+
+### Reviewed Jurisdictions
+
+The jurisdiction model keeps publishing authority separate from the Medicaid
+jurisdictions examined by a report. `reports.state` remains a frozen legacy
+compatibility field; new code uses `source_jurisdiction_code` and reviewed rows
+in `report_jurisdiction_assignments`.
+
+Deploy the additive schema before deploying jurisdiction-aware application code:
+
+```bash
+python migrations/add_jurisdiction_model.py
+```
+
+Generate a read-only, reviewable backfill inventory. This command does not
+change report or assignment rows:
+
+```bash
+python scripts/backfill_jurisdictions.py \
+  --output exports/jurisdiction-backfill.json
+```
+
+The artifact separates the approved legacy non-`US` bulk-rule candidates from
+exceptions. Federal reports that name one state, selected/multi-state reports,
+national reports, and unresolved sources remain in the exception queue. Review
+those at `http://127.0.0.1:5000/jurisdiction-review`; a bounded multi-state audit
+must have at least two explicit reviewed subjects before it can be published.
+
+Only after the dry-run artifact has been reviewed, explicitly apply its bulk
+cohort with a reviewer identity:
+
+```bash
+python scripts/backfill_jurisdictions.py \
+  --apply exports/jurisdiction-backfill.json \
+  --approve-bulk-rule \
+  --approved-by "$USER"
+```
+
+Apply verifies every candidate's source UID, legacy state, and content
+fingerprint before writing. It never changes `reports.state`, does not apply
+exception records, and can be rerun safely. Newly ingested reports remain
+hidden until source jurisdiction and subject/scope are reviewed.
+
+If reviews were performed with an earlier jurisdiction-review implementation,
+generate a read-only reconciliation against the original backfill artifact:
+
+```bash
+python scripts/repair_jurisdiction_reviews.py \
+  --baseline exports/jurisdiction-backfill.json \
+  --output exports/jurisdiction-review-repair.json
+```
+
+The repair artifact keeps deterministic visibility, frozen legacy-state, and
+trusted-publisher source corrections separate from semantic scope re-review.
+Semantic items are never applied by the repair command. After approving the
+mechanical section, apply it with an explicit reviewer identity:
+
+```bash
+python scripts/repair_jurisdiction_reviews.py \
+  --apply exports/jurisdiction-review-repair.json \
+  --approve-mechanical-repair \
+  --approved-by "$USER"
+```
+
+Apply mode refuses to run if any report or active assignment changed after the
+dry run. Generate a new artifact and review it again if that happens.
+
+### Canonical Publishers
+
+`reports.audit_organization` remains the raw organization that performed the
+audit. Canonical publishing or issuing authorities are additive so contractor
+reports do not lose the distinction between auditor and publisher. Private
+publishers are valid without a forced jurisdiction. Hidden, quarantined records
+whose organization is still `Unknown` are retained but excluded from the review
+workload until their ingestion is completed.
+
+Create the publisher registry tables and seed the reviewed aliases:
+
+```bash
+python migrations/add_publisher_model.py
+```
+
+Generate a read-only normalization artifact:
+
+```bash
+python scripts/normalize_publishers.py \
+  --output exports/publisher-normalization.json
+```
+
+Exact reviewed aliases are bulk candidates. Source-domain matches, unknown
+names, and conflicts remain exceptions because a state partner report may be
+hosted on a federal domain. Review those exceptions at
+`http://127.0.0.1:5000/publisher-review`; each row requires only a canonical
+publisher selection. Reviewer identity and timestamps are recorded
+automatically. After reviewing the artifact, apply only the exact alias cohort
+with an explicit reviewer identity:
+
+```bash
+python scripts/normalize_publishers.py \
+  --apply exports/publisher-normalization.json \
+  --approve-exact-aliases \
+  --approved-by "$USER"
+```
+
+Apply verifies the registry digest and every candidate's source UID and report
+fingerprint before writing. The command is idempotent and never overwrites
+`reports.audit_organization`.
 
 Run severity eval against manually labeled gold data:
 
@@ -140,6 +250,94 @@ source-identity migration before the topic table migration:
 ```bash
 python migrations/add_source_uids.py
 python migrations/add_topic_evidence_tables.py
+python migrations/add_pdf_asset_model.py
+```
+
+### PDF asset inventory
+
+Original PDFs are validated and stored by exact raw SHA-256. Report/file links are
+explicit database records; filenames and folders are not treated as identity.
+
+Create a read-only inventory and reconciliation proposal:
+
+```bash
+python -m scripts.pdf_assets inventory --all-reports
+python -m scripts.pdf_assets reconcile --dry-run
+```
+
+After reviewing a run's manifests under `storage/reconciliation/runs/<run-uid>/`,
+apply only that immutable proposal and verify coverage:
+
+```bash
+python -m scripts.pdf_assets reconcile --apply --run-uid "<run-uid>"
+python -m scripts.pdf_assets verify --all-reports
+```
+
+The reconciliation process copies verified bytes into canonical storage. Legacy
+folders are retained until a separately reviewed cleanup phase.
+
+Probe unresolved official sources in parallel without changing the database or
+canonical storage, export the review queue, then apply only reviewed exact-byte
+recoveries:
+
+```bash
+python -m scripts.recover_pdf_assets --probe --workers 6
+python -m scripts.recover_pdf_assets --export-review --run-uid "<run-uid>"
+python -m scripts.recover_pdf_assets --apply --run-uid "<run-uid>"
+```
+
+Changed-source and text-only matches are held for human review. Each probe records
+an immutable JSONL result manifest and SHA-256 digest.
+
+For official PDFs whose bytes differ from the historical database hash, create an
+identity-review proposal, inspect the rendered title pages, and apply only that
+immutable reviewed run:
+
+```bash
+python -m scripts.review_pdf_sources propose --recovery-run-uid "<recovery-run-uid>"
+python -m scripts.review_pdf_sources apply --run-uid "<reviewed-run-uid>"
+python -m scripts.pdf_assets verify --all-reports
+```
+
+Write the current unresolved queue to a traceable project artifact:
+
+```bash
+python -m scripts.pdf_assets missing --visible-only --format csv \
+  --output exports/pdf-missing-visible-current.csv
+python -m scripts.pdf_assets missing --all-reports --format csv \
+  --output exports/pdf-missing-all-current.csv
+```
+
+The visible queue is the active recovery workload. The all-report queue is an audit
+artifact and may contain deliberately hidden/excluded records that must not be
+reopened automatically.
+
+For a PDF downloaded manually into the project, create and inspect a proposal
+before registration. Add `--confirm-identity --reviewed-by "$USER"` only after a
+human has compared the rendered title page with the report record:
+
+```bash
+python -m scripts.review_pdf_sources propose-local \
+  --report-id 123 --path storage/recovery/inbox/candidate.pdf \
+  --source-url "https://publisher.example/reports/stable-report.pdf"
+python -m scripts.review_pdf_sources apply --run-uid "<reviewed-run-uid>"
+python -m scripts.pdf_assets verify --all-reports
+```
+
+Use `--source-url` only when the reviewed candidate came from a corrected official
+URL. The proposal records both the prior and replacement URL, and apply refuses to
+write if the report changed after review.
+
+Apply visibility decisions from a human-reviewed recovery CSV through an immutable
+proposal. `--hide-unavailable` is explicit so an unavailable document is never
+hidden merely because a download failed:
+
+```bash
+python -m scripts.apply_pdf_recovery_decisions propose \
+  --csv /path/to/reviewed-recovery.csv --hide-unavailable
+python -m scripts.apply_pdf_recovery_decisions apply \
+  --run-uid "<reviewed-run-uid>" --actor "$USER"
+python -m scripts.pdf_assets verify --visible-only
 ```
 
 Create a bounded classification run without calling a model:
@@ -340,6 +538,7 @@ Before running a batch that feeds the public database:
 │   └── keyword_api_routes.py  # Keyword mapping API
 ├── services/               # Business logic
 │   ├── ingestion_service.py   # Unified PDF ingestion orchestrator
+│   ├── pdf_assets/            # Validation, storage, inventory, and reconciliation
 │   ├── audit_search_service.py # Google CSE integration
 │   └── queue_processor.py     # Background queue processing
 ├── utils/                  # Helpers
@@ -364,7 +563,7 @@ Before running a batch that feeds the public database:
 - **Shared production database**: This app writes to the same database the public app reads from. Destructive operations (hiding reports, deleting keyword mappings) affect the live site.
 - **No authentication**: This is a local-only admin tool. Do not expose it to the network.
 - **Migrations required before startup**: The app expects the schema to be up to date and will fail fast if required tables are missing.
-- **In-memory PDF processing**: No temporary files are written to disk. PDFs are processed entirely in memory via BytesIO.
+- **Immutable source storage**: PDF processing uses in-memory bytes, then retains a validated raw-hash source asset for reproducibility. The database stores identity and provenance, not the PDF bytes themselves.
 - **Legacy review writes disabled**: `/review/<temp_id>` no longer writes reports to the database; all ingestion must go through the unified ingestion service.
 
 ## License

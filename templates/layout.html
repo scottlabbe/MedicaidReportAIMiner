@@ -79,6 +79,16 @@
                                 <i class="fas fa-layer-group me-1"></i> Topic Review
                             </a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path.startswith('/jurisdiction-review') %}active{% endif %}" href="{{ url_for('report.jurisdiction_review_queue') }}">
+                                <i class="fas fa-map-location-dot me-1"></i> Jurisdiction Review
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if request.path.startswith('/publisher-review') %}active{% endif %}" href="{{ url_for('report.publisher_review_queue') }}">
+                                <i class="fas fa-building-columns me-1"></i> Publisher Review
+                            </a>
+                        </li>
                         <!-- Commenting out temporarily - mapping_review_dashboard needs to be migrated -->
                         <!--
                         <li class="nav-item">

@@ -6,9 +6,13 @@ from datetime import datetime
 import instructor
 from instructor import Mode
 from typing import List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from openai import OpenAI
 from utils.token_usage_logger import TokenUsageLogger
+from services.jurisdiction.schemas import (
+    JurisdictionExtractionFields,
+    normalize_extraction_jurisdiction_payload,
+)
 
 # OpenAI model options
 OPENAI_MODEL_GPT41_NANO = "gpt-4.1-nano"  # Legacy model
@@ -38,7 +42,12 @@ class GlossaryEntry(BaseModel):
     )
 
 
-class ReportData(BaseModel):
+class ReportData(JurisdictionExtractionFields):
+    @model_validator(mode="before")
+    @classmethod
+    def normalize_jurisdiction_proposal(cls, value):
+        return normalize_extraction_jurisdiction_payload(value)
+
     report_title: str = Field(
         ...,
         description=
@@ -48,6 +57,14 @@ class ReportData(BaseModel):
         ...,
         description=
         "Full legal name of the auditing organization. No abbreviations or acronyms"
+    )
+    publisher_organization: Optional[str] = Field(
+        None,
+        description=(
+            "Full legal name of the organization that issued or published the report. "
+            "Use the auditing organization when they are the same; distinguish a "
+            "commissioning or publishing government authority from a contractor."
+        ),
     )
     publication_year: int = Field(
         ..., description="The year the report was published (4-digit)")
@@ -82,11 +99,6 @@ class ReportData(BaseModel):
     )
     original_report_source_url: Optional[str] = Field(
         None, description="URL to the original report, if available")
-    state: str = Field(
-        ...,
-        description=
-        "The US state code related to the agency who published report (e.g., 'NY', 'CA'). Use 'US' for federal agencies and nationwide reports."
-    )
     audit_scope: str = Field(
         ..., description="The scope of the audit, including the time period.")
     extracted_keywords: List[str] = Field(
@@ -109,6 +121,50 @@ class AIExtractionLog(BaseModel):
     processing_time_ms: int
     extraction_status: str
     error_details: Optional[str] = None
+
+
+class AIExtractionFailure(ValueError):
+    """Extraction failure that retains usage metadata for persistence."""
+
+    def __init__(self, message: str, ai_log: AIExtractionLog):
+        super().__init__(message)
+        self.ai_log = ai_log
+
+
+def _openai_costs(model: str, input_tokens: int, output_tokens: int):
+    if model == OPENAI_MODEL_GPT5_NANO:
+        input_cost = input_tokens * 0.00000005
+        output_cost = output_tokens * 0.0000004
+    elif model == "gpt-4o-mini":
+        input_cost = input_tokens * 0.00000015
+        output_cost = output_tokens * 0.0000006
+    else:
+        input_cost = input_tokens * 0.00001
+        output_cost = output_tokens * 0.00003
+    return input_cost, output_cost, input_cost + output_cost
+
+
+def _failed_usage(error):
+    usage = getattr(error, "total_usage", None)
+    if usage is None:
+        return 0, 0, 0
+    input_tokens = getattr(usage, "prompt_tokens", 0) or 0
+    output_tokens = getattr(usage, "completion_tokens", 0) or 0
+    total_tokens = getattr(usage, "total_tokens", 0) or (
+        input_tokens + output_tokens
+    )
+    return input_tokens, output_tokens, total_tokens
+
+
+def _concise_extraction_error(error: Exception, max_length: int = 1200) -> str:
+    """Describe the validation cause without logging the full model completion."""
+    failed_attempts = getattr(error, "failed_attempts", None) or []
+    cause = failed_attempts[-1].exception if failed_attempts else error
+    message = " ".join(str(cause).split())
+    summary = f"{type(cause).__name__}: {message}"
+    if len(summary) > max_length:
+        summary = summary[: max_length - 1].rstrip() + "…"
+    return summary
 
 
 def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
@@ -137,6 +193,22 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
         Focus on accuracy and be as detailed as possible. If some information is not present in the text, leave those fields empty or null.
         
         Always generate a potential_objective_summary that builds on the report objectives of the audit for future audits in a concise paragraph.
+
+        Jurisdictions must answer two separate questions:
+        - publisher_organization is the government or other authority that issued or
+          published the report. Keep audit_organization as the party that performed the
+          work; they may differ when a contractor or partner auditor conducted it.
+        - source_jurisdiction_code is the publishing or commissioning authority. HHS OIG,
+          CMS, and GAO are US even when the report audits one state. Leave it null rather
+          than guessing.
+        - subject_jurisdictions are only the states, district, or territories substantively
+          examined in the title, objective, scope, source metadata, or source document.
+          Do not add incidental mentions. A national report has no blanket state list.
+          A multi_jurisdiction report must enumerate every explicitly included state found
+          in the supplied text. Each jurisdiction code may appear only once; if it could be
+          both primary_subject and included_in_scope, use primary_subject. Never use the
+          literal code "unknown". When an authoritative bounded list is unavailable, set
+          jurisdiction_scope_type to unknown and return an empty subject_jurisdictions list.
 
         Glossary: build a glossary defining every acronym or initialism that appears in the
         objectives, findings, recommendations, overall conclusion, or audit scope you extract.
@@ -192,14 +264,11 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
         if actual_usage:
             print(f"Actual tokens - Prompt: {actual_usage.prompt_tokens}, Completion: {actual_usage.completion_tokens}, Total: {actual_usage.total_tokens}")
         print(f"Extracted title: {response.report_title}")
-        print(f"State: {response.state}")
+        print(f"Source jurisdiction: {response.source_jurisdiction_code}")
+        print(f"Jurisdiction scope: {response.jurisdiction_scope_type}")
         print("=== END OF AI EXTRACTION RESULT ===\n")
 
         # Add minimal validation for required fields to prevent data loss
-        if not response.state:
-            response.state = "US"  # Default fallback for missing state
-            logging.warning("State field was missing, defaulted to 'US'")
-
         if not response.audit_scope:
             response.audit_scope = "Audit scope not specified in document"
             logging.warning("Audit scope field was missing, used default text")
@@ -219,21 +288,9 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
             output_tokens = 1000  # rough estimate
             total_tokens = input_tokens + output_tokens
 
-        # Calculate costs based on model pricing
-        if model == OPENAI_MODEL_GPT5_NANO:
-            # GPT-5-nano pricing: $0.05 input / $0.40 output per 1M tokens
-            input_cost = input_tokens * 0.00000005
-            output_cost = output_tokens * 0.0000004
-        elif model == "gpt-4o-mini":
-            # GPT-4o-mini pricing: $0.15 input / $0.60 output per 1M tokens
-            input_cost = input_tokens * 0.00000015
-            output_cost = output_tokens * 0.0000006
-        else:
-            # GPT-4.1-nano or other models (legacy pricing)
-            input_cost = input_tokens * 0.00001
-            output_cost = output_tokens * 0.00003
-
-        total_cost = input_cost + output_cost
+        input_cost, output_cost, total_cost = _openai_costs(
+            model, input_tokens, output_tokens
+        )
         
         log = AIExtractionLog(model_name=model,
                               input_tokens=input_tokens,
@@ -268,40 +325,45 @@ def extract_data_with_openai(pdf_text, api_key, model=OPENAI_MODEL_DEFAULT):
         return (response, log)
 
     except Exception as e:
-        logging.error(f"Error extracting data with OpenAI: {e}")
-
         # Calculate processing time even for error case
         processing_time = int((time.time() - start_time) * 1000)  # ms
+        error_summary = _concise_extraction_error(e)
+        input_tokens, output_tokens, total_tokens = _failed_usage(e)
+        input_cost, output_cost, total_cost = _openai_costs(
+            model, input_tokens, output_tokens
+        )
+        logging.error("Error extracting data with OpenAI: %s", error_summary)
 
-        # Create error log with actual details
+        # Instructor retains cumulative usage even when response validation fails.
         log = AIExtractionLog(model_name=model,
-                              input_tokens=0,
-                              output_tokens=0,
-                              total_tokens=0,
-                              input_cost=0.0,
-                              output_cost=0.0,
-                              total_cost=0.0,
+                              input_tokens=input_tokens,
+                              output_tokens=output_tokens,
+                              total_tokens=total_tokens,
+                              input_cost=input_cost,
+                              output_cost=output_cost,
+                              total_cost=total_cost,
                               processing_time_ms=processing_time,
                               extraction_status="failed",
-                              error_details=str(e))
+                              error_details=error_summary)
         
         # Log the failure
         TokenUsageLogger.log_extraction(
             provider="OpenAI",
             model=model,
-            input_tokens=0,
-            output_tokens=0,
-            total_tokens=0,
-            input_cost=0.0,
-            output_cost=0.0,
-            total_cost=0.0,
+            input_tokens=input_tokens,
+            output_tokens=output_tokens,
+            total_tokens=total_tokens,
+            input_cost=input_cost,
+            output_cost=output_cost,
+            total_cost=total_cost,
             processing_time_ms=processing_time,
             status="FAILURE",
-            error=str(e)
+            error=error_summary
         )
 
-        # Re-raise with more context
-        raise ValueError(f"Failed to extract data with OpenAI: {e}")
+        raise AIExtractionFailure(
+            f"Failed to extract data with OpenAI: {error_summary}", log
+        ) from e
 
 
 def extract_data_with_ai(

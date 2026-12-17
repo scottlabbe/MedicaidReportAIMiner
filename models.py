@@ -4,6 +4,7 @@ from sqlalchemy import Column, Integer, String, Text, Boolean, Float, Date, Fore
 from sqlalchemy.orm import relationship
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.ext.mutable import MutableDict
+from sqlalchemy.sql import text as sql_text
 from pgvector.sqlalchemy import Vector
 import uuid
 
@@ -15,12 +16,105 @@ report_keywords_association = Table(
     Column('keyword_id', Integer, ForeignKey('keywords.id'), primary_key=True)
 )
 
+
+class Jurisdiction(db.Model):
+    """Canonical publishing and Medicaid subject jurisdictions."""
+
+    __tablename__ = 'jurisdictions'
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('federal', 'state', 'district', 'territory')",
+            name='ck_jurisdictions_kind',
+        ),
+    )
+
+    code = Column(String(2), primary_key=True)
+    name = Column(String(120), nullable=False, unique=True)
+    slug = Column(String(140), nullable=False, unique=True)
+    kind = Column(String(20), nullable=False)
+    is_medicaid_jurisdiction = Column(Boolean, nullable=False, default=True)
+    active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False,
+    )
+
+
+class Publisher(db.Model):
+    """Canonical publishing or issuing authority."""
+
+    __tablename__ = 'publishers'
+
+    key = Column(String(120), primary_key=True)
+    display_name = Column(String(255), nullable=False, unique=True)
+    jurisdiction_code = Column(
+        String(2),
+        ForeignKey('jurisdictions.code', ondelete='RESTRICT'),
+        nullable=True,
+    )
+    active = Column(Boolean, nullable=False, default=True)
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    updated_at = Column(
+        DateTime(timezone=True),
+        default=datetime.utcnow,
+        onupdate=datetime.utcnow,
+        nullable=False,
+    )
+
+    jurisdiction = relationship('Jurisdiction')
+    aliases = relationship(
+        'PublisherAlias', back_populates='publisher', cascade='all, delete-orphan'
+    )
+
+
+class PublisherAlias(db.Model):
+    """Reviewed raw-name alias for one canonical publisher."""
+
+    __tablename__ = 'publisher_aliases'
+
+    normalized_alias = Column(String(255), primary_key=True)
+    raw_alias = Column(String(255), nullable=False)
+    publisher_key = Column(
+        String(120),
+        ForeignKey('publishers.key', ondelete='RESTRICT'),
+        nullable=False,
+    )
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+
+    publisher = relationship('Publisher', back_populates='aliases')
+
 class Report(db.Model):
     __tablename__ = 'reports'
     __table_args__ = (
         CheckConstraint(
             "(status <> 'ready') OR (COALESCE(has_summary, FALSE) AND COALESCE(has_embeddings, FALSE))",
             name='ck_reports_ready_requires_complete_pipelines',
+        ),
+        CheckConstraint(
+            "jurisdiction_scope_type IN ('single_jurisdiction', "
+            "'multi_jurisdiction', 'national', 'unknown')",
+            name='ck_reports_jurisdiction_scope_type',
+        ),
+        CheckConstraint(
+            "source_jurisdiction_review_status IN "
+            "('unresolved', 'provisional', 'reviewed', 'needs_revalidation')",
+            name='ck_reports_source_jurisdiction_review_status',
+        ),
+        CheckConstraint(
+            "jurisdiction_review_status IN "
+            "('unresolved', 'provisional', 'reviewed', 'needs_revalidation')",
+            name='ck_reports_jurisdiction_review_status',
+        ),
+        CheckConstraint(
+            "(source_jurisdiction_review_status = 'reviewed' "
+            "AND source_jurisdiction_reviewed_at IS NOT NULL "
+            "AND source_jurisdiction_reviewed_by IS NOT NULL) OR "
+            "(source_jurisdiction_review_status <> 'reviewed' "
+            "AND source_jurisdiction_reviewed_at IS NULL)",
+            name='ck_reports_source_jurisdiction_review_lifecycle',
         ),
         Index('ix_reports_content_sha256', 'content_sha256'),
         Index('ix_reports_original_report_source_url', 'original_report_source_url'),
@@ -30,6 +124,17 @@ class Report(db.Model):
     source_uid = Column(UUID(as_uuid=True), default=uuid.uuid4, nullable=False, unique=True)
     report_title = Column(String(255), nullable=False)
     audit_organization = Column(String(255), nullable=False)
+    # The raw auditor is retained above. Publisher identity is additive because
+    # a contractor may conduct an audit for a different issuing authority.
+    publisher_name_raw = Column(String(255))
+    publisher_key = Column(
+        String(120),
+        ForeignKey('publishers.key', ondelete='RESTRICT'),
+    )
+    publisher_resolution_method = Column(String(40))
+    publisher_rule_version = Column(String(80))
+    publisher_reviewed_at = Column(DateTime(timezone=True))
+    publisher_reviewed_by = Column(String(120))
     publication_year = Column(Integer, nullable=False)
     publication_month = Column(Integer, nullable=False)
     publication_day = Column(Integer)
@@ -42,10 +147,33 @@ class Report(db.Model):
     llm_insight = Column(Text)
     potential_objective_summary = Column(Text)
     original_report_source_url = Column(String(255))
+    # ``state`` is a frozen compatibility field with mixed historical semantics.
+    # New jurisdiction-aware code must use source_jurisdiction_code and reviewed
+    # report_jurisdiction_assignments instead.
     state = Column(String(2))
     audit_scope = Column(Text)
+
+    # Jurisdiction v1 contract. Existing records remain NULL until migrated so
+    # deploying the additive columns does not change their visibility.
+    jurisdiction_contract_version = Column(String(40))
+    source_jurisdiction_code = Column(
+        String(2),
+        ForeignKey('jurisdictions.code', ondelete='RESTRICT'),
+    )
+    source_jurisdiction_method = Column(String(40))
+    source_jurisdiction_evidence = Column(Text)
+    source_jurisdiction_review_status = Column(
+        String(20), default='unresolved', nullable=False
+    )
+    source_jurisdiction_reviewed_at = Column(DateTime(timezone=True))
+    source_jurisdiction_reviewed_by = Column(String(120))
+    jurisdiction_scope_type = Column(String(24), default='unknown', nullable=False)
+    jurisdiction_review_status = Column(
+        String(24), default='unresolved', nullable=False
+    )
+    jurisdiction_revalidation_payload = Column(JSONB)
     
-    # File metadata (no PDF storage)
+    # Legacy file metadata retained during migration to the asset ledger.
     original_filename = Column(String(255), nullable=False)
     file_hash = Column(String(64), nullable=False, unique=True)
     # Keeping this for backwards compatibility with existing DB records, but marking as nullable
@@ -87,9 +215,332 @@ class Report(db.Model):
                            secondary=report_keywords_association,
                            back_populates="reports")
     ai_logs = relationship("AIProcessingLog", back_populates="report", cascade="all, delete-orphan")
+    source_jurisdiction = relationship(
+        "Jurisdiction", foreign_keys=[source_jurisdiction_code]
+    )
+    publisher = relationship('Publisher', foreign_keys=[publisher_key])
+    jurisdiction_assignments = relationship(
+        "ReportJurisdictionAssignment",
+        back_populates="report",
+        foreign_keys="ReportJurisdictionAssignment.report_id",
+    )
+    asset_links = relationship(
+        "ReportAssetLink",
+        back_populates="report",
+        foreign_keys="ReportAssetLink.report_id",
+    )
     
     def __repr__(self):
         return f"<Report {self.report_title}>"
+
+
+class AssetReconciliationRun(db.Model):
+    """Immutable audit header for one PDF inventory or reconciliation run."""
+
+    __tablename__ = 'asset_reconciliation_runs'
+    __table_args__ = (
+        CheckConstraint(
+            "mode IN ('inventory', 'dry_run', 'apply', 'verify')",
+            name='ck_asset_reconciliation_runs_mode',
+        ),
+        CheckConstraint(
+            "status IN ('running', 'completed', 'partial', 'failed')",
+            name='ck_asset_reconciliation_runs_status',
+        ),
+        Index('ix_asset_reconciliation_runs_started', 'started_at'),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    mode = Column(String(20), nullable=False)
+    status = Column(String(20), nullable=False, default='running')
+    actor = Column(String(120), nullable=False)
+    host = Column(String(255))
+    code_revision = Column(String(80))
+    validator_version = Column(String(80), nullable=False)
+    selection_scope = Column(JSONB, nullable=False, default=dict)
+    summary = Column(JSONB, nullable=False, default=dict)
+    inventory_path = Column(Text)
+    proposals_path = Column(Text)
+    results_path = Column(Text)
+    manifest_sha256 = Column(String(64))
+    started_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    completed_at = Column(DateTime(timezone=True))
+
+
+class DocumentAsset(db.Model):
+    """One immutable physical document identified by its exact bytes."""
+
+    __tablename__ = 'document_assets'
+    __table_args__ = (
+        CheckConstraint(
+            "validation_status IN "
+            "('verified_pdf', 'invalid_format', 'corrupt', 'quarantined')",
+            name='ck_document_assets_validation_status',
+        ),
+        Index('ix_document_assets_text_sha256', 'text_sha256'),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    raw_sha256 = Column(String(64), nullable=False, unique=True)
+    byte_size = Column(BigInteger, nullable=False)
+    media_type = Column(String(120), nullable=False)
+    extension = Column(String(20), nullable=False)
+    storage_key = Column(Text, nullable=False, unique=True)
+    validation_status = Column(String(24), nullable=False)
+    page_count = Column(Integer)
+    text_sha256 = Column(String(64))
+    extractable_text_chars = Column(BigInteger)
+    first_seen_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    first_seen_path = Column(Text)
+    first_seen_run_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('asset_reconciliation_runs.id', ondelete='SET NULL'),
+    )
+    validated_at = Column(DateTime(timezone=True))
+    validator_name = Column(String(120))
+    validator_version = Column(String(80))
+
+    report_links = relationship(
+        "ReportAssetLink",
+        back_populates="asset",
+        foreign_keys="ReportAssetLink.asset_id",
+    )
+    derivatives = relationship("AssetDerivative", back_populates="source_asset")
+
+
+class ReportAssetLink(db.Model):
+    """Auditable relationship between a logical report and a physical asset."""
+
+    __tablename__ = 'report_asset_links'
+    __table_args__ = (
+        CheckConstraint(
+            "role IN ('primary_report', 'revised_report', 'appendix', 'supplement')",
+            name='ck_report_asset_links_role',
+        ),
+        CheckConstraint(
+            "link_basis IN "
+            "('raw_sha256', 'text_sha256', 'legacy_path', 'source_url', 'manual')",
+            name='ck_report_asset_links_basis',
+        ),
+        CheckConstraint(
+            "review_status IN ('verified', 'provisional', 'rejected', 'superseded')",
+            name='ck_report_asset_links_review_status',
+        ),
+        UniqueConstraint('report_id', 'asset_id', 'role', name='uq_report_asset_link'),
+        Index(
+            'uq_report_asset_one_active_primary',
+            'report_id',
+            unique=True,
+            postgresql_where=sql_text(
+                "is_primary AND review_status IN ('verified', 'provisional') "
+                "AND superseded_at IS NULL"
+            ),
+        ),
+        Index('ix_report_asset_links_asset', 'asset_id'),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    report_id = Column(
+        Integer,
+        ForeignKey('reports.id', ondelete='RESTRICT'),
+        nullable=False,
+    )
+    asset_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('document_assets.id', ondelete='RESTRICT'),
+        nullable=False,
+    )
+    role = Column(String(24), nullable=False, default='primary_report')
+    is_primary = Column(Boolean, nullable=False, default=True)
+    link_basis = Column(String(24), nullable=False)
+    review_status = Column(String(20), nullable=False, default='verified')
+    source_url = Column(Text)
+    linked_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    linked_by = Column(String(120), nullable=False)
+    run_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('asset_reconciliation_runs.id', ondelete='SET NULL'),
+    )
+    superseded_at = Column(DateTime(timezone=True))
+    superseded_by_asset_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('document_assets.id', ondelete='RESTRICT'),
+    )
+    superseded_by_run_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('asset_reconciliation_runs.id', ondelete='SET NULL'),
+    )
+
+    report = relationship("Report", back_populates="asset_links")
+    asset = relationship(
+        "DocumentAsset",
+        back_populates="report_links",
+        foreign_keys=[asset_id],
+    )
+    superseded_by_asset = relationship(
+        "DocumentAsset",
+        foreign_keys=[superseded_by_asset_id],
+    )
+
+
+class AssetDerivative(db.Model):
+    """A reproducible research artifact derived from an immutable source asset."""
+
+    __tablename__ = 'asset_derivatives'
+    __table_args__ = (
+        CheckConstraint(
+            "kind IN ('structured_document', 'normalized_markdown', 'plain_text', "
+            "'retrieval_chunks', 'page_images')",
+            name='ck_asset_derivatives_kind',
+        ),
+        CheckConstraint(
+            "status IN ('pending', 'completed', 'failed', 'superseded')",
+            name='ck_asset_derivatives_status',
+        ),
+        UniqueConstraint(
+            'source_asset_id',
+            'kind',
+            'recipe_version',
+            'configuration_sha256',
+            name='uq_asset_derivative_recipe',
+        ),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    source_asset_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('document_assets.id', ondelete='RESTRICT'),
+        nullable=False,
+    )
+    kind = Column(String(32), nullable=False)
+    format = Column(String(40), nullable=False)
+    storage_key = Column(Text, nullable=False, unique=True)
+    raw_sha256 = Column(String(64))
+    byte_size = Column(BigInteger)
+    recipe_name = Column(String(120), nullable=False)
+    recipe_version = Column(String(80), nullable=False)
+    configuration_sha256 = Column(String(64), nullable=False)
+    schema_version = Column(String(80))
+    status = Column(String(20), nullable=False, default='pending')
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    error_message = Column(Text)
+
+    source_asset = relationship("DocumentAsset", back_populates="derivatives")
+
+
+class ReportJurisdictionAssignment(db.Model):
+    """Evidence-backed subject jurisdiction assignment with retained history."""
+
+    __tablename__ = 'report_jurisdiction_assignments'
+    __table_args__ = (
+        CheckConstraint(
+            "relationship IN ('primary_subject', 'included_in_scope', 'case_study')",
+            name='ck_report_jurisdiction_assignments_relationship',
+        ),
+        CheckConstraint(
+            "evidence_source IN ('report_title', 'audit_objective', 'audit_scope', "
+            "'source_metadata', 'source_document')",
+            name='ck_report_jurisdiction_assignments_evidence_source',
+        ),
+        CheckConstraint(
+            "assignment_method IN ('manual', 'ingestion', 'backfill')",
+            name='ck_report_jurisdiction_assignments_method',
+        ),
+        CheckConstraint(
+            "review_status IN ('provisional', 'reviewed', 'rejected')",
+            name='ck_report_jurisdiction_assignments_review_status',
+        ),
+        CheckConstraint(
+            "btrim(evidence_snapshot) <> ''",
+            name='ck_report_jurisdiction_assignments_evidence_nonempty',
+        ),
+        CheckConstraint(
+            "(review_status = 'reviewed' AND reviewed_at IS NOT NULL "
+            "AND reviewed_by IS NOT NULL) OR "
+            "(review_status <> 'reviewed' AND reviewed_at IS NULL)",
+            name='ck_report_jurisdiction_assignments_review_lifecycle',
+        ),
+        CheckConstraint(
+            "retired_at IS NULL OR btrim(retirement_reason) <> ''",
+            name='ck_report_jurisdiction_assignments_retirement_reason',
+        ),
+        CheckConstraint(
+            "replaced_by_assignment_id IS NULL OR replaced_by_assignment_id <> id",
+            name='ck_report_jurisdiction_assignments_not_self_replaced',
+        ),
+        Index(
+            'uq_report_jurisdiction_assignment_active',
+            'report_id',
+            'jurisdiction_code',
+            unique=True,
+            postgresql_where=sql_text('retired_at IS NULL'),
+        ),
+        Index(
+            'uq_report_one_active_primary_subject',
+            'report_id',
+            unique=True,
+            postgresql_where=sql_text(
+                "retired_at IS NULL AND relationship = 'primary_subject' "
+                "AND review_status <> 'rejected'"
+            ),
+        ),
+        Index(
+            'ix_report_jurisdiction_code_reviewed',
+            'jurisdiction_code',
+            'report_id',
+            postgresql_where=sql_text(
+                "retired_at IS NULL AND review_status = 'reviewed'"
+            ),
+        ),
+        Index(
+            'uq_report_jurisdiction_source_assignment_uid',
+            'source_assignment_uid',
+            unique=True,
+            postgresql_where=sql_text('source_assignment_uid IS NOT NULL'),
+        ),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    report_id = Column(
+        Integer,
+        ForeignKey('reports.id', ondelete='RESTRICT'),
+        nullable=False,
+    )
+    jurisdiction_code = Column(
+        String(2),
+        ForeignKey('jurisdictions.code', ondelete='RESTRICT'),
+        nullable=False,
+    )
+    subject_relationship = Column('relationship', String(24), nullable=False)
+    evidence_source = Column(String(24), nullable=False)
+    evidence_snapshot = Column(Text, nullable=False)
+    evidence_sha256 = Column(String(64), nullable=False)
+    assignment_method = Column(String(24), nullable=False)
+    review_status = Column(String(20), nullable=False, default='provisional')
+    source_assignment_uid = Column(UUID(as_uuid=True))
+    source_content_sha256 = Column(String(64))
+    rule_id = Column(String(120))
+    created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    reviewed_at = Column(DateTime(timezone=True))
+    reviewed_by = Column(String(120))
+    retired_at = Column(DateTime(timezone=True))
+    retirement_reason = Column(Text)
+    replaced_by_assignment_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('report_jurisdiction_assignments.id', ondelete='RESTRICT'),
+    )
+
+    report = relationship(
+        "Report",
+        back_populates="jurisdiction_assignments",
+        foreign_keys=[report_id],
+    )
+    jurisdiction = relationship("Jurisdiction")
+    replaced_by_assignment = relationship(
+        "ReportJurisdictionAssignment",
+        remote_side=[id],
+        foreign_keys=[replaced_by_assignment_id],
+    )
 
 
 class Finding(db.Model):

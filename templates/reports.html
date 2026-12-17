@@ -28,12 +28,38 @@
                 <form method="GET" class="row g-2 align-items-end mb-3">
                     <input type="hidden" name="sort_by" value="{{ sort_by }}">
                     <input type="hidden" name="sort_dir" value="{{ sort_dir }}">
-                    <div class="col-md-4">
+                    <div class="col-lg-4 col-md-6">
                         <label class="form-label mb-1" for="reportSearch">Search</label>
                         <input type="text" class="form-control" id="reportSearch" name="search"
                                value="{{ search_query }}" placeholder="Title, organization, or state">
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-lg-2 col-md-3">
+                        <label class="form-label mb-1" for="visibilityFilter">Visibility</label>
+                        <select class="form-select" id="visibilityFilter" name="visibility">
+                            <option value="all" {% if visibility == 'all' %}selected{% endif %}>All ({{ report_counts.all_count }})</option>
+                            <option value="visible" {% if visibility == 'visible' %}selected{% endif %}>Visible ({{ report_counts.visible_count }})</option>
+                            <option value="hidden" {% if visibility == 'hidden' %}selected{% endif %}>Hidden ({{ report_counts.hidden_count }})</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-3">
+                        <label class="form-label mb-1" for="lifecycleFilter">Lifecycle</label>
+                        <select class="form-select" id="lifecycleFilter" name="lifecycle">
+                            <option value="not_excluded" {% if lifecycle == 'not_excluded' %}selected{% endif %}>Not excluded ({{ report_counts.not_excluded_count }})</option>
+                            <option value="active" {% if lifecycle == 'active' %}selected{% endif %}>Active ({{ report_counts.active_count }})</option>
+                            <option value="quarantined" {% if lifecycle == 'quarantined' %}selected{% endif %}>Quarantined ({{ report_counts.quarantined_count }})</option>
+                            <option value="excluded" {% if lifecycle == 'excluded' %}selected{% endif %}>Excluded ({{ report_counts.excluded_count }})</option>
+                            <option value="all" {% if lifecycle == 'all' %}selected{% endif %}>All ({{ report_counts.all_count }})</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-3">
+                        <label class="form-label mb-1" for="featuredFilter">Featured</label>
+                        <select class="form-select" id="featuredFilter" name="featured">
+                            <option value="all" {% if featured == 'all' %}selected{% endif %}>All</option>
+                            <option value="featured" {% if featured == 'featured' %}selected{% endif %}>Featured ({{ report_counts.featured_count }})</option>
+                            <option value="not_featured" {% if featured == 'not_featured' %}selected{% endif %}>Not featured ({{ report_counts.not_featured_count }})</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-3">
                         <label class="form-label mb-1" for="perPage">Per Page</label>
                         <select class="form-select" id="perPage" name="per_page">
                             {% for n in [25, 50, 100] %}
@@ -41,23 +67,8 @@
                             {% endfor %}
                         </select>
                     </div>
-                    <div class="col-md-4">
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" id="showHidden" name="show_hidden"
-                                   value="true" {% if show_hidden %}checked{% endif %}>
-                            <label class="form-check-label" for="showHidden">
-                                Show excluded ({{ hidden_count }})
-                            </label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="checkbox" id="featuredOnly" name="featured_only"
-                                   value="true" {% if featured_only %}checked{% endif %}>
-                            <label class="form-check-label" for="featuredOnly">
-                                Featured only ({{ featured_count }})
-                            </label>
-                        </div>
-                    </div>
-                    <div class="col-md-2 text-end">
+                    <div class="col-12 text-end">
+                        <a href="{{ url_for('report.reports') }}" class="btn btn-outline-secondary">Reset</a>
                         <button type="submit" class="btn btn-primary">
                             <i class="fas fa-filter me-1"></i> Apply
                         </button>
@@ -75,7 +86,7 @@
                                     Organization <i class="fas fa-sort sort-icon"></i>
                                 </th>
                                     <th class="sortable" data-sort="state">
-                                    State <i class="fas fa-sort sort-icon"></i>
+                                    Legacy State <i class="fas fa-sort sort-icon"></i>
                                 </th>
                                 <th class="sortable" data-sort="publication_date">
                                     Publication Date <i class="fas fa-sort sort-icon"></i>
@@ -83,7 +94,12 @@
                                 <th class="sortable" data-sort="featured">
                                     Featured <i class="fas fa-sort sort-icon"></i>
                                 </th>
-                                <th>Status</th>
+                                <th class="sortable" data-sort="hidden">
+                                    Visibility <i class="fas fa-sort sort-icon"></i>
+                                </th>
+                                <th class="sortable" data-sort="lifecycle_status">
+                                    Status <i class="fas fa-sort sort-icon"></i>
+                                </th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -114,6 +130,13 @@
                                                data-report-id="{{ report.id }}" 
                                                {% if report.featured %}checked{% endif %}>
                                     </div>
+                                </td>
+                                <td>
+                                    {% if report.hidden %}
+                                        <span class="badge bg-dark">Hidden</span>
+                                    {% else %}
+                                        <span class="badge bg-light text-dark border">Visible</span>
+                                    {% endif %}
                                 </td>
                                 <td>
                                     {% if report.lifecycle_status == 'excluded' %}
@@ -163,8 +186,9 @@
                     'sort_by': sort_by,
                     'sort_dir': sort_dir,
                     'search': search_query or None,
-                    'show_hidden': 'true' if show_hidden else None,
-                    'featured_only': 'true' if featured_only else None,
+                    'visibility': visibility,
+                    'lifecycle': lifecycle,
+                    'featured': featured,
                     'per_page': per_page
                 } %}
                 <nav aria-label="Report navigation">
@@ -204,7 +228,7 @@
                 </nav>
                 {% else %}
                 <div class="alert alert-info">
-                    <p class="mb-0">No reports have been added yet. <a href="{{ url_for('report.upload') }}">Upload your first report</a>.</p>
+                    <p class="mb-0">No reports match the current filters. <a href="{{ url_for('report.reports') }}">Reset filters</a>.</p>
                 </div>
                 {% endif %}
             </div>
@@ -277,7 +301,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 sortDir = currentDir === 'asc' ? 'desc' : 'asc';
             }
             
-            // Build new URL preserving existing filters (search, show_hidden, etc.)
+            // Build new URL preserving existing filters.
             // Reset to page 1 when sorting by a new column, keep current page when toggling same column
             const newParams = new URLSearchParams(window.location.search);
             newParams.set('sort_by', sortBy);
@@ -376,16 +400,19 @@ document.addEventListener('DOMContentLoaded', function() {
         modal.innerHTML = `
             <div class="hide-modal">
                 <h5>Exclude Report</h5>
-                <p>Exclude "<strong>${reportTitle}</strong>" from all analysis and visuals?</p>
+                <p>Exclude "<strong class="report-title"></strong>" from all analysis and visuals?</p>
                 <p class="text-muted small">This is reversible. The report stays in the database and duplicate detection.</p>
                 <label class="form-label mt-2">Reason (optional)</label>
                 <input class="form-control" id="exclude-reason-${reportId}" placeholder="Example: wrong document, out of scope">
                 <div class="d-flex justify-content-end gap-2 mt-3">
-                    <button class="btn btn-secondary" onclick="this.closest('.hide-confirmation').remove()">Cancel</button>
-                    <button class="btn btn-warning" onclick="hideReport(${reportId}, this.closest('.hide-confirmation'))">Exclude Report</button>
+                    <button class="btn btn-secondary cancel-exclusion" type="button">Cancel</button>
+                    <button class="btn btn-warning confirm-exclusion" type="button">Exclude Report</button>
                 </div>
             </div>
         `;
+        modal.querySelector('.report-title').textContent = reportTitle;
+        modal.querySelector('.cancel-exclusion').addEventListener('click', () => modal.remove());
+        modal.querySelector('.confirm-exclusion').addEventListener('click', () => hideReport(reportId, modal));
         document.body.appendChild(modal);
         modal.style.display = 'block';
     }
@@ -413,10 +440,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 // Show success message
                 const alertDiv = document.createElement('div');
                 alertDiv.className = 'alert alert-success alert-dismissible fade show';
-                alertDiv.innerHTML = `
-                    ${data.message}
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                `;
+                alertDiv.appendChild(document.createTextNode(data.message || 'Report excluded.'));
+                const closeButton = document.createElement('button');
+                closeButton.type = 'button';
+                closeButton.className = 'btn-close';
+                closeButton.dataset.bsDismiss = 'alert';
+                alertDiv.appendChild(closeButton);
                 document.querySelector('.card-body').insertBefore(alertDiv, document.querySelector('.table-responsive'));
                 
                 // Auto-dismiss after 5 seconds

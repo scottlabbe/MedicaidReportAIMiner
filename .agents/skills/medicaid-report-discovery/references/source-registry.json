@@ -1,0 +1,335 @@
+{
+  "schemaVersion": 1,
+  "sources": [
+    {
+      "id": "hhs-oig-medicaid",
+      "organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "jurisdiction": "United States",
+      "landingPage": "https://oig.hhs.gov/reports/all/?financial-group=medicaid",
+      "sourceType": "filtered-report-index",
+      "knownAccessLimitations": "Pagination and filter markup may change.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "managed care", "capitation", "rebate"]
+    },
+    {
+      "id": "gao-medicaid",
+      "organization": "U.S. Government Accountability Office",
+      "jurisdiction": "United States",
+      "landingPage": "https://www.gao.gov/search?search_api_fulltext=medicaid",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "Search parameters and result ordering may change; unattended requests may receive HTTP 403.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid"]
+    },
+    {
+      "id": "cms-program-integrity-reports",
+      "organization": "Centers for Medicare & Medicaid Services, Center for Program Integrity",
+      "jurisdiction": "United States",
+      "landingPage": "https://www.cms.gov/medicare/medicaid-coordination/center-program-integrity/reports-guidance",
+      "sourceType": "filtered-report-index",
+      "knownAccessLimitations": "The page mixes Medicare, Medicaid, CHIP, and Marketplace material; verify Medicaid relevance for each item.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid program integrity", "beneficiary eligibility audit", "medical loss ratio audit", "state program integrity review"]
+    },
+    {
+      "id": "medicaid-managed-care-reporting",
+      "organization": "Centers for Medicare & Medicaid Services, Medicaid.gov",
+      "jurisdiction": "United States",
+      "landingPage": "https://www.medicaid.gov/medicaid/managed-care/guidance/medicaid-and-chip-managed-care-reporting",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "This is a state-submitted reporting index rather than an independent audit index; use it as corroborating evidence and verify publication dates.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["managed care program annual report", "medical loss ratio", "network adequacy", "oversight"]
+    },
+    {
+      "id": "federal-audit-clearinghouse-medicaid",
+      "organization": "U.S. General Services Administration, Federal Audit Clearinghouse",
+      "jurisdiction": "United States",
+      "landingPage": "https://www.fac.gov/data/",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "Programmatic API access requires a free Data.gov key and uses pagination. Filter federal awards to Assistance Listing 93.778, join findings and report records, and verify material Medicaid relevance before queueing a Single Audit.",
+      "lastHumanVerificationDate": "2026-08-25",
+      "includeTerms": ["93.778", "medical assistance program", "medicaid", "audit finding", "material weakness"]
+    },
+    {
+      "id": "ny-osc-medicaid",
+      "organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "jurisdiction": "New York",
+      "landingPage": "https://www.osc.ny.gov/state-agencies/audits/by-agency?agency=264096&page=0",
+      "sourceType": "filtered-report-index",
+      "knownAccessLimitations": "The numeric agency filter and pagination may change.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid program", "managed care", "claims processing"]
+    },
+    {
+      "id": "tx-sao",
+      "organization": "Texas State Auditor's Office",
+      "jurisdiction": "Texas",
+      "landingPage": "https://sao.texas.gov/SAOReports/",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "Medicaid filtering requires keyword search and the site may rely on dynamic requests.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "health and human services"]
+    },
+    {
+      "id": "ma-osa-masshealth",
+      "organization": "Massachusetts Office of the State Auditor",
+      "jurisdiction": "Massachusetts",
+      "landingPage": "https://www.mass.gov/lists/office-of-medicaid-masshealth-audits",
+      "sourceType": "filtered-report-index",
+      "knownAccessLimitations": "Mass.gov may block unattended fetches; use browser research when deterministic access fails.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["masshealth", "office of medicaid", "medicaid audit unit"]
+    },
+    {
+      "id": "ca-auditor-medi-cal",
+      "organization": "California State Auditor",
+      "jurisdiction": "California",
+      "landingPage": "https://www.auditor.ca.gov/reports/?ep_filter_category=medi-cal",
+      "sourceType": "filtered-report-index",
+      "knownAccessLimitations": "The Medi-Cal category filter and archive implementation may change.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medi-cal", "department of health care services", "managed care"]
+    },
+    {
+      "id": "il-auditor-general",
+      "organization": "Illinois Office of the Auditor General",
+      "jurisdiction": "Illinois",
+      "landingPage": "https://auditor.illinois.gov/",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "No stable Medicaid-only index was found; performance audits and agency reports require keyword review.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "medical assistance", "healthcare and family services", "managed care"]
+    },
+    {
+      "id": "wa-sao-audit-reports",
+      "organization": "Washington State Auditor's Office",
+      "jurisdiction": "Washington",
+      "landingPage": "https://sao.wa.gov/reports-data/audit-reports",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The report index uses interactive filters and may require browser research for keyword results.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "health care authority", "managed care", "program integrity"]
+    },
+    {
+      "id": "oh-auditor-medicaid",
+      "organization": "Ohio Auditor of State",
+      "jurisdiction": "Ohio",
+      "landingPage": "https://www.ohioauditor.gov/medicaid.html",
+      "sourceType": "filtered-report-index",
+      "knownAccessLimitations": "The Medicaid overview links into a separate audit-search application whose parameters may change.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "medicaid program integrity", "ohio department of medicaid", "compliance examination"]
+    },
+    {
+      "id": "la-legislative-auditor",
+      "organization": "Louisiana Legislative Auditor",
+      "jurisdiction": "Louisiana",
+      "landingPage": "https://app.lla.la.gov/publicreports.nsf",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "The legacy public-reports application may rely on form submissions and inconsistent metadata.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "medical assistance programs", "louisiana department of health", "medicaid audit unit"]
+    },
+    {
+      "id": "mo-state-auditor",
+      "organization": "Missouri State Auditor's Office",
+      "jurisdiction": "Missouri",
+      "landingPage": "https://auditor.mo.gov/AuditReport/Menu",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "The search interface requires JavaScript and state-agency filters may change.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "momed", "social services", "managed care"]
+    },
+    {
+      "id": "ne-auditor-public-accounts",
+      "organization": "Nebraska Auditor of Public Accounts",
+      "jurisdiction": "Nebraska",
+      "landingPage": "https://www.nebraska.gov/auditor/FileSearch/press.cgi",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The supplied auditor.nebraska.gov host is retired; this canonical report index is hosted by Nebraska.gov and is not Medicaid-filtered.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "department of health and human services", "single audit"]
+    },
+    {
+      "id": "ms-state-auditor",
+      "organization": "Mississippi Office of the State Auditor",
+      "jurisdiction": "Mississippi",
+      "landingPage": "https://www.osa.ms.gov/reports/audit-reports",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "The supplied osa.state.ms.us host is retired; the current index contains many local audits and requires keyword filtering.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "division of medicaid", "single audit"]
+    },
+    {
+      "id": "ar-legislative-audit",
+      "organization": "Arkansas Legislative Audit",
+      "jurisdiction": "Arkansas",
+      "landingPage": "https://arklegaudit.gov/",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "No stable Medicaid-only report index was found; the homepage and meeting archives expose recent reports.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "department of human services", "medical assistance program", "single audit"]
+    },
+    {
+      "id": "ia-auditor-state",
+      "organization": "Iowa Auditor of State",
+      "jurisdiction": "Iowa",
+      "landingPage": "https://www.auditor.iowa.gov/reports/audit-reports",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "The general audit index is not Medicaid-filtered and may require agency-name searches.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "health and human services", "single audit"]
+    },
+    {
+      "id": "ut-state-auditor",
+      "organization": "Utah Office of the State Auditor",
+      "jurisdiction": "Utah",
+      "landingPage": "https://auditor.utah.gov/audit-reports/recent-audit-reports/",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "Older reports are split across archive pages; keyword search may be needed.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "department of health and human services", "pharmacy rebate", "upper payment limit"]
+    },
+    {
+      "id": "ok-state-auditor-inspector",
+      "organization": "Oklahoma State Auditor & Inspector",
+      "jurisdiction": "Oklahoma",
+      "landingPage": "https://www.sai.ok.gov/audit-reports/",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "The supplied non-www host did not resolve during review; use the canonical www host and its form-based search.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "oklahoma health care authority", "single audit"]
+    },
+    {
+      "id": "ks-legislative-post-audit",
+      "organization": "Kansas Legislative Division of Post Audit",
+      "jurisdiction": "Kansas",
+      "landingPage": "https://www.kslpa.gov/audit-report-library/",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "The supplied kslpa.ks.gov host is retired; the current report library uses client-side filters.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "kancare", "health and environment", "inspector general"]
+    },
+    {
+      "id": "sd-legislative-audit",
+      "organization": "South Dakota Department of Legislative Audit",
+      "jurisdiction": "South Dakota",
+      "landingPage": "https://legislativeaudit.sd.gov/reports/reports.aspx",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The supplied auditor.sd.gov host is retired and referred to a different constitutional office; this is the state's post-audit report index and is not Medicaid-filtered.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "department of social services", "single audit"]
+    },
+    {
+      "id": "nd-state-auditor",
+      "organization": "North Dakota State Auditor's Office",
+      "jurisdiction": "North Dakota",
+      "landingPage": "https://www.nd.gov/auditor/state-government-reports",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The supplied ndauditor.gov host is retired; the current report index links to a separate search application.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "health and human services", "single audit"]
+    },
+    {
+      "id": "mt-legislative-audit",
+      "organization": "Montana Legislative Audit Division",
+      "jurisdiction": "Montana",
+      "landingPage": "https://www.legmt.gov/lad/reports/",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "The supplied leg.mt.gov host redirects to legmt.gov; historical reports may live on the archive host.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "public health and human services", "single audit", "fraud waste and abuse"]
+    },
+    {
+      "id": "wy-state-auditor-publications",
+      "organization": "Wyoming State Auditor's Office",
+      "jurisdiction": "Wyoming",
+      "landingPage": "https://sao.wyo.gov/publications/",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "This office primarily publishes statewide financial and single-audit reports rather than program-specific performance audits.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid cluster", "department of health", "single audit"]
+    },
+    {
+      "id": "co-state-auditor-medicaid",
+      "organization": "Colorado Office of the State Auditor",
+      "jurisdiction": "Colorado",
+      "landingPage": "https://content.leg.colorado.gov/audits-search?field_department%5B351%5D=351&search_api_fulltext=&sort_bef_combine=search_api_relevance_DESC",
+      "sourceType": "filtered-report-index",
+      "knownAccessLimitations": "The numeric Department of Health Care Policy and Financing filter may change.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "health care policy and financing", "recovery audit contractor"]
+    },
+    {
+      "id": "nm-state-auditor",
+      "organization": "New Mexico Office of the State Auditor",
+      "jurisdiction": "New Mexico",
+      "landingPage": "https://www.osa.nm.gov/auditing/audit-report-search/",
+      "sourceType": "search-index",
+      "knownAccessLimitations": "The supplied saonm.org host redirects to osa.nm.gov; report results are loaded through OSA-Connect.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "human services department", "health care authority", "single audit"]
+    },
+    {
+      "id": "az-auditor-general",
+      "organization": "Arizona Auditor General",
+      "jurisdiction": "Arizona",
+      "landingPage": "https://www.azauditor.gov/reports",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The general reports page combines performance, financial, investigative, and local-government material.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "ahcccs", "health care cost containment system", "single audit"]
+    },
+    {
+      "id": "nv-legislative-auditor",
+      "organization": "Nevada Legislative Counsel Bureau, Audit Division",
+      "jurisdiction": "Nevada",
+      "landingPage": "https://www.leg.state.nv.us/Audit/Full/FullAuditReports.html",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The report archive is chronological rather than Medicaid-filtered.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "health care financing and policy", "dual enrollments", "managed care"]
+    },
+    {
+      "id": "id-performance-evaluations",
+      "organization": "Idaho Legislature, Office of Performance Evaluations",
+      "jurisdiction": "Idaho",
+      "landingPage": "https://legislature.idaho.gov/ope/reports",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The official site blocks some automated crawlers and report filtering may require browser research.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "department of health and welfare", "health care"]
+    },
+    {
+      "id": "or-audits-division",
+      "organization": "Oregon Secretary of State, Audits Division",
+      "jurisdiction": "Oregon",
+      "landingPage": "https://sos.oregon.gov/audits/pages/default.aspx",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The landing page is not Medicaid-filtered and historical documents may use the state records system.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "oregon health authority", "improper payment", "single audit"]
+    },
+    {
+      "id": "ak-legislative-audit",
+      "organization": "Alaska Division of Legislative Audit",
+      "jurisdiction": "Alaska",
+      "landingPage": "https://legaudit.akleg.gov/document-category/special/",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "Medicaid work may appear under special or financial/compliance report categories rather than one filtered index.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "health and social services", "health", "chip eligibility"]
+    },
+    {
+      "id": "hi-state-auditor",
+      "organization": "Hawaii Office of the Auditor",
+      "jurisdiction": "Hawaii",
+      "landingPage": "https://auditor.hawaii.gov/reports/",
+      "sourceType": "report-index",
+      "knownAccessLimitations": "The report archive is chronological and not Medicaid-filtered.",
+      "lastHumanVerificationDate": "2026-07-18",
+      "includeTerms": ["medicaid", "med-quest", "department of human services", "single audit"]
+    }
+  ]
+}

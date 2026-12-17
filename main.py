@@ -16,6 +16,7 @@ from routes import (
     keyword_api_bp,
     scraping_bp,
     rag_bp,
+    research_bp,
     topic_review_bp
 )
 
@@ -29,8 +30,12 @@ app.register_blueprint(comparison_bp)
 app.register_blueprint(keyword_api_bp)
 app.register_blueprint(scraping_bp)
 app.register_blueprint(rag_bp)
+app.register_blueprint(research_bp)
 app.register_blueprint(topic_review_bp)
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
-    app.run(host="127.0.0.1", port=port, debug=True)
+    debug = os.environ.get("FLASK_DEBUG", "false").lower() in {
+        "1", "true", "yes", "on"
+    }
+    app.run(host="127.0.0.1", port=port, debug=debug)

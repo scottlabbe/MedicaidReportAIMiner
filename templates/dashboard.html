@@ -30,8 +30,8 @@
         <div class="card border-info h-100">
             <div class="card-body text-center">
                 <h5 class="card-title">Featured Reports</h5>
-                <p class="display-4">{{ featured_reports|length }}</p>
-                <a href="{{ url_for('report.reports') }}" class="btn btn-outline-info mt-2">Manage Featured</a>
+                <p class="display-4">{{ featured_count }}</p>
+                <a href="{{ url_for('report.reports', featured='featured') }}" class="btn btn-outline-info mt-2">Manage Featured</a>
             </div>
         </div>
     </div>

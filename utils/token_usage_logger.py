@@ -120,7 +120,7 @@ class TokenUsageLogger:
         if estimated > 0:
             accuracy = (abs(actual - estimated) / estimated) * 100
             if accuracy > 20:  # More than 20% off
-                logger.warning(
+                logger.debug(
                     f"Token estimation was {accuracy:.1f}% off for {token_type} tokens. "
                     f"Estimated: {estimated:,}, Actual: {actual:,}"
                 )

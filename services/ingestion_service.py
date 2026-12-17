@@ -19,7 +19,7 @@ from app import db
 from models import Report, Finding, Recommendation, Objective, GlossaryTerm, Chunk, Block, Section
 from utils.report_visibility import LIFECYCLE_ACTIVE, LIFECYCLE_EXCLUDED, LIFECYCLE_QUARANTINED
 from utils.source_identity import assign_entity_source_uids
-from utils.pdf_storage import save_pdf_bytes, has_stored_pdf
+from services.pdf_assets.registration import AssetVersionConflict
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +48,7 @@ class IngestionResult:
     embeddings_completed: bool = False
     error_message: Optional[str] = None
     was_duplicate: bool = False
+    warning: Optional[str] = None
 
 
 @dataclass
@@ -75,6 +76,31 @@ class IngestionService:
     
     def __init__(self, db_session: Session = None):
         self.db_session = db_session or db.session
+
+    def _record_ai_processing_log(self, report_id: int, ai_log) -> None:
+        """Persist success or failure usage emitted by an AI provider."""
+        from models import AIProcessingLog
+
+        log_data = ai_log.model_dump() if hasattr(ai_log, 'model_dump') else ai_log
+        if not isinstance(log_data, dict):
+            return
+        self.db_session.add(
+            AIProcessingLog(
+                report_id=report_id,
+                model_name=log_data.get('model_name', 'unknown'),
+                input_tokens=log_data.get('input_tokens', 0),
+                output_tokens=log_data.get('output_tokens', 0),
+                total_tokens=log_data.get('total_tokens', 0),
+                input_cost=log_data.get('input_cost', 0.0),
+                output_cost=log_data.get('output_cost', 0.0),
+                total_cost=log_data.get('total_cost', 0.0),
+                processing_time_ms=log_data.get('processing_time_ms', 0),
+                extraction_status=self._normalize_extraction_status(
+                    log_data.get('extraction_status')
+                ),
+                error_details=log_data.get('error_details'),
+            )
+        )
 
     @staticmethod
     def _compute_final_success(
@@ -105,11 +131,33 @@ class IngestionService:
             failed_parts.append("embedding generation")
         if not failed_parts:
             return None
+        completed_parts = []
+        if run_summary and needs["summary"] and summary_completed:
+            completed_parts.append("summary extraction")
+        if run_embeddings and needs["embeddings"] and embeddings_completed:
+            completed_parts.append("embedding generation")
+        if completed_parts:
+            return (
+                f"Partial ingestion: {', '.join(completed_parts)} completed; "
+                f"{', '.join(failed_parts)} failed"
+            )
         return f"Pipeline failure: {', '.join(failed_parts)}"
 
     @staticmethod
     def _set_publish_state(report: Report) -> None:
-        if report.has_summary and report.has_embeddings:
+        if report.lifecycle_status == LIFECYCLE_EXCLUDED:
+            report.hidden = True
+            return
+        jurisdiction_ready = (
+            report.jurisdiction_contract_version is None
+            or (
+                report.source_jurisdiction_code is not None
+                and report.source_jurisdiction_review_status == "reviewed"
+                and report.jurisdiction_review_status == "reviewed"
+                and report.jurisdiction_scope_type != "unknown"
+            )
+        )
+        if report.has_summary and report.has_embeddings and jurisdiction_ready:
             report.status = "ready"
             report.hidden = False
             report.lifecycle_status = LIFECYCLE_ACTIVE
@@ -122,7 +170,13 @@ class IngestionService:
         report.hidden = True
         if report.lifecycle_status != LIFECYCLE_EXCLUDED:
             report.lifecycle_status = LIFECYCLE_QUARANTINED
-        if report.summary_status == "failed" or report.embedding_status == "failed":
+        if (
+            report.has_summary
+            and report.has_embeddings
+            and not jurisdiction_ready
+        ):
+            report.status = "jurisdiction_review"
+        elif report.summary_status == "failed" or report.embedding_status == "failed":
             report.status = "failed"
         else:
             report.status = "processing"
@@ -134,20 +188,59 @@ class IngestionService:
             return "completed"
         return "failed"
 
-    def _ensure_pdf_stored(self, report: Report, metadata: "PDFMetadata") -> None:
+    def _ensure_pdf_stored(
+        self,
+        report: Report,
+        metadata: "PDFMetadata",
+        *,
+        actor: str = "ingestion-service",
+        source_path: Optional[str] = None,
+    ) -> None:
         """
-        Persist the PDF bytes to filesystem storage and record the path.
+        Register the exact bytes being ingested as the report's primary asset.
 
-        Storage failures are logged but never fail ingestion.
+        Every path that uses a PDF goes through here before any pipeline runs.
+        Registration is idempotent for the report's existing asset, so there is
+        no early return for reports that already have a stored file. Ingestion
+        fails when canonical storage or the asset ledger is unavailable:
+        summaries and embeddings must never become the only retained
+        representation, nor be built from bytes the ledger does not record.
+
+        Raises ``AssetVersionConflict`` without writing anything when the bytes
+        differ from the report's active primary asset or, if it has none, from
+        the raw SHA-256 recorded on the report.
         """
-        try:
-            if has_stored_pdf(report) and report.pdf_storage_path:
-                return
-            relative_path = save_pdf_bytes(metadata.content_hash, metadata.raw_bytes)
-            if report.pdf_storage_path != relative_path:
-                report.pdf_storage_path = relative_path
-        except Exception as e:
-            logger.warning("Failed to store PDF for report %s: %s", report.id, e)
+        from services.pdf_assets.registration import register_report_pdf
+        from services.pdf_assets.resolution import active_primary_link
+
+        link = active_primary_link(report, self.db_session)
+        if link is not None:
+            if link.asset.raw_sha256 != metadata.file_hash:
+                raise AssetVersionConflict(report.id, link.asset.raw_sha256, metadata.file_hash)
+        elif report.file_hash != metadata.file_hash:
+            # No asset yet: link automatically only on an exact raw-hash match
+            # with the report's own record. Same-text or same-URL matches are
+            # held for review, as in reconciliation.
+            raise AssetVersionConflict(
+                report.id,
+                report.file_hash,
+                metadata.file_hash,
+                reason="has no asset and its recorded raw SHA-256 differs",
+            )
+
+        asset, _, storage_key = register_report_pdf(
+            self.db_session,
+            report,
+            metadata.raw_bytes,
+            actor=actor,
+            source_path=source_path or metadata.filename,
+        )
+        if asset is None:
+            raise RuntimeError(
+                "PDF asset ledger tables are missing; run migrations/add_pdf_asset_model.py "
+                "before ingesting"
+            )
+        report.pdf_storage_path = storage_key
 
     def _acquire_ingestion_lock(self, content_hash: str) -> None:
         """
@@ -346,6 +439,10 @@ class IngestionService:
             summary_status='pending',
             embedding_status='pending',
             lifecycle_status=LIFECYCLE_QUARANTINED,
+            jurisdiction_contract_version="jurisdiction-v1",
+            source_jurisdiction_review_status="unresolved",
+            jurisdiction_scope_type="unknown",
+            jurisdiction_review_status="unresolved",
         )
 
         self.db_session.add(new_report)
@@ -376,7 +473,7 @@ class IngestionService:
             report.summary_status = 'processing'
             
             from utils.ai_extraction import extract_data_with_ai
-            from models import AIProcessingLog, Keyword
+            from models import Keyword
             from services.enrichment import EnrichmentService
 
             report_data, ai_log = extract_data_with_ai(raw_text, provider=ai_provider, model=ai_model)
@@ -387,14 +484,29 @@ class IngestionService:
 
                 report.report_title = data.get('report_title', report.report_title)
                 report.audit_organization = data.get('audit_organization', report.audit_organization)
+                publisher_name = data.get('publisher_organization')
+                from services.publisher.service import stage_publisher_resolution
+                stage_publisher_resolution(
+                    report,
+                    raw_name=publisher_name,
+                    source_url=report.original_report_source_url,
+                )
                 report.publication_year = data.get('publication_year', report.publication_year)
                 report.publication_month = data.get('publication_month', report.publication_month)
                 report.publication_day = data.get('publication_day')
                 report.overall_conclusion = data.get('overall_conclusion')
-                report.state = data.get('state')
                 report.audit_scope = data.get('audit_scope')
                 report.llm_insight = data.get('llm_insight')
                 report.potential_objective_summary = data.get('potential_objective_summary')
+
+                from services.jurisdiction.service import stage_extracted_jurisdictions
+                stage_extracted_jurisdictions(
+                    self.db_session,
+                    report,
+                    data,
+                    source_url=report.original_report_source_url,
+                    source_content_sha256=report.content_sha256,
+                )
 
                 # Recommendations reference findings via related_finding_id
                 # (FK without ON DELETE), so they must be deleted first.
@@ -548,25 +660,7 @@ class IngestionService:
                         self.db_session.flush()
                     report.keywords.append(keyword)
 
-                # Persist AI processing log (token usage, cost tracking)
-                log_data = ai_log.model_dump() if hasattr(ai_log, 'model_dump') else ai_log
-                if isinstance(log_data, dict):
-                    ai_processing_log = AIProcessingLog(
-                        report_id=report.id,
-                        model_name=log_data.get('model_name', 'unknown'),
-                        input_tokens=log_data.get('input_tokens', 0),
-                        output_tokens=log_data.get('output_tokens', 0),
-                        total_tokens=log_data.get('total_tokens', 0),
-                        input_cost=log_data.get('input_cost', 0.0),
-                        output_cost=log_data.get('output_cost', 0.0),
-                        total_cost=log_data.get('total_cost', 0.0),
-                        processing_time_ms=log_data.get('processing_time_ms', 0),
-                        extraction_status=self._normalize_extraction_status(
-                            log_data.get('extraction_status')
-                        ),
-                        error_details=log_data.get('error_details'),
-                    )
-                    self.db_session.add(ai_processing_log)
+                self._record_ai_processing_log(report.id, ai_log)
 
                 report.has_summary = True
                 report.summary_status = 'completed'
@@ -584,6 +678,9 @@ class IngestionService:
                 
         except Exception as e:
             logger.error(f"Summary extraction failed for report {report.id}: {e}")
+            failed_log = getattr(e, "ai_log", None)
+            if failed_log is not None:
+                self._record_ai_processing_log(report.id, failed_log)
             report.has_summary = False
             report.summary_status = 'failed'
             report.summary_error = str(e)
@@ -674,7 +771,8 @@ class IngestionService:
         ai_provider: str = "openai",
         ai_model: Optional[str] = None,
         force_update: bool = False,
-        allow_missing_only: bool = False
+        allow_missing_only: bool = False,
+        target_report_id: Optional[int] = None,
     ) -> IngestionResult:
         """
         Main entry point for unified PDF ingestion.
@@ -689,6 +787,9 @@ class IngestionService:
             ai_model: Specific AI model to use
             force_update: Whether to force re-processing (overwrites existing)
             allow_missing_only: Whether to allow running only missing pipelines on existing reports
+            target_report_id: Reprocess this report instead of matching by hash or URL.
+                Reprocessing reads the report's registered asset, whose bytes can
+                differ from the hashes recorded at first ingestion.
             
         Returns:
             IngestionResult with details of what was done
@@ -717,7 +818,17 @@ class IngestionService:
 
             self._acquire_ingestion_lock(metadata.content_hash)
             
-            existing_report = self.find_existing_report(metadata, source_url)
+            if target_report_id is not None:
+                existing_report = self.db_session.get(Report, target_report_id)
+                if existing_report is None:
+                    return IngestionResult(
+                        success=False,
+                        report_id=target_report_id,
+                        action_taken=IngestionAction.SKIP_DUPLICATE,
+                        error_message=f"Report {target_report_id} not found",
+                    )
+            else:
+                existing_report = self.find_existing_report(metadata, source_url)
             
             action, needs = self.determine_action(
                 existing_report,
@@ -730,9 +841,15 @@ class IngestionService:
             logger.info(f"Determined action: {action.value}, needs_summary={needs['summary']}, needs_embeddings={needs['embeddings']}")
             
             if action == IngestionAction.SKIP_DUPLICATE:
-                # Still capture the PDF file if we don't have it yet.
+                # Nothing is processed, but still register the PDF when the
+                # report has no asset yet.
+                warning = None
                 if existing_report is not None:
-                    self._ensure_pdf_stored(existing_report, metadata)
+                    try:
+                        self._ensure_pdf_stored(existing_report, metadata)
+                    except AssetVersionConflict as conflict:
+                        warning = str(conflict)
+                        logger.warning("Duplicate %s not registered: %s", filename, conflict)
                 self.db_session.commit()
                 return IngestionResult(
                     success=True,
@@ -740,11 +857,30 @@ class IngestionService:
                     action_taken=action,
                     was_duplicate=True,
                     summary_completed=existing_report.has_summary if existing_report else False,
-                    embeddings_completed=existing_report.has_embeddings if existing_report else False
+                    embeddings_completed=existing_report.has_embeddings if existing_report else False,
+                    warning=warning,
                 )
             
-            report, is_new = self.get_or_create_report(metadata, source_url)
-            self._ensure_pdf_stored(report, metadata)
+            if target_report_id is not None:
+                report, is_new = existing_report, False
+            else:
+                report, is_new = self.get_or_create_report(metadata, source_url)
+            try:
+                self._ensure_pdf_stored(report, metadata)
+            except AssetVersionConflict as conflict:
+                # The report already exists and keeps its verified asset; no
+                # pipeline runs on unregistered bytes and its state is unchanged.
+                logger.warning("Refusing to process %s: %s", filename, conflict)
+                self.db_session.rollback()
+                return IngestionResult(
+                    success=False,
+                    report_id=report.id,
+                    action_taken=action,
+                    error_message=str(conflict),
+                    was_duplicate=True,
+                    summary_completed=bool(report.has_summary),
+                    embeddings_completed=bool(report.has_embeddings),
+                )
 
             summary_completed = report.has_summary
             embeddings_completed = report.has_embeddings
@@ -860,11 +996,20 @@ class IngestionService:
             )
 
         try:
-            if report.content_sha256:
-                try:
-                    report.pdf_storage_path = save_pdf_bytes(report.content_sha256, raw_bytes)
-                except Exception as e:
-                    logger.warning("Failed to store PDF for report %s: %s", report.id, e)
+            self._ensure_pdf_stored(
+                report,
+                PDFMetadata(
+                    filename=report.original_filename or "unknown.pdf",
+                    file_size=len(raw_bytes),
+                    file_hash=hashlib.sha256(raw_bytes).hexdigest(),
+                    content_hash=report.content_sha256 or "",
+                    page_count=report.pages or 0,
+                    raw_text=raw_text or "",
+                    raw_bytes=raw_bytes,
+                ),
+                actor="complete-existing-report",
+                source_path=report.original_filename,
+            )
 
             summary_completed = report.has_summary
             embeddings_completed = report.has_embeddings

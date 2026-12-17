@@ -1,7 +1,7 @@
 {% extends "layout.html" %}
 
 {% block head_content %}
-<title>Review Extraction - Medicaid Audit Report Analyzer</title>
+<title>{{ 'Edit Report' if is_edit else 'Review Extraction' }} - Medicaid Audit Report Analyzer</title>
 <style>
     /* PDF viewer styles removed as we no longer store or display PDFs */
     
@@ -41,10 +41,10 @@
         <div class="d-flex justify-content-between align-items-center">
             <h1>
                 <i class="fas fa-check-square me-2"></i>
-                Review Extraction
+                {{ 'Edit Report' if is_edit else 'Review Extraction' }}
             </h1>
-            <a href="{{ url_for('report.upload') }}" class="btn btn-outline-secondary">
-                <i class="fas fa-arrow-left me-1"></i> Back to Upload
+            <a href="{{ url_for('report.report_detail', report_id=report_id) if is_edit else url_for('report.upload') }}" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-1"></i> {{ 'Back to Report' if is_edit else 'Back to Upload' }}
             </a>
         </div>
     </div>
@@ -101,9 +101,9 @@
                                     </div>
                                     
                                     <div class="col-md-6 mb-3">
-                                        <label for="state" class="form-label">State/Federal (2-letter code) *</label>
-                                        <small class="form-text text-muted">Use 'US' for federal agencies</small>
-                                        <select class="form-select" id="state" required>
+                                        <label for="state" class="form-label">Legacy State/Federal Code</label>
+                                        <small class="form-text text-muted">Read-only compatibility data. Use Jurisdiction Review to change source or subjects.</small>
+                                        <select class="form-select" id="state" disabled>
                                             <option value="">-- Select State --</option>
                                             <option value="AL" {% if report_data.state == "AL" %}selected{% endif %}>Alabama (AL)</option>
                                             <option value="AK" {% if report_data.state == "AK" %}selected{% endif %}>Alaska (AK)</option>
@@ -200,7 +200,8 @@
                                 
                                 <div class="mb-3">
                                     <label for="original_report_source_url" class="form-label">Original Report URL</label>
-                                    <input type="url" class="form-control" id="original_report_source_url" value="{{ report_data.original_report_source_url }}">
+                                    <input type="text" inputmode="url" class="form-control" id="original_report_source_url" value="{{ report_data.original_report_source_url or '' }}" placeholder="https://… or source note">
+                                    <div class="form-text">Web addresses and legacy source labels are both accepted.</div>
                                 </div>
                             </div>
                             
@@ -230,13 +231,13 @@
                                 
                                 <div id="objectivesList" class="mt-3">
                                     {% for objective in report_data.objectives %}
-                                    <div class="list-item objective-item">
+                                    <div class="list-item objective-item" data-entity-id="{{ objective.id if objective is mapping and objective.id is defined else '' }}">
                                         <button type="button" class="btn btn-sm btn-danger remove-item">
                                             <i class="fas fa-times"></i>
                                         </button>
                                         <div class="mb-3">
                                             <label class="form-label">Objective Text</label>
-                                            <textarea class="form-control objective-text" rows="2">{{ objective }}</textarea>
+                                            <textarea class="form-control objective-text" rows="2">{{ objective.objective_text if objective is mapping else objective }}</textarea>
                                         </div>
                                     </div>
                                     {% endfor %}
@@ -256,13 +257,13 @@
                                 
                                 <div id="findingsList" class="mt-3">
                                     {% for finding in report_data.findings %}
-                                    <div class="list-item finding-item">
+                                    <div class="list-item finding-item" data-entity-id="{{ finding.id if finding is mapping and finding.id is defined else '' }}">
                                         <button type="button" class="btn btn-sm btn-danger remove-item">
                                             <i class="fas fa-times"></i>
                                         </button>
                                         <div class="mb-3">
                                             <label class="form-label">Finding Text</label>
-                                            <textarea class="form-control finding-text" rows="2">{{ finding }}</textarea>
+                                            <textarea class="form-control finding-text" rows="2">{{ finding.finding_text if finding is mapping else finding }}</textarea>
                                         </div>
                                     </div>
                                     {% endfor %}
@@ -282,13 +283,13 @@
                                 
                                 <div id="recommendationsList" class="mt-3">
                                     {% for recommendation in report_data.recommendations %}
-                                    <div class="list-item recommendation-item">
+                                    <div class="list-item recommendation-item" data-entity-id="{{ recommendation.id if recommendation is mapping and recommendation.id is defined else '' }}">
                                         <button type="button" class="btn btn-sm btn-danger remove-item">
                                             <i class="fas fa-times"></i>
                                         </button>
                                         <div class="mb-0">
                                             <label class="form-label">Recommendation Text</label>
-                                            <textarea class="form-control recommendation-text" rows="2">{{ recommendation }}</textarea>
+                                            <textarea class="form-control recommendation-text" rows="2">{{ recommendation.recommendation_text if recommendation is mapping else recommendation }}</textarea>
                                         </div>
                                     </div>
                                     {% endfor %}
@@ -340,7 +341,7 @@
 
                                 <div id="glossaryList" class="mt-3">
                                     {% for term in report_data.glossary or [] %}
-                                    <div class="list-item glossary-item" data-source="{{ term.source }}">
+                                    <div class="list-item glossary-item" data-entity-id="{{ term.id if term.id is defined else '' }}" data-source="{{ term.source }}">
                                         <button type="button" class="btn btn-sm btn-danger remove-item">
                                             <i class="fas fa-times"></i>
                                         </button>
@@ -419,9 +420,9 @@
                     
                     <div class="form-actions mt-4">
                         <button type="submit" class="btn btn-primary btn-lg">
-                            <i class="fas fa-save me-1"></i> Save Report to Database
+                            <i class="fas fa-save me-1"></i> {{ 'Save Changes' if is_edit else 'Save Report to Database' }}
                         </button>
-                        <a href="{{ url_for('report.upload') }}" class="btn btn-outline-secondary">Cancel</a>
+                        <a href="{{ url_for('report.report_detail', report_id=report_id) if is_edit else url_for('report.upload') }}" class="btn btn-outline-secondary">Cancel</a>
                     </div>
                 </form>
             </div>
@@ -602,15 +603,16 @@ document.addEventListener('DOMContentLoaded', function() {
         
         const span = document.createElement('span');
         span.className = 'badge bg-secondary keyword-item me-2 mb-2 p-2';
-        span.innerHTML = `
-            ${text}
-            <i class="fas fa-times ms-1 remove-keyword" style="cursor: pointer;"></i>
-        `;
+        span.appendChild(document.createTextNode(text + ' '));
+        const removeIcon = document.createElement('i');
+        removeIcon.className = 'fas fa-times ms-1 remove-keyword';
+        removeIcon.style.cursor = 'pointer';
+        span.appendChild(removeIcon);
         
         keywordsList.appendChild(span);
         
         // Add event listener for remove icon
-        span.querySelector('.remove-keyword').addEventListener('click', function() {
+        removeIcon.addEventListener('click', function() {
             span.remove();
         });
     }
@@ -618,13 +620,6 @@ document.addEventListener('DOMContentLoaded', function() {
     // Form submission
     form.addEventListener('submit', function(e) {
         e.preventDefault();
-        
-        // Validate state if provided
-        const stateValue = document.getElementById('state').value;
-        if (stateValue && (stateValue.length !== 2 || !/^[A-Z]{2}$/.test(stateValue))) {
-            alert("State must be a valid 2-letter code (e.g., TX, NY) or left empty.");
-            return;
-        }
         
         // Collect form data
         const reportData = {
@@ -637,23 +632,29 @@ document.addEventListener('DOMContentLoaded', function() {
             llm_insight: document.getElementById('llm_insight').value,
             potential_objective_summary: document.getElementById('potential_objective_summary')?.value || null,
             original_report_source_url: document.getElementById('original_report_source_url').value || null,
-            state: document.getElementById('state').value, // Required field
             audit_scope: document.getElementById('audit_scope').value, // Required field
             
-            // Get objectives (simplified as string array)
+            // Child IDs let the server update rows in place and preserve enrichment.
             objectives: Array.from(document.querySelectorAll('.objective-item'))
-                .map(item => item.querySelector('.objective-text').value.trim())
-                .filter(text => text.length > 0),
+                .map(item => ({
+                    id: item.dataset.entityId ? Number(item.dataset.entityId) : null,
+                    objective_text: item.querySelector('.objective-text').value.trim()
+                }))
+                .filter(item => item.objective_text.length > 0),
             
-            // Get findings (simplified as string array)
             findings: Array.from(document.querySelectorAll('.finding-item'))
-                .map(item => item.querySelector('.finding-text').value.trim())
-                .filter(text => text.length > 0),
+                .map(item => ({
+                    id: item.dataset.entityId ? Number(item.dataset.entityId) : null,
+                    finding_text: item.querySelector('.finding-text').value.trim()
+                }))
+                .filter(item => item.finding_text.length > 0),
             
-            // Get recommendations (simplified as string array)
             recommendations: Array.from(document.querySelectorAll('.recommendation-item'))
-                .map(item => item.querySelector('.recommendation-text').value.trim())
-                .filter(text => text.length > 0),
+                .map(item => ({
+                    id: item.dataset.entityId ? Number(item.dataset.entityId) : null,
+                    recommendation_text: item.querySelector('.recommendation-text').value.trim()
+                }))
+                .filter(item => item.recommendation_text.length > 0),
             
             // Get keywords (trim remove-icon artifact and send both keys for compatibility)
             keywords: Array.from(document.querySelectorAll('.keyword-item')).map(item => {
@@ -663,6 +664,7 @@ document.addEventListener('DOMContentLoaded', function() {
             // Get glossary terms
             glossary: Array.from(document.querySelectorAll('.glossary-item'))
                 .map(item => ({
+                    id: item.dataset.entityId ? Number(item.dataset.entityId) : null,
                     acronym: item.querySelector('.glossary-acronym').value.trim(),
                     definition: item.querySelector('.glossary-definition').value.trim(),
                     source: item.dataset.source || 'manual'

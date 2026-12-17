@@ -174,6 +174,9 @@ attached_assets/
 .secrets/
 exports/
 
+# Disposable working output (pilot sites, Docling models, scratch PDFs)
+tmp/
+
 # IDE and editor files
 *.swp
 *.swo
@@ -189,6 +192,6 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 
-# Stored report PDFs (backed by the database, re-downloadable)
+# Stored report assets (database contains identity/provenance, not the file bytes)
 storage/
 backups/

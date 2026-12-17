@@ -45,8 +45,8 @@ app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     },
 }
 
-# Maximum content length for file uploads (50MB)
-# Note: PDFs are now processed entirely in memory without being saved to disk
+# Maximum content length for file uploads (50MB). Processing begins in memory;
+# verified source bytes are then retained in immutable asset storage.
 app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024
 
 # Initialize the app with the db extension

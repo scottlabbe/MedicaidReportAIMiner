@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+
+{% block title %}Jurisdiction Review{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Jurisdiction Review</h1>
+        <p class="text-muted mb-0">Only reviewed subject assignments can feed public state pages.</p>
+    </div>
+    <span class="badge bg-secondary">{{ reports|length }} reports</span>
+</div>
+
+<div class="mb-3">
+    <a class="btn btn-sm {% if status == 'needs_review' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{{ url_for('report.jurisdiction_review_queue', status='needs_review') }}">Needs review</a>
+    <a class="btn btn-sm {% if status == 'needs_revalidation' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{{ url_for('report.jurisdiction_review_queue', status='needs_revalidation') }}">Needs revalidation</a>
+    <a class="btn btn-sm {% if status == 'reviewed' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{{ url_for('report.jurisdiction_review_queue', status='reviewed') }}">Reviewed</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead><tr><th>ID</th><th>Report</th><th>Legacy</th><th>Source</th><th>Scope</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for report in reports %}
+            <tr>
+                <td>{{ report.id }}</td>
+                <td>
+                    <div class="fw-semibold">{{ report.report_title }}</div>
+                    <div class="small text-muted">{{ report.audit_organization }}</div>
+                </td>
+                <td>{{ report.state or '—' }}</td>
+                <td>{{ report.source_jurisdiction_code or '—' }}</td>
+                <td>{{ report.jurisdiction_scope_type|replace('_', ' ') }}</td>
+                <td>
+                    <span class="badge bg-secondary">source: {{ report.source_jurisdiction_review_status }}</span>
+                    <span class="badge bg-secondary">subjects: {{ report.jurisdiction_review_status }}</span>
+                    {% if report.hidden %}<span class="badge bg-warning">hidden</span>{% endif %}
+                </td>
+                <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('report.jurisdiction_review_detail', report_id=report.id) }}">Review</a></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">No matching reports.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

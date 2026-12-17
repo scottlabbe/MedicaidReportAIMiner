@@ -220,6 +220,11 @@
                                     <td><small class="text-danger">{{ item.error_message | truncate(120) if item.error_message else 'Unknown error' }}</small></td>
                                     <td><small>{{ item.completed_at.strftime('%Y-%m-%d %H:%M') if item.completed_at else '—' }}</small></td>
                                     <td>
+                                        {% if item.report_id %}
+                                        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('report.report_detail', report_id=item.report_id) }}">
+                                            <i class="fas fa-file-lines"></i> View Partial Report
+                                        </a>
+                                        {% endif %}
                                         <button class="btn btn-sm btn-outline-warning" onclick="retryItem({{ item.id }})">
                                             <i class="fas fa-rotate-right"></i> Retry
                                         </button>

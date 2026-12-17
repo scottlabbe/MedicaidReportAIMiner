@@ -8,15 +8,30 @@ from datetime import datetime
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from werkzeug.utils import secure_filename
 from app import db
-from models import (Report, Finding, Recommendation, Objective, Keyword,
+from models import (Report, Finding, Recommendation, Objective, GlossaryTerm, Keyword,
                     AIProcessingLog, KeywordMapping,
-                    report_keywords_association, ScrapingQueue, Chunk, Block)
+                    report_keywords_association, ScrapingQueue, Chunk, Block,
+                    Jurisdiction, ReportJurisdictionAssignment)
 from utils.pdf_utils import (extract_text_from_pdf_memory,
                              extract_keywords_from_pdf_metadata_memory,
                              process_keywords, process_uploaded_file_memory)
 from utils.ai_extraction import extract_data_with_openai
 from utils.db_utils import check_duplicate_report, update_report_in_db
-from sqlalchemy import asc, desc, func, or_, select
+from sqlalchemy import (
+    String,
+    Text,
+    and_,
+    asc,
+    case,
+    cast,
+    desc,
+    func,
+    literal,
+    or_,
+    select,
+    union_all,
+)
+from utils.report_listing import parse_report_list_params
 from utils.report_visibility import (
     non_excluded_report_filter,
     LIFECYCLE_ACTIVE,
@@ -43,6 +58,278 @@ def _safe_severity_next_url(next_url: str | None) -> str:
     if next_url and next_url.startswith("/severity-review"):
         return next_url
     return url_for("report.severity_review")
+
+
+def _load_report_edit_children(report_id: int) -> dict[str, list]:
+    """Load all editable report collections in one database round trip."""
+    null_text = cast(None, Text)
+    null_source = cast(None, String(20))
+    child_rows = union_all(
+        select(
+            literal('objective').label('entity_type'),
+            Objective.id.label('entity_id'),
+            Objective.objective_text.label('primary_value'),
+            null_text.label('secondary_value'),
+            null_source.label('source'),
+        ).where(Objective.report_id == report_id),
+        select(
+            literal('finding'),
+            Finding.id,
+            Finding.finding_text,
+            null_text,
+            null_source,
+        ).where(Finding.report_id == report_id),
+        select(
+            literal('recommendation'),
+            Recommendation.id,
+            Recommendation.recommendation_text,
+            null_text,
+            null_source,
+        ).where(Recommendation.report_id == report_id),
+        select(
+            literal('glossary'),
+            GlossaryTerm.id,
+            GlossaryTerm.acronym,
+            GlossaryTerm.definition,
+            GlossaryTerm.source,
+        ).where(GlossaryTerm.report_id == report_id),
+        select(
+            literal('keyword'),
+            Keyword.id,
+            Keyword.keyword_text,
+            null_text,
+            null_source,
+        ).join(
+            report_keywords_association,
+            Keyword.id == report_keywords_association.c.keyword_id,
+        ).where(report_keywords_association.c.report_id == report_id),
+    ).subquery()
+    rows = db.session.execute(
+        select(child_rows).order_by(
+            child_rows.c.entity_type,
+            child_rows.c.entity_id,
+        )
+    ).mappings()
+
+    collections = {
+        'objectives': [],
+        'findings': [],
+        'recommendations': [],
+        'glossary': [],
+        'keywords': [],
+    }
+    for row in rows:
+        entity_type = row['entity_type']
+        if entity_type == 'objective':
+            collections['objectives'].append({
+                'id': row['entity_id'],
+                'objective_text': row['primary_value'],
+            })
+        elif entity_type == 'finding':
+            collections['findings'].append({
+                'id': row['entity_id'],
+                'finding_text': row['primary_value'],
+            })
+        elif entity_type == 'recommendation':
+            collections['recommendations'].append({
+                'id': row['entity_id'],
+                'recommendation_text': row['primary_value'],
+            })
+        elif entity_type == 'glossary':
+            collections['glossary'].append({
+                'id': row['entity_id'],
+                'acronym': row['primary_value'],
+                'definition': row['secondary_value'],
+                'source': row['source'],
+            })
+        elif entity_type == 'keyword':
+            collections['keywords'].append(row['primary_value'])
+    return collections
+
+
+@report_bp.route('/jurisdiction-review')
+def jurisdiction_review_queue():
+    """Review unresolved and provisional report jurisdiction data."""
+    status = (request.args.get('status') or 'needs_review').strip()
+    query = Report.query
+    if status == 'needs_review':
+        query = query.filter(
+            or_(
+                Report.jurisdiction_contract_version.is_(None),
+                Report.source_jurisdiction_review_status != 'reviewed',
+                Report.jurisdiction_review_status != 'reviewed',
+            )
+        )
+    elif status in {
+        'unresolved', 'provisional', 'reviewed', 'needs_revalidation'
+    }:
+        query = query.filter(
+            or_(
+                Report.source_jurisdiction_review_status == status,
+                Report.jurisdiction_review_status == status,
+            )
+        )
+    reports = query.order_by(Report.hidden.asc(), Report.id.asc()).all()
+    return render_template(
+        'jurisdiction_review_queue.html', reports=reports, status=status
+    )
+
+
+@report_bp.route('/publisher-review')
+def publisher_review_queue():
+    """Review only publisher exceptions; exact aliases use the bulk artifact."""
+    from services.publisher.backfill import build_candidate
+    from services.publisher.registry import load_publisher_registry
+
+    status = (request.args.get('status') or 'needs_review').strip()
+    if status not in {'needs_review', 'exact_aliases', 'reviewed'}:
+        status = 'needs_review'
+    registry = load_publisher_registry()
+    reports = Report.query.order_by(Report.hidden.asc(), Report.id.asc()).all()
+    rows = []
+    for report in reports:
+        candidate = build_candidate(
+            {
+                'id': report.id,
+                'source_uid': report.source_uid,
+                'report_title': report.report_title,
+                'audit_organization': report.audit_organization,
+                'publisher_name_raw': report.publisher_name_raw,
+                'publisher_key': report.publisher_key,
+                'publisher_resolution_method': report.publisher_resolution_method,
+                'original_report_source_url': report.original_report_source_url,
+                'content_sha256': report.content_sha256,
+                'hidden': report.hidden,
+                'lifecycle_status': report.lifecycle_status,
+            },
+            registry,
+        )
+        candidate['report'] = report
+        candidate['suggestedPublisherKey'] = (
+            candidate.get('proposedPublisherKey')
+            or (
+                candidate['domainCandidates'][0]
+                if len(candidate['domainCandidates']) == 1
+                else None
+            )
+        )
+        if status == 'needs_review' and candidate['visible'] and candidate['disposition'] in {
+            'exception', 'conflict'
+        }:
+            rows.append(candidate)
+        elif status == 'exact_aliases' and candidate['disposition'] == (
+            'exact_alias_candidate'
+        ):
+            rows.append(candidate)
+        elif status == 'reviewed' and candidate['disposition'] == (
+            'already_normalized'
+        ):
+            rows.append(candidate)
+
+    publishers = sorted(registry.publishers, key=lambda item: item.display_name)
+    return render_template(
+        'publisher_review_queue.html',
+        rows=rows,
+        publishers=publishers,
+        status=status,
+    )
+
+
+@report_bp.route('/publisher-review/<int:report_id>', methods=['POST'])
+def publisher_review_save(report_id):
+    """Save the queue's single required publisher selection."""
+    from services.publisher.service import review_publisher_assignment
+
+    report = Report.query.get_or_404(report_id)
+    try:
+        reviewer_id = (os.environ.get('USER') or 'local-admin').strip()
+        review_publisher_assignment(
+            report,
+            publisher_key=request.form.get('publisher_key') or '',
+            reviewer_id=reviewer_id,
+        )
+        db.session.commit()
+        flash('Publisher review saved.', 'success')
+    except Exception as exc:
+        db.session.rollback()
+        flash(f'Unable to save publisher review: {exc}', 'danger')
+    return redirect(url_for('report.publisher_review_queue'))
+
+
+@report_bp.route('/jurisdiction-review/<int:report_id>', methods=['GET', 'POST'])
+def jurisdiction_review_detail(report_id):
+    """Review source, scope, and the complete active subject assignment set."""
+    report = Report.query.get_or_404(report_id)
+    if request.method == 'POST':
+        try:
+            from services.ingestion_service import IngestionService
+            from services.jurisdiction.service import review_report_jurisdictions
+
+            reviewer_id = (request.form.get('reviewer_id') or '').strip()
+            source_code = (request.form.get('source_jurisdiction_code') or '').strip()
+            scope_type = (request.form.get('jurisdiction_scope_type') or '').strip()
+            subjects = json.loads(request.form.get('subjects_json') or '[]')
+            publication_state = {
+                'hidden': report.hidden,
+                'lifecycle_status': report.lifecycle_status,
+                'status': report.status,
+            }
+            publish_after_review = (
+                report.status == 'jurisdiction_review'
+                and report.lifecycle_status == LIFECYCLE_QUARANTINED
+            )
+            review_report_jurisdictions(
+                db.session,
+                report,
+                source_code=source_code,
+                scope_type=scope_type,
+                subjects=subjects,
+                reviewer_id=reviewer_id,
+            )
+            if publish_after_review:
+                IngestionService._set_publish_state(report)
+            else:
+                # Jurisdiction corrections must not change the established
+                # publication state of an existing report.
+                report.hidden = publication_state['hidden']
+                report.lifecycle_status = publication_state['lifecycle_status']
+                report.status = publication_state['status']
+            db.session.commit()
+            flash('Jurisdiction review saved.', 'success')
+            return redirect(url_for('report.jurisdiction_review_queue'))
+        except Exception as exc:
+            db.session.rollback()
+            flash(f'Unable to save jurisdiction review: {exc}', 'danger')
+
+    jurisdictions = Jurisdiction.query.filter_by(active=True).order_by(
+        Jurisdiction.kind, Jurisdiction.name
+    ).all()
+    assignments = (
+        ReportJurisdictionAssignment.query.filter_by(report_id=report.id)
+        .order_by(
+            ReportJurisdictionAssignment.retired_at.asc().nullsfirst(),
+            ReportJurisdictionAssignment.created_at.desc(),
+        )
+        .all()
+    )
+    from services.jurisdiction.authority import resolve_source_jurisdiction
+    trusted_source = resolve_source_jurisdiction(
+        report.audit_organization,
+        report.original_report_source_url,
+    )
+    return render_template(
+        'jurisdiction_review_detail.html',
+        report=report,
+        jurisdictions=jurisdictions,
+        assignments=assignments,
+        active_assignments=[row for row in assignments if row.retired_at is None],
+        suggested_source_code=(
+            trusted_source.code if trusted_source.reviewed else None
+        ),
+        suggested_source_evidence=(
+            trusted_source.evidence if trusted_source.reviewed else None
+        ),
+    )
 
 
 
@@ -439,41 +726,7 @@ def upload_queue():
 @report_bp.route('/reports')
 def reports():
     """Page listing all reports"""
-
-    # ---- filters & search ----
-    show_hidden = request.args.get('show_hidden', 'false').lower() == 'true'
-    featured_only = request.args.get('featured_only',
-                                     'false').lower() == 'true'
-    search_query = (request.args.get('search') or "").strip()
-
-    # Pagination (defaults are sane)
-    page = request.args.get('page', 1, type=int)
-    per_page = request.args.get('per_page', 25, type=int)
-
-    # ---- sort parsing (supports both styles) ----
-    # Style A: ?sort=title_asc
-    sort_token = request.args.get('sort')
-
-    # Style B: ?sort_by=title&sort_dir=asc
-    sort_by_arg = request.args.get('sort_by')
-    sort_dir_arg = request.args.get('sort_dir')
-
-    if not sort_token and sort_by_arg:
-        sort_token = f"{sort_by_arg}_{(sort_dir_arg or 'asc').lower()}"
-
-    # default if nothing provided
-    if not sort_token:
-        sort_token = "created_at_desc"
-
-    # normalize and validate
-    try:
-        sort_key, sort_dir = sort_token.rsplit("_", 1)
-    except ValueError:
-        sort_key, sort_dir = "created_at", "desc"
-
-    sort_key = (sort_key or "created_at").lower()
-    sort_dir = "desc" if (sort_dir or "desc").lower() not in (
-        "asc", "desc") else sort_dir.lower()
+    params = parse_report_list_params(request.args)
 
     # ---- build safe sort expressions ----
     # publication date as YYYYMM (year may be NULL on some rows; treat as 0)
@@ -482,68 +735,103 @@ def reports():
 
     # Map friendly keys -> actual columns/expressions
     sort_map = {
-        "title": Report.report_title,
-        "organization": Report.audit_organization,
+        "report_title": Report.report_title,
+        "audit_organization": Report.audit_organization,
         "state": Report.state,
         "featured": Report.featured,
+        "hidden": Report.hidden,
+        "lifecycle_status": case(
+            (Report.lifecycle_status == LIFECYCLE_ACTIVE, 0),
+            (Report.lifecycle_status == LIFECYCLE_QUARANTINED, 1),
+            (Report.lifecycle_status == LIFECYCLE_EXCLUDED, 2),
+            else_=3,
+        ),
         "publication_date": pub_ym,
         "created_at": Report.created_at,
-        # add more here if you add columns to the UI
     }
 
-    order_expr = sort_map.get(sort_key, Report.created_at)
-    direction = desc if sort_dir == "desc" else asc
+    order_expr = sort_map[params.sort_by]
+    direction = desc if params.sort_dir == "desc" else asc
 
     # ---- base query ----
     query = Report.query
 
-    if not show_hidden:
+    if params.visibility == "visible":
+        query = query.filter(Report.hidden.is_(False))
+    elif params.visibility == "hidden":
+        query = query.filter(Report.hidden.is_(True))
+
+    if params.lifecycle == "not_excluded":
         query = query.filter(non_excluded_report_filter(Report))
+    elif params.lifecycle != "all":
+        query = query.filter(Report.lifecycle_status == params.lifecycle)
 
-    if featured_only:
-        query = query.filter(Report.featured == True)
+    if params.featured == "featured":
+        query = query.filter(Report.featured.is_(True))
+    elif params.featured == "not_featured":
+        query = query.filter(Report.featured.is_(False))
 
-    if search_query:
-        # tweak these fields as you see fit
-        like = f"%{search_query}%"
+    if params.search:
+        like = f"%{params.search}%"
         query = query.filter(
             or_(
                 Report.report_title.ilike(like),
                 Report.audit_organization.ilike(like),
                 Report.state.ilike(like),
-                # Report.summary.ilike(like),  # uncomment if you have this field
             ))
 
     # ---- apply sort (with stable tiebreaker) ----
     query = query.order_by(direction(order_expr), desc(Report.id))
 
     # ---- paginate ----
-    reports = query.paginate(page=page, per_page=per_page, error_out=False)
+    reports = query.paginate(
+        page=params.page,
+        per_page=params.per_page,
+        max_per_page=100,
+        error_out=False,
+    )
 
-    # ---- counts for UI ----
-    total_reports = Report.query.filter(non_excluded_report_filter(Report)).count()
-    hidden_count = Report.query.filter(Report.lifecycle_status == LIFECYCLE_EXCLUDED).count()
-    featured_count = Report.query.filter(
-        non_excluded_report_filter(Report),
-        Report.featured.is_(True)
-    ).count()
+    # One aggregate query replaces the previous three independent count queries.
+    counts = db.session.query(
+        func.count(Report.id).label("all_count"),
+        func.count(Report.id).filter(Report.hidden.is_(False)).label("visible_count"),
+        func.count(Report.id).filter(Report.hidden.is_(True)).label("hidden_count"),
+        func.count(Report.id).filter(
+            Report.lifecycle_status == LIFECYCLE_ACTIVE
+        ).label("active_count"),
+        func.count(Report.id).filter(
+            Report.lifecycle_status == LIFECYCLE_QUARANTINED
+        ).label("quarantined_count"),
+        func.count(Report.id).filter(
+            Report.lifecycle_status == LIFECYCLE_EXCLUDED
+        ).label("excluded_count"),
+        func.count(Report.id).filter(
+            non_excluded_report_filter(Report)
+        ).label("not_excluded_count"),
+        func.count(Report.id).filter(
+            Report.featured.is_(True),
+        ).label("featured_count"),
+        func.count(Report.id).filter(
+            Report.featured.is_(False),
+        ).label("not_featured_count"),
+    ).one()
 
-    # expose both styles so your current template links keep working
     return render_template(
         "reports.html",
         reports=reports,
         pagination=reports,
-        total_reports=total_reports,
-        hidden_count=hidden_count,
-        featured_count=featured_count,
-        show_hidden=show_hidden,
-        featured_only=featured_only,
-        search_query=search_query,
-        # unified sort token and split parts
-        sort=f"{sort_key}_{sort_dir}",
-        sort_by=sort_key,
-        sort_dir=sort_dir,
-        per_page=per_page,
+        report_counts=counts,
+        total_reports=counts.not_excluded_count,
+        hidden_count=counts.hidden_count,
+        featured_count=counts.featured_count,
+        search_query=params.search,
+        visibility=params.visibility,
+        lifecycle=params.lifecycle,
+        featured=params.featured,
+        sort=f"{params.sort_by}_{params.sort_dir}",
+        sort_by=params.sort_by,
+        sort_dir=params.sort_dir,
+        per_page=params.per_page,
     )
 
 
@@ -572,7 +860,13 @@ def report_reprocess(report_id):
 
     ai_provider, ai_model = _parse_ai_selection(request.form)
 
-    raw_bytes = load_pdf_bytes(report)
+    from services.pdf_assets.resolution import AssetIntegrityError
+
+    try:
+        raw_bytes = load_pdf_bytes(report)
+    except AssetIntegrityError as error:
+        flash(f'The registered PDF for this report failed its integrity check: {error}', 'danger')
+        return redirect(url_for('report.report_detail', report_id=report_id))
     if raw_bytes is None:
         flash('No stored PDF for this report. Re-upload it once or run the '
               'PDF backfill script to enable reprocessing.', 'warning')
@@ -587,6 +881,7 @@ def report_reprocess(report_id):
         ai_provider=ai_provider,
         ai_model=ai_model,
         force_update=True,
+        target_report_id=report.id,
     )
 
     if result.success:
@@ -658,6 +953,7 @@ def reports_reprocess_batch():
                             ai_provider=ai_provider,
                             ai_model=ai_model,
                             force_update=True,
+                            target_report_id=rid,
                         )
                         logging.info(
                             "Batch reprocess report %s: success=%s error=%s",
@@ -690,6 +986,9 @@ def severity_review():
     needs_review = (request.args.get('needs_review') or 'all').lower()
     search_query = (request.args.get('search') or '').strip()
     state = (request.args.get('state') or '').strip().upper()
+    source_jurisdiction = (
+        request.args.get('source_jurisdiction') or ''
+    ).strip().upper()
     report_id = request.args.get('report_id', type=int)
     max_confidence = request.args.get('max_confidence', type=float)
     min_score = request.args.get('min_score', type=int)
@@ -723,7 +1022,30 @@ def severity_review():
         )
 
     if state:
-        stmt = stmt.where(func.upper(Report.state) == state)
+        stmt = stmt.where(
+            or_(
+                Report.id.in_(
+                    select(ReportJurisdictionAssignment.report_id).where(
+                        ReportJurisdictionAssignment.jurisdiction_code == state,
+                        ReportJurisdictionAssignment.review_status == 'reviewed',
+                        ReportJurisdictionAssignment.retired_at.is_(None),
+                        ReportJurisdictionAssignment.subject_relationship.in_(
+                            ('primary_subject', 'included_in_scope')
+                        ),
+                    )
+                ),
+                and_(
+                    Report.jurisdiction_contract_version.is_(None),
+                    func.upper(Report.state) == state,
+                ),
+            )
+        )
+
+    if source_jurisdiction:
+        stmt = stmt.where(
+            Report.source_jurisdiction_code == source_jurisdiction,
+            Report.source_jurisdiction_review_status == 'reviewed',
+        )
 
     if report_id:
         stmt = stmt.where(Finding.report_id == report_id)
@@ -823,6 +1145,7 @@ def severity_review():
             "needs_review": needs_review,
             "search": search_query,
             "state": state,
+            "source_jurisdiction": source_jurisdiction,
             "report_id": report_id or "",
             "max_confidence": "" if max_confidence is None else max_confidence,
             "min_score": "" if min_score is None else min_score,
@@ -895,8 +1218,10 @@ def severity_update_finding(finding_id):
 def report_edit(report_id):
     """Page for editing a report"""
     report = Report.query.get_or_404(report_id)
+    submitted_data = None
 
     if request.method == 'POST':
+        updated_data = None
         try:
             # Get updated data from form
             updated_data = request.form.get('report_data')
@@ -916,11 +1241,15 @@ def report_edit(report_id):
         except Exception as e:
             flash(f'Error updating report: {str(e)}', 'danger')
             logging.error(f"Error updating report {report_id}: {str(e)}")
-            return redirect(request.url)
+            if isinstance(updated_data, dict):
+                # Re-render the submitted values so a validation or database
+                # error does not erase the user's work.
+                submitted_data = updated_data
 
-    # GET request - prepare data for editing
-    # Convert report to the expected format for the review template
-    report_data = {
+    # Convert the report to the edit-template format. Child IDs are included
+    # so updates can retain enrichment and evidence attached to those rows.
+    child_collections = _load_report_edit_children(report.id)
+    stored_report_data = {
         "report_title":
         report.report_title,
         "state":
@@ -943,17 +1272,18 @@ def report_edit(report_id):
         report.original_report_source_url,
         "audit_scope":
         report.audit_scope,
-        "findings": [f.finding_text for f in report.findings],
-        "recommendations": [r.recommendation_text for r in report.recommendations],
-        "objectives": [o.objective_text for o in report.objectives],
-        "glossary": [
-            {"acronym": g.acronym, "definition": g.definition, "source": g.source}
-            for g in report.glossary_terms
-        ],
+        "findings": child_collections['findings'],
+        "recommendations": child_collections['recommendations'],
+        "objectives": child_collections['objectives'],
+        "glossary": child_collections['glossary'],
         # Include both keys for template compatibility during transition.
-        "keywords": [k.keyword_text for k in report.keywords],
-        "extracted_keywords": [k.keyword_text for k in report.keywords]
+        "keywords": child_collections['keywords'],
+        "extracted_keywords": child_collections['keywords'],
     }
+    if submitted_data is None:
+        report_data = stored_report_data
+    else:
+        report_data = {**stored_report_data, **submitted_data}
 
     # Get AI processing log if exists
     ai_log = AIProcessingLog.query.filter_by(report_id=report.id).first()

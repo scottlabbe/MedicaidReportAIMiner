@@ -1,4 +1,4 @@
 interface:
   display_name: "Medicaid Report Discovery"
-  short_description: "Find and stage new Medicaid oversight reports"
-  default_prompt: "Use $medicaid-report-discovery to find and stage new Medicaid oversight reports for review."
+  short_description: "Check due sources and stage new oversight reports"
+  default_prompt: "Use $medicaid-report-discovery to plan complete source coverage, find new Medicaid oversight reports, and stage qualified candidates for human review."

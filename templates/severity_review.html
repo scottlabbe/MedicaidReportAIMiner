@@ -66,8 +66,12 @@
                 <input type="number" class="form-control" name="min_score" min="0" max="10" step="1" value="{{ filters.min_score }}">
             </div>
             <div class="col-md-1">
-                <label class="form-label">State</label>
+                <label class="form-label">Subject jurisdiction</label>
                 <input type="text" class="form-control" name="state" maxlength="2" value="{{ filters.state }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Source jurisdiction</label>
+                <input type="text" class="form-control" name="source_jurisdiction" maxlength="2" value="{{ filters.source_jurisdiction }}">
             </div>
             <div class="col-md-1">
                 <label class="form-label">Report ID</label>
@@ -222,7 +226,7 @@
         <nav aria-label="Severity pagination">
             <ul class="pagination justify-content-center">
                 {% if pagination.has_prev %}
-                <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=pagination.prev_num, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">Previous</a></li>
+                <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=pagination.prev_num, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, source_jurisdiction=filters.source_jurisdiction, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">Previous</a></li>
                 {% else %}
                 <li class="page-item disabled"><span class="page-link">Previous</span></li>
                 {% endif %}
@@ -232,7 +236,7 @@
                         {% if p == pagination.page %}
                         <li class="page-item active"><span class="page-link">{{ p }}</span></li>
                         {% else %}
-                        <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=p, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">{{ p }}</a></li>
+                        <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=p, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, source_jurisdiction=filters.source_jurisdiction, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">{{ p }}</a></li>
                         {% endif %}
                     {% else %}
                     <li class="page-item disabled"><span class="page-link">...</span></li>
@@ -240,7 +244,7 @@
                 {% endfor %}
 
                 {% if pagination.has_next %}
-                <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=pagination.next_num, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">Next</a></li>
+                <li class="page-item"><a class="page-link" href="{{ url_for('report.severity_review', page=pagination.next_num, report_visibility=filters.report_visibility, needs_review=filters.needs_review, max_confidence=filters.max_confidence, min_score=filters.min_score, state=filters.state, source_jurisdiction=filters.source_jurisdiction, report_id=filters.report_id, search=filters.search, sort_by=filters.sort_by, per_page=filters.per_page) }}">Next</a></li>
                 {% else %}
                 <li class="page-item disabled"><span class="page-link">Next</span></li>
                 {% endif %}

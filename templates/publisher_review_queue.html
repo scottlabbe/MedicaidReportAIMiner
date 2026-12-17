@@ -1,0 +1,80 @@
+{% extends "layout.html" %}
+
+{% block title %}Publisher Review{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Publisher Review</h1>
+        <p class="text-muted mb-0">Choose the canonical publisher; evidence and review metadata are handled automatically.</p>
+    </div>
+    <span class="badge bg-secondary">{{ rows|length }} reports</span>
+</div>
+
+<div class="mb-3">
+    <a class="btn btn-sm {% if status == 'needs_review' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{{ url_for('report.publisher_review_queue', status='needs_review') }}">Needs review</a>
+    <a class="btn btn-sm {% if status == 'exact_aliases' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{{ url_for('report.publisher_review_queue', status='exact_aliases') }}">Exact aliases</a>
+    <a class="btn btn-sm {% if status == 'reviewed' %}btn-primary{% else %}btn-outline-primary{% endif %}" href="{{ url_for('report.publisher_review_queue', status='reviewed') }}">Reviewed</a>
+</div>
+
+{% if status == 'exact_aliases' %}
+<div class="alert alert-info">
+    These rows are handled by the reviewed dry-run artifact and bulk apply command. No individual form entry is needed.
+</div>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr><th>Report</th><th>Evidence</th><th>Canonical publisher</th><th></th></tr>
+        </thead>
+        <tbody>
+        {% for row in rows %}
+            <tr>
+                <td style="min-width: 22rem;">
+                    <div class="fw-semibold">{{ row.report.report_title }}</div>
+                    <div class="small text-muted">Report {{ row.report.id }} · Auditor: {{ row.auditOrganization }}</div>
+                    {% if row.report.hidden %}<span class="badge bg-warning mt-1">hidden</span>{% endif %}
+                </td>
+                <td style="min-width: 20rem;">
+                    {% if row.report.original_report_source_url %}
+                    <a href="{{ row.report.original_report_source_url }}" target="_blank" rel="noopener">Open source</a>
+                    {% else %}
+                    <span class="text-muted">No source URL</span>
+                    {% endif %}
+                    {% if row.domainCandidates %}
+                    <div class="small mt-1">Domain suggests: {{ row.domainCandidates|join(', ') }}</div>
+                    {% endif %}
+                    {% for reason in row.exceptionReasons %}
+                    <div class="small text-warning">{{ reason|replace('_', ' ') }}</div>
+                    {% endfor %}
+                </td>
+                <td style="min-width: 24rem;">
+                    {% if status == 'needs_review' %}
+                    <form method="post" action="{{ url_for('report.publisher_review_save', report_id=row.report.id) }}" class="d-flex gap-2">
+                        <select class="form-select" name="publisher_key" required aria-label="Canonical publisher for report {{ row.report.id }}">
+                            <option value="">Select publisher…</option>
+                            {% for publisher in publishers %}
+                            <option value="{{ publisher.key }}" {% if row.suggestedPublisherKey == publisher.key %}selected{% endif %}>{{ publisher.display_name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button class="btn btn-primary" type="submit">Save</button>
+                    </form>
+                    {% else %}
+                    {% if row.report.publisher %}
+                    <span class="fw-semibold">{{ row.report.publisher.display_name }}</span>
+                    {% else %}
+                    <span class="fw-semibold">{{ row.proposedDisplayName or row.report.publisher_key or '—' }}</span>
+                    {% endif %}
+                    {% if row.report.publisher_reviewed_by %}<div class="small text-muted">Reviewed by {{ row.report.publisher_reviewed_by }}</div>{% endif %}
+                    {% endif %}
+                </td>
+                <td></td>
+            </tr>
+        {% else %}
+            <tr><td colspan="4" class="text-center text-muted py-4">No matching reports.</td></tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

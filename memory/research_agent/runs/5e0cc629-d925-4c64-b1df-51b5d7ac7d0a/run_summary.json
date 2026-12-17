@@ -1,0 +1,875 @@
+{
+  "correlation_id": "5e0cc629-d925-4c64-b1df-51b5d7ac7d0a",
+  "status": "complete",
+  "report_markdown_public": "# Recurring Findings and Recommendations: Encounter Data, Data Quality, Reporting Accuracy, Coding, and Incomplete Records\n\n## Executive Summary\nAudits repeatedly find encounter and transactional data that are incomplete, inaccurate, or not reconciled to payment records, producing financial exposure and impaired program oversight. Common recommendations: reconcile encounters to disbursements, tighten data validation and coding controls, strengthen documentation requirements, and improve contractor monitoring and CMS reporting procedures.\n\n## Findings\n\n### Encounter data mismatches and unreconciled encounters\nFinding: States and contractors submitted encounter records that did not match cash disbursements or paid claims, preventing reliable utilization and payment oversight. Example: Georgia\u2019s encounter data did not reconcile to cash disbursements for a managed care organization [R170].\nRecommendation: Implement automated, routine reconciliations between encounter submissions and payment systems; require MCOs to remediate discrepancies within defined timeframes and report reconciliation metrics to the agency.\n\n### Data quality and reporting inaccuracies\nFinding: Agencies lacked documented procedures and controls to ensure accurate federal reporting and internal reconciliation, resulting in missing or misstated federally reportable amounts (e.g., South Carolina did not report approximately $108.6 million of federal share collections) [R198]. CMS oversight processes were also identified as limited, reducing detection of state reporting problems [R160].\nRecommendation: Establish written policies for preparing CMS reports, mandate periodic reconciliations to accounting records, and adopt automated validation checks at report generation; escalate unresolved variances to executive leadership.\n\n### Improper capitation and residency/payment errors\nFinding: States paid capitation or premiums for members incorrectly (for example, concurrent enrollments produced approximately $836.4 million in improper Kentucky capitation payments) [R120]. Such payment errors reflect weaknesses in enrollment, residency verification, and third-party reconciliation.\nRecommendation: Cross\u2011check enrollment files with other-state enrollment sources and third\u2011party data, apply de\u2011duplication rules, and require MCOs to certify member residency; recover identified improper payments and strengthen prepayment edits.\n\n### Coding and claim-reporting errors that reduce recoveries\nFinding: Coding or reporting errors caused missed recoveries and rebate opportunities (e.g., missed drug rebates due to zero-dollar paid errors resulted in about $109.4 million of missed rebates) [R115].\nRecommendation: Institute routine code-level audits, enhance provider and contractor coding training, apply prepayment edits for known high\u2011risk codes, and require timely correction and resubmission of affected records.\n\n### Incomplete records, EVV and identification issues\nFinding: Large volumes of services lacked matching electronic visit verification (EVV) or had multiple beneficiary identifiers, undermining payment validity and oversight (e.g., significant payments lacked matching EVV records; multiple member IDs were observed) [R103][R142].\nRecommendation: Enforce EVV compliance and require providers to submit supporting documentation for paid services; implement master\u2011patient\u2011index controls to eliminate duplicate IDs and require MCOs to submit ID\u2011matching metrics.\n\n## Sources\n- Comparison of Georgia Care Management Organization Encounter Data to Cash Disbursements for Amerigroup [R170] (Myers and Stauffer LC) - https://dch.georgia.gov/document/document/ga-cmo-encounter-report-amerigroup-april-2024-thru-march-2026-finalized/download\n- South Carolina Did Not Report Approximately $108.6 Million of the Federal Share of Medicaid and CHIP Collections Subject to the Increased COVID-19 FMAP [R198] (DHHS OIG)\n- CMS Should Improve Its Policies and Procedures for the Oversight of States' Reported Medicaid Expenditures [R160] (DHHS OIG) - https://oig.hhs.gov/documents/audit/11685/A-06-23-09006.pdf\n- How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste [R120] (Kentucky Auditor of Public Accounts) - https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf\n- Medicaid Program: Maximizing Drug Rebates Under the Federal Medicaid Drug Rebate Program [R115] (Office of the New York State Comptroller) - https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2023-21s11.pdf\n- Medicaid Program: Provider Compliance With the Electronic Visit Verification Program [R103] (NY State Comptroller) - https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-22s31.pdf\n- Multiple Identification Numbers in Texas Medicaid and CHIP [R142] (Texas HHSC OIG) - https://oig.hhs.texas.gov/sites/default/files/documents/multiple_texas_medicaid_and_chip_ids_hhsc_aes_accessible.pdf\n",
+  "message_markdown": "",
+  "citations": [
+    {
+      "report_id": 214,
+      "report_title": "Four States Implemented Different Nursing Home Minimum Spending Requirements Related to Resident Care, and Three of These States and Some Nursing Homes Experienced Challenges",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": null,
+      "publication_date": "2026-10-28",
+      "source_url": "https://oig.hhs.gov/reports/all/2026/four-states-implemented-different-nursing-home-minimum-spending-requirements-related-to-resident-care-and-three-of-these-states-and-some-nursing-homes-experienced-challenges"
+    },
+    {
+      "report_id": 205,
+      "report_title": "Medicaid Managed Care: CMS\u2019s Accuracy Check Process For State-Submitted Medical Loss Ratio Data Has Limitations",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "US",
+      "publication_date": "2026-09-21",
+      "source_url": "https://oig.hhs.gov/reports/all/2026/medicaid-managed-care-cmss-accuracy-check-process-for-state-submitted-medical-loss-ratio-data-has-limitations"
+    },
+    {
+      "report_id": 190,
+      "report_title": "CMS Could Improve Oversight of States' Use of Contract Surveyors for Nursing Home Surveys",
+      "audit_organization": "Centers for Medicare and Medicaid Services",
+      "state": "US",
+      "publication_date": "2026-09-02",
+      "source_url": "https://oig.hhs.gov/reports/all/2026/cms-could-improve-oversight-of-states-use-of-contract-surveyors-for-nursing-home-surveys"
+    },
+    {
+      "report_id": 211,
+      "report_title": "Medicaid Managed Care: CMS\u2019s Accuracy Check Process For State-Submitted MLR Data Has Limitations",
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "state": "US",
+      "publication_date": "2026-09-01",
+      "source_url": "Manual Upload: OEI-03-23-00040.pdf"
+    },
+    {
+      "report_id": 209,
+      "report_title": "Georgia Medicaid Fraud Control Unit: 2024 Onsite Inspection",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "GA",
+      "publication_date": "2026-09-01",
+      "source_url": "Manual Upload: OEI-09-24-00410.pdf"
+    },
+    {
+      "report_id": 201,
+      "report_title": "Oregon Health Authority: Medicaid Duplicate IDs Put Federal Funding at Risk",
+      "audit_organization": "Oregon Secretary of State Audits Division",
+      "state": "OR",
+      "publication_date": "2026-09-01",
+      "source_url": "https://sos.oregon.gov/audits/Pages/audit-2026-26-OHA.aspx"
+    },
+    {
+      "report_id": 198,
+      "report_title": "South Carolina Did Not Report Approximately $108.6 Million of the Federal Share of Medicaid and CHIP Collections Subject to the Increased COVID-19 Federal Medical Assistance Percentage",
+      "audit_organization": "Department of Health and Human Services, Office of Inspector General, Office of Audit Services",
+      "state": "SC",
+      "publication_date": "2026-09-01",
+      "source_url": null
+    },
+    {
+      "report_id": 197,
+      "report_title": "CMS Could Improve Oversight of States\u2019 Use of Contract Surveyors for Nursing Home Surveys",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "US",
+      "publication_date": "2026-09-01",
+      "source_url": "Manual Upload: A-04-24-08105.pdf"
+    },
+    {
+      "report_id": 196,
+      "report_title": "California Did Not Report and Return All Medicaid Overpayments for the State\u2019s Medicaid Fraud Control Unit Cases",
+      "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+      "state": "CA",
+      "publication_date": "2026-09-01",
+      "source_url": "Manual Upload: OAS-25-06-061.pdf"
+    },
+    {
+      "report_id": 194,
+      "report_title": "Compliance Examination of New Destiny Treatment Center, Inc.",
+      "audit_organization": "Ohio Auditor of State",
+      "state": "OH",
+      "publication_date": "2026-09-01",
+      "source_url": "https://ohioauditor.gov/AuditSearch/detail.aspx?ReportID=39a1db5f-fc53-4b72-a2fd-d2aadf814d5e"
+    },
+    {
+      "report_id": 192,
+      "report_title": "Public Interest Report",
+      "audit_organization": "Ohio Auditor of State",
+      "state": "OH",
+      "publication_date": "2026-08-27",
+      "source_url": "https://ohioauditor.gov/AuditSearch/detail.aspx?ReportID=d1284350-7e6c-46be-82f2-c97f5159fded"
+    },
+    {
+      "report_id": 181,
+      "report_title": "Attestation Report of the Nebraska Department of Health and Human Services Medicaid Aged and Disabled Waiver Payments",
+      "audit_organization": "Nebraska Auditor of Public Accounts",
+      "state": "NE",
+      "publication_date": "2026-08-24",
+      "source_url": null
+    },
+    {
+      "report_id": 183,
+      "report_title": "Public Interest Report Ohio Public Benefit Programs For The Period November 2025",
+      "audit_organization": "Ohio Auditor of State",
+      "state": "OH",
+      "publication_date": "2026-08-17",
+      "source_url": null
+    },
+    {
+      "report_id": 177,
+      "report_title": "Kansas Did Not Ensure That Its Medicaid Managed Care Organizations Complied With Mental Health and Substance Use Disorder Parity Requirements Related to Prior Authorization",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "KS",
+      "publication_date": "2026-08-13",
+      "source_url": "https://oig.hhs.gov/reports/all/2026/kansas-did-not-ensure-that-its-medicaid-managed-care-organizations-complied-with-mental-health-and-substance-use-disorder-parity-requirements-related-to-prior-authorization"
+    },
+    {
+      "report_id": 178,
+      "report_title": "North Dakota Medicaid Fraud Control Unit: 2025 Inspection",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "ND",
+      "publication_date": "2026-08-01",
+      "source_url": null
+    },
+    {
+      "report_id": 179,
+      "report_title": "State Compliance Examination For The Two Years Ended June 30, 2025",
+      "audit_organization": "Sikich CPA LLC",
+      "state": "IL",
+      "publication_date": "2026-07-15",
+      "source_url": "https://www.auditor.illinois.gov/Audit-Reports/Compliance-Agency-List/DHFS/FY25-DHFS-Comp-Full.pdf"
+    },
+    {
+      "report_id": 169,
+      "report_title": "Arizona Medicaid Managed Care Medical Loss Ratio Audit",
+      "audit_organization": "Centers for Medicare and Medicaid Services",
+      "state": "AZ",
+      "publication_date": "2026-07-01",
+      "source_url": "https://www.cms.gov/files/document/arizona-medicaid-managed-care-medical-loss-ratio-audit-report.pdf"
+    },
+    {
+      "report_id": 186,
+      "report_title": "Independent Auditor\u2019s Report on Compliance with Requirements of the Medicaid Program",
+      "audit_organization": "Medicaid Contract Audit, Ohio Auditor of State",
+      "state": "OH",
+      "publication_date": "2026-06-03",
+      "source_url": null
+    },
+    {
+      "report_id": 164,
+      "report_title": "Inaccurate Medicaid Managed Care Provider Directories May Limit Enrollees\u2019 Access to Maternal Health Care",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "US",
+      "publication_date": "2026-06-01",
+      "source_url": "https://oig.hhs.gov/documents/evaluation/11709/OEI-05-24-00090.pdf"
+    },
+    {
+      "report_id": 163,
+      "report_title": "Inaccurate Medicaid Managed Care Network Lists May Compromise State Oversight of Access to Maternal Health Care",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2026-06-01",
+      "source_url": "https://oig.hhs.gov/documents/evaluation/11708/OEI-05-24-00091.pdf"
+    },
+    {
+      "report_id": 160,
+      "report_title": "CMS Should Improve Its Policies and Procedures for the Oversight of States\u2019 Reported Medicaid Expenditures to Better Protect the Financial Integrity of the Medicaid Program",
+      "audit_organization": "U.S. Department of Health and Human Services Office of Inspector General",
+      "state": "US",
+      "publication_date": "2026-06-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/11685/A-06-23-09006.pdf"
+    },
+    {
+      "report_id": 170,
+      "report_title": "Comparison of Georgia Care Management Organization Encounter Data to Cash Disbursements for Amerigroup Community Care",
+      "audit_organization": "Myers and Stauffer LC",
+      "state": "GA",
+      "publication_date": "2026-05-21",
+      "source_url": "https://dch.georgia.gov/document/document/ga-cmo-encounter-report-amerigroup-april-2024-thru-march-2026-finalized/download"
+    },
+    {
+      "report_id": 129,
+      "report_title": "Efforts to Monitor Established Service Level Agreements for the Medicaid Pharmacy Benefits Manager Contract",
+      "audit_organization": "Michigan Office of the Auditor General",
+      "state": "MI",
+      "publication_date": "2026-03-25",
+      "source_url": "https://audgen.michigan.gov/wp-content/uploads/2026/03/r391011725-91786.pdf"
+    },
+    {
+      "report_id": 128,
+      "report_title": "Performance Audit Report School Services Program",
+      "audit_organization": "Michigan Office of the Auditor General",
+      "state": "MI",
+      "publication_date": "2026-03-06",
+      "source_url": "https://audgen.michigan.gov/wp-content/uploads/2026/03/r391074125-47853.pdf"
+    },
+    {
+      "report_id": 141,
+      "report_title": "Dental Value-Added Services\u2014Molina Healthcare",
+      "audit_organization": "Texas Health and Human Services Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2026-02-20",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/dental-vas-inspection---molina-healthcare.pdf"
+    },
+    {
+      "report_id": 139,
+      "report_title": "Dental Value-Added Services\u2014Superior HealthPlan, Inc.",
+      "audit_organization": "Texas Health and Human Services Commission Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2026-02-20",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/dental-vas-inspection---superior-healthplan.pdf"
+    },
+    {
+      "report_id": 156,
+      "report_title": "Missouri Medicaid Rebates for Physician-Administered and Pharmacy Drugs",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "MO",
+      "publication_date": "2026-02-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/11475/A-07-23-06113.pdf"
+    },
+    {
+      "report_id": 132,
+      "report_title": "Follow-Up Assessment on a Previously Published Audit Report Managed Care Pharmacy Claims Paid to Encore Pharmacy #1",
+      "audit_organization": "Texas Health and Human Services Office of Inspector General Audit and Inspections Division",
+      "state": "TX",
+      "publication_date": "2026-01-30",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/follow_up_assessment_encore_pharmacy_1_accessible.pdf"
+    },
+    {
+      "report_id": 131,
+      "report_title": "Special Investigative Unit \u2013 Blue Cross and Blue Shield",
+      "audit_organization": "Texas Health and Human Services Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2026-01-30",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/siu---bcbs.pdf"
+    },
+    {
+      "report_id": 142,
+      "report_title": "Multiple Identification Numbers in Texas Medicaid and CHIP",
+      "audit_organization": "Texas Health and Human Services Commission Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2026-01-12",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/multiple_texas_medicaid_and_chip_ids_hhsc_aes_accessible.pdf"
+    },
+    {
+      "report_id": 123,
+      "report_title": "Medicaid Program: Oversight of Managed Care Provider Networks",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2025-10-22",
+      "source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2026-23s20.pdf"
+    },
+    {
+      "report_id": 125,
+      "report_title": "A Performance Audit of the Office of Inspector General of Medicaid Services: Policy Options for Improved Governance and Medicaid Oversight",
+      "audit_organization": "Utah Office of the Legislative Auditor General",
+      "state": "UT",
+      "publication_date": "2025-09-25",
+      "source_url": "https://le.utah.gov/interim/2025/pdf/00003918.pdf"
+    },
+    {
+      "report_id": 120,
+      "report_title": "How Kentucky Failed to Prevent Over $800 Million of Medicaid Waste",
+      "audit_organization": "Kentucky Auditor of Public Accounts",
+      "state": "KY",
+      "publication_date": "2025-09-17",
+      "source_url": "https://oig.hhs.gov/documents/audit/11262/A-09-23-02005.pdf"
+    },
+    {
+      "report_id": 124,
+      "report_title": "Medicaid Program: Improper Premium Payments Made on Behalf of Managed Care Members Residing Outside the State",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2025-09-09",
+      "source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-22s42.pdf"
+    },
+    {
+      "report_id": 167,
+      "report_title": "Mississippi Did Not Report and Return All Medicaid Overpayments for the State\u2019s Medicaid Fraud Control Unit Cases",
+      "audit_organization": "Office of Inspector General, U.S. Department of Health and Human Services",
+      "state": "MS",
+      "publication_date": "2025-09-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/11445/A-06-24-04002.pdf"
+    },
+    {
+      "report_id": 121,
+      "report_title": "Washington Medicaid Managed Care Medical Loss Ratio Audit",
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "state": "US",
+      "publication_date": "2025-08-01",
+      "source_url": "https://www.cms.gov/files/document/washington-medicaid-managed-care-medical-loss-ratio-audit-report.pdf"
+    },
+    {
+      "report_id": 11,
+      "report_title": "Ohio Medicaid Managed Care Medical Loss Ratio Audit",
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "state": "US",
+      "publication_date": "2025-07-25",
+      "source_url": "https://www.cms.gov/files/document/ohio-medicaid-managed-care-medical-loss-ratio-audit-report.pdf"
+    },
+    {
+      "report_id": 35,
+      "report_title": "Performance Audit of Medicaid Eligibility Determinations for Long-Term Care",
+      "audit_organization": "Illinois Office of the Auditor General",
+      "state": "IL",
+      "publication_date": "2025-07-16",
+      "source_url": "https://www.auditor.illinois.gov/Audit-Reports/Performance-Special-Multi/Performance-Audits/2025_Releases/25-Medicaid-LTC-Eligibility-Perf-Digest.pdf"
+    },
+    {
+      "report_id": 46,
+      "report_title": "Wisconsin\u2019s Fee-for-Service Medicaid Payments for Applied Behavior Analysis",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2025-07-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/10497/A-06-23-01002.pdf"
+    },
+    {
+      "report_id": 45,
+      "report_title": "Analysis of Selected Nursing Facilities\u2019 Use of Medicaid Reimbursement for Direct Care Compensation",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2025-07-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/10851/A-07-23-04134.pdf"
+    },
+    {
+      "report_id": 12,
+      "report_title": "Medicaid Managed Care Improper Payment Estimate",
+      "audit_organization": "U.S. Government Accountability Office",
+      "state": "US",
+      "publication_date": "2025-06-26",
+      "source_url": "https://www.gao.gov/assets/gao-25-107770.pdf"
+    },
+    {
+      "report_id": 54,
+      "report_title": "Medicaid Program: Claims Processing Activity April 1, 2024 Through September 30, 2024",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2025-06-18",
+      "source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-24s5.pdf"
+    },
+    {
+      "report_id": 82,
+      "report_title": "School-Based Fee-for-Service Medicaid Reimbursements",
+      "audit_organization": "Kansas Office of the Medicaid Inspector General",
+      "state": "KS",
+      "publication_date": "2025-04-14",
+      "source_url": "https://ag.us21.list-manage.com/track/click?u=09fcce027126dffda6b997d13&id=5484d52abf&e=66160808b7"
+    },
+    {
+      "report_id": 105,
+      "report_title": "Maternal Health Outcomes",
+      "audit_organization": "Louisiana Legislative Auditor",
+      "state": "LA",
+      "publication_date": "2025-03-12",
+      "source_url": "https://app.lla.la.gov/publicreports.nsf/0/f1bd7d40a4a9385186258c4b0056ee03/$file/0006fc8a.pdf"
+    },
+    {
+      "report_id": 104,
+      "report_title": "Managed Care Incentive Payment Program",
+      "audit_organization": "Louisiana Legislative Auditor",
+      "state": "LA",
+      "publication_date": "2025-03-05",
+      "source_url": "https://app2.lla.state.la.us/publicreports.nsf/0/bcd9d00e72853d6d86258c44006e1020/$file/00006f7eb.pdf?openelement&.7773098"
+    },
+    {
+      "report_id": 56,
+      "report_title": "North Carolina\u2019s Medicaid Control Environment, Risk Management Practices, and Governing Processes Were Assessed as Moderate Risk",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2025-03-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/10217/A-04-21-00127.pdf"
+    },
+    {
+      "report_id": 143,
+      "report_title": "Special Investigative Unit Wellpoint Texas",
+      "audit_organization": "Texas Health and Human Services Commission Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2025-02-28",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/siu---wellpoint_0.pdf"
+    },
+    {
+      "report_id": 21,
+      "report_title": "Performance Audit of the Health Benefits for Immigrant Seniors and Adults",
+      "audit_organization": "Illinois Office of the Auditor General",
+      "state": "IL",
+      "publication_date": "2025-02-26",
+      "source_url": "https://www.auditor.illinois.gov/Audit-Reports/Performance-Special-Multi/Performance-Audits/2025_Releases/25-HFS-HBIS-HBIA-Perf-Digest.pdf"
+    },
+    {
+      "report_id": 144,
+      "report_title": "Follow-Up Assessment on a Previously Published Audit Report Managed Care Claims Submitted by Cook Children\u2019s Home Health",
+      "audit_organization": "Texas Health and Human Services Office of Inspector General Audit and Inspections Division",
+      "state": "TX",
+      "publication_date": "2025-02-11",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/follow_up_assessment_cook_childrens_home_health_accessible.pdf"
+    },
+    {
+      "report_id": 37,
+      "report_title": "Colorado Made Capitation Payments to Managed Care Organizations After Enrollees\u2019 Deaths",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2025-02-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/10197/A-07-21-05132.pdf"
+    },
+    {
+      "report_id": 145,
+      "report_title": "UnitedHealthcare Dental\u2019s Financial Statistical Reports",
+      "audit_organization": "Texas Health and Human Services Commission Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2025-01-23",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/fsr_unitedhealthcare_dental_accessible.pdf"
+    },
+    {
+      "report_id": 86,
+      "report_title": "Department of Medical Assistance Services Report on Audit for the Year Ended June 30, 2024",
+      "audit_organization": "Virginia Auditor of Public Accounts",
+      "state": "VA",
+      "publication_date": "2024-12-13",
+      "source_url": "https://www.apa.virginia.gov/reports/21714"
+    },
+    {
+      "report_id": 52,
+      "report_title": "Medicaid Program: Overpayments for Medicare Part C Claims",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2024-12-04",
+      "source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-23s13.pdf"
+    },
+    {
+      "report_id": 44,
+      "report_title": "Twelve Selected States Did Not Accurately Calculate the Federal Share of Medicaid Collections Subject to the Increased COVID-19 Federal Medical Assistance Percentages",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2024-12-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/10125/A-06-23-09002.pdf"
+    },
+    {
+      "report_id": 146,
+      "report_title": "Summary of Results: Psychiatric and Behavioral Health Teleservices in Texas Medicaid and CHIP",
+      "audit_organization": "Texas Health and Human Services Office of Inspector General Audit and Inspections Division",
+      "state": "TX",
+      "publication_date": "2024-11-21",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/summary-telemed.pdf"
+    },
+    {
+      "report_id": 103,
+      "report_title": "Medicaid Program: Provider Compliance With the Electronic Visit Verification Program",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2024-11-13",
+      "source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-22s31.pdf"
+    },
+    {
+      "report_id": 71,
+      "report_title": "Follow-Up Report on Prior Audit Recommendations Medicaid Home Help Program Michigan Department of Health and Human Services",
+      "audit_organization": "Michigan Office of the Auditor General",
+      "state": "MI",
+      "publication_date": "2024-11-08",
+      "source_url": "https://audgen.michigan.gov/wp-content/uploads/2024/10/r391070819F-187901.pdf"
+    },
+    {
+      "report_id": 148,
+      "report_title": "Managed Care Pharmacy Benefit Services \u2013 Aetna",
+      "audit_organization": "Texas Health and Human Services Commission Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2024-10-31",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/pbm_aetna_0.pdf"
+    },
+    {
+      "report_id": 147,
+      "report_title": "Managed Care Pharmacy Benefit Services \u2013 Wellpoint",
+      "audit_organization": "Texas Health and Human Services Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2024-10-31",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/audit-pbm_wellpoint_1.pdf"
+    },
+    {
+      "report_id": 32,
+      "report_title": "Examining Washington\u2019s Concurrent Medicaid Enrollments",
+      "audit_organization": "Office of the Washington State Auditor",
+      "state": "WA",
+      "publication_date": "2024-10-28",
+      "source_url": "https://sao.wa.gov/sites/default/files/audit_reports/PA_Medicaid_Concurrent_Enrollment_ar-1035630.pdf"
+    },
+    {
+      "report_id": 91,
+      "report_title": "Without Federal Action, States Will Continue to Pay Millions of Dollars in Duplicate Medicaid Payments",
+      "audit_organization": "Oregon Secretary of State, Audits Division",
+      "state": "OR",
+      "publication_date": "2024-10-18",
+      "source_url": "https://sos.oregon.gov/audits/Documents/2024-29.pdf"
+    },
+    {
+      "report_id": 70,
+      "report_title": "Performance Audit of Selected Programs and Activities of the Division of TennCare",
+      "audit_organization": "Tennessee Comptroller of the Treasury, Division of State Audit",
+      "state": "TN",
+      "publication_date": "2024-10-14",
+      "source_url": "https://www.capitol.tn.gov/Archives/Joint/committees/gov-opps/jud/TennCare_PA_2024.pdf"
+    },
+    {
+      "report_id": 87,
+      "report_title": "The Oregon Eligibility System Appropriately Determines Eligibility, But Input Errors Continue to Occur",
+      "audit_organization": "Oregon Secretary of State, Audits Division",
+      "state": "OR",
+      "publication_date": "2024-10-01",
+      "source_url": "https://sos.oregon.gov/audits/Documents/2024-27.pdf"
+    },
+    {
+      "report_id": 149,
+      "report_title": "Managed Care Pharmacy Encounters Paid to Omnicare Pharmacy",
+      "audit_organization": "Texas Health and Human Services Commission Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2024-08-28",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/pharmacy_omnicare_pharmacy_redacted_accessible.pdf"
+    },
+    {
+      "report_id": 150,
+      "report_title": "Managed Care Pharmacy Encounters Paid to Meadowbrook Pharmacy",
+      "audit_organization": "Texas Health and Human Services Commission Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2024-08-23",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/Pharmacy%20%E2%80%93%20Meadowbrook%20Pharmacy_accessible.pdf"
+    },
+    {
+      "report_id": 65,
+      "report_title": "Performance Audit Report: Pharmacy Benefit Manager Services for the Physical HealthChoices Medicaid Program in Pennsylvania",
+      "audit_organization": "Pennsylvania Department of the Auditor General",
+      "state": "PA",
+      "publication_date": "2024-08-21",
+      "source_url": "https://paauditor.b-cdn.net/wp-content/uploads/spe133045DHSPerformRx082824.pdf"
+    },
+    {
+      "report_id": 58,
+      "report_title": "Medicaid Dental Benefit Program Manager - DentaQuest Informational Brief",
+      "audit_organization": "Louisiana Legislative Auditor",
+      "state": "LA",
+      "publication_date": "2024-07-31",
+      "source_url": "https://app.lla.la.gov/publicreports.nsf/0/7c9334f6beabee1286258b6b005879f6/$file/0000557eb.pdf"
+    },
+    {
+      "report_id": 151,
+      "report_title": "Cook Children\u2019s Health Plan\u2019s Financial Statistical Reports",
+      "audit_organization": "Texas Health and Human Services Commission Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2024-07-23",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/financial_statistical_reports_cook_childrens_health_plan_accessible.pdf"
+    },
+    {
+      "report_id": 55,
+      "report_title": "North Carolina Did Not Report and Return All Medicaid Overpayments for the State's Medicaid Fraud Control Unit Cases",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2024-06-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/9918/A-06-23-04004.pdf"
+    },
+    {
+      "report_id": 78,
+      "report_title": "Evaluation Of The Colorado Recovery Audit Contractor Program",
+      "audit_organization": "Colorado Office of the State Auditor",
+      "state": "CO",
+      "publication_date": "2024-05-24",
+      "source_url": "https://leg.colorado.gov/sites/default/files/rac_audit-01-06-25.pdf"
+    },
+    {
+      "report_id": 59,
+      "report_title": "Oversight Of Medicaid Quality Care",
+      "audit_organization": "Louisiana Legislative Auditor",
+      "state": "LA",
+      "publication_date": "2024-05-23",
+      "source_url": "https://app.lla.state.la.us/PublicReports.nsf/0/AFEC03DFF9D72B0386258B25007287DB/$FILE/00004968.pdf"
+    },
+    {
+      "report_id": 99,
+      "report_title": "California Improperly Claimed $52.7 Million in Federal Medicaid Reimbursement for Capitation Payments Made on Behalf of Noncitizens With Unsatisfactory Immigration Status",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2024-05-01",
+      "source_url": "https://oig.hhs.gov/reports/all/2024/california-improperly-claimed-527-million-in-federal-medicaid-reimbursement-for-capitation-payments-made-on-behalf-of-noncitizens-with-unsatisfactory-immigration-status/"
+    },
+    {
+      "report_id": 98,
+      "report_title": "Colorado's Program Integrity Section Reporting of Medicaid Overpayments",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2024-05-01",
+      "source_url": "https://oig.hhs.gov/documents/audit/9888/A-07-19-02816.pdf"
+    },
+    {
+      "report_id": 81,
+      "report_title": "Continuing Care Retirement Communities",
+      "audit_organization": "Kansas Office of the Medicaid Inspector General",
+      "state": "KS",
+      "publication_date": "2024-04-01",
+      "source_url": "https://www.ag.ks.gov/home/showpublisheddocument/22664/638587262859330000"
+    },
+    {
+      "report_id": 92,
+      "report_title": "Medicaid Capitation Paid for Members Residing in Other States",
+      "audit_organization": "Rhode Island Office of the Auditor General",
+      "state": "RI",
+      "publication_date": "2024-03-26",
+      "source_url": "https://www.oag.ri.gov/reports/2024_MedicaidCapPaid_OtherStates.pdf"
+    },
+    {
+      "report_id": 39,
+      "report_title": "The Comprehensive Perinatal Services Program",
+      "audit_organization": "California State Auditor",
+      "state": "CA",
+      "publication_date": "2024-02-15",
+      "source_url": "https://information.auditor.ca.gov/pdfs/reports/2023-103.pdf"
+    },
+    {
+      "report_id": 53,
+      "report_title": "Medicaid Program: Claims Processing Activity October 1, 2023 Through March 31, 2024",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2024-02-01",
+      "source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2025-23s41.pdf"
+    },
+    {
+      "report_id": 84,
+      "report_title": "Maryland Department of Health Medical Care Programs Administration Managed Care Program Audit Report",
+      "audit_organization": "Maryland Office of Legislative Audits",
+      "state": "MD",
+      "publication_date": "2023-12-14",
+      "source_url": "https://www.ola.state.md.us/umbraco/Api/ReportFile/GetReport?fileId=67f92adbd9692b54d69f5e2f"
+    },
+    {
+      "report_id": 112,
+      "report_title": "Medicaid Managed Care Contract Monitoring Follow-Up and Oversight of Health Plan Complaint and Grievance Handling Operational Audit",
+      "audit_organization": "Florida Auditor General",
+      "state": "FL",
+      "publication_date": "2023-10-01",
+      "source_url": "https://flauditor.gov/pages/pdf_files/2024-030.pdf"
+    },
+    {
+      "report_id": 41,
+      "report_title": "States Face Ongoing Challenges in Meeting Third-Party Liability Requirements for Ensuring That Medicaid Functions as the Payer of Last Resort",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2023-10-01",
+      "source_url": "https://oig.hhs.gov/oas/reports/region5/52100013.pdf"
+    },
+    {
+      "report_id": 77,
+      "report_title": "Medicaid Correspondence Performance Audit",
+      "audit_organization": "Colorado Office of the State Auditor",
+      "state": "CO",
+      "publication_date": "2023-09-29",
+      "source_url": "https://leg.colorado.gov/sites/default/files/documents/audits/2261p_medicaid_correspondence.pdf"
+    },
+    {
+      "report_id": 25,
+      "report_title": "Kansas Medicaid and CHIP Eligibility Determinations Audit",
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "state": "US",
+      "publication_date": "2023-08-01",
+      "source_url": "https://www.cms.gov/files/document/kansas-medicaid-and-chip-beneficiary-eligibility-determinations.pdf"
+    },
+    {
+      "report_id": 115,
+      "report_title": "Medicaid Program: Maximizing Drug Rebates Under the Federal Medicaid Drug Rebate Program",
+      "audit_organization": "Office of the New York State Comptroller, Division of State Government Accountability",
+      "state": "NY",
+      "publication_date": "2023-04-05",
+      "source_url": "https://www.osc.ny.gov/files/state-agencies/audits/pdf/sga-2023-21s11.pdf"
+    },
+    {
+      "report_id": 18,
+      "report_title": "Oregon Medicaid Managed Care Medical Loss Ratio Audit",
+      "audit_organization": "Centers for Medicare & Medicaid Services",
+      "state": "US",
+      "publication_date": "2023-03-01",
+      "source_url": "https://www.cms.gov/files/document/oregon-medicaid-managed-care-medical-loss-ratio-report.pdf"
+    },
+    {
+      "report_id": 153,
+      "report_title": "Public Assistance Reporting Information System Alerts",
+      "audit_organization": "Auditor of State of Ohio",
+      "state": "OH",
+      "publication_date": "2022-12-13",
+      "source_url": "https://ohioauditor.gov/auditsearch/Reports/2022/Public_Assistance_Reporting_Information_System_Alerts_Franklin_FINAL.pdf"
+    },
+    {
+      "report_id": 106,
+      "report_title": "Proposition 56 Tobacco Tax The Department Of Health Care Services Is Not Adequately Monitoring Provider Payments Funded By Tobacco Taxes",
+      "audit_organization": "California State Auditor",
+      "state": "CA",
+      "publication_date": "2022-11-29",
+      "source_url": "https://information.auditor.ca.gov/pdfs/reports/2021-046.pdf"
+    },
+    {
+      "report_id": 88,
+      "report_title": "The Centers for Medicare & Medicaid Services\u2019 Review Contractors Generally Conducted Medicaid Fee-for-Service Claim Reviews for Selected States Under the Payment Error Rate Measurement Program in Accordance with Federal and State Requirements",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2022-11-01",
+      "source_url": "https://oig.hhs.gov/oas/reports/region4/42100132.pdf"
+    },
+    {
+      "report_id": 114,
+      "report_title": "An Audit Report on the Health and Human Services Commission's Medicaid Managed Care Rate-Setting Process",
+      "audit_organization": "Texas State Auditor's Office",
+      "state": "TX",
+      "publication_date": "2022-10-01",
+      "source_url": "https://sao.texas.gov/Reports/Main/23-005.pdf"
+    },
+    {
+      "report_id": 110,
+      "report_title": "Arizona Health Care Cost Containment System\u2014Review of Selected Behavioral Health Services",
+      "audit_organization": "Arizona Auditor General",
+      "state": "AZ",
+      "publication_date": "2022-09-29",
+      "source_url": "https://www.azauditor.gov/sites/default/files/2023-11/22-111_Report.pdf"
+    },
+    {
+      "report_id": 40,
+      "report_title": "Nearly All States Made Capitation Payments for Beneficiaries Who Were Concurrently Enrolled in a Medicaid Managed Care Program in Two States",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2022-09-01",
+      "source_url": "https://oig.hhs.gov/oas/reports/region5/52000025.pdf"
+    },
+    {
+      "report_id": 134,
+      "report_title": "Managed Care Pharmacy Claims Paid to ReCept Pharmacy #1",
+      "audit_organization": "Texas Health and Human Services Office of Inspector General",
+      "state": "TX",
+      "publication_date": "2022-08-22",
+      "source_url": "https://oig.hhs.texas.gov/sites/default/files/documents/vdp_recept_pharmacy_1_accessible.pdf"
+    },
+    {
+      "report_id": 8,
+      "report_title": "An Audit Report on Cook Children\u2019s Health Plan, a Managed Care Organization",
+      "audit_organization": "Texas State Auditor's Office",
+      "state": "TX",
+      "publication_date": "2022-07-01",
+      "source_url": "https://sao.texas.gov/Reports/Main/22-036.pdf"
+    },
+    {
+      "report_id": 109,
+      "report_title": "Medicaid Non-Emergency Medical Transportation Services",
+      "audit_organization": "Michigan Office of the Auditor General",
+      "state": "MI",
+      "publication_date": "2022-03-16",
+      "source_url": "https://audgen.michigan.gov/wp-content/uploads/2022/03/r391071520-2859.pdf"
+    },
+    {
+      "report_id": 108,
+      "report_title": "Medicaid and Children's Health Insurance Program Client Eligibility Determinations",
+      "audit_organization": "Michigan Office of the Auditor General",
+      "state": "MI",
+      "publication_date": "2022-03-11",
+      "source_url": "https://audgen.michigan.gov/wp-content/uploads/2022/03/r391071019-2854.pdf"
+    },
+    {
+      "report_id": 90,
+      "report_title": "The Centers for Medicare & Medicaid Services\u2019 Eligibility Review Contractor Adequately Determined Medicaid Eligibility for Selected States Under the Payment Error Rate Measurement Program",
+      "audit_organization": "U.S. Department of Health and Human Services, Office of Inspector General",
+      "state": "US",
+      "publication_date": "2022-03-01",
+      "source_url": "https://oig.hhs.gov/oas/reports/region2/22001006.pdf"
+    },
+    {
+      "report_id": 152,
+      "report_title": "Improper Capitation Payments",
+      "audit_organization": "Auditor of State of Ohio",
+      "state": "OH",
+      "publication_date": "2021-12-28",
+      "source_url": "https://ohioauditor.gov/auditsearch/Reports/2022/Improper_Medicaid_Capitation_Payments_2022_Franklin_FINAL.pdf"
+    },
+    {
+      "report_id": 74,
+      "report_title": "MassHealth Payments for Hospice-Related Services for Dual-Eligible Members",
+      "audit_organization": "Massachusetts Office of the State Auditor",
+      "state": "MA",
+      "publication_date": "2021-07-20",
+      "source_url": "https://www.mass.gov/doc/office-of-medicaid-masshealth-payments-for-hospice-related-services-for-dual-eligible-members/download"
+    },
+    {
+      "report_id": 7,
+      "report_title": "An Audit Report on Blue Cross Blue Shield of Texas, a Managed Care Organization",
+      "audit_organization": "Texas State Auditor's Office",
+      "state": "TX",
+      "publication_date": "2021-06-25",
+      "source_url": "https://sao.texas.gov/Reports/Main/21-025.pdf"
+    },
+    {
+      "report_id": 67,
+      "report_title": "Medicaid Provider Enrollment Performance Audit",
+      "audit_organization": "North Carolina Office of the State Auditor",
+      "state": "NC",
+      "publication_date": "2021-02-01",
+      "source_url": "https://www.auditor.nc.gov/documents/reports/performance/per-2020-4445/open"
+    },
+    {
+      "report_id": 113,
+      "report_title": "Proposition 56 Tobacco Tax State Agencies\u2019 Weak Administration Reduced Revenue by Millions of Dollars and Led to the Improper Use and Inadequate Disclosure of Funds",
+      "audit_organization": "California State Auditor",
+      "state": "CA",
+      "publication_date": "2021-01-05",
+      "source_url": "https://www.auditor.ca.gov/wp-content/uploads/2024/11/2023-046-Report.pdf"
+    }
+  ],
+  "quality": {
+    "passed": true,
+    "issues": [],
+    "metrics": {
+      "caveat_phrase_count": 1,
+      "process_language_count": 0,
+      "duplicate_sentence_count": 0,
+      "scope_note_count": 0,
+      "scope_note_words": 0,
+      "unsupported_money_count": 0,
+      "missing_theme_citation_count": 0,
+      "missing_required_section_count": 0,
+      "report_words": 621
+    }
+  },
+  "diagnostics": {
+    "queries": [
+      {
+        "query_id": "reports.discovery",
+        "family": "reports",
+        "ok": true,
+        "row_count": 100,
+        "duration_ms": 1527,
+        "error": null
+      },
+      {
+        "query_id": "findings.by_report_ids",
+        "family": "findings",
+        "ok": true,
+        "row_count": 500,
+        "duration_ms": 1358,
+        "error": null
+      },
+      {
+        "query_id": "recommendations.by_report_ids",
+        "family": "recommendations",
+        "ok": true,
+        "row_count": 500,
+        "duration_ms": 1968,
+        "error": null
+      }
+    ],
+    "intent": {
+      "original_question": "Summarize recurring Medicaid audit findings and recommendations involving encounter data, data quality, reporting accuracy, coding errors, and incomplete records.",
+      "topic": "encounter data, involving, quality",
+      "topic_terms": [
+        "encounter data",
+        "involving",
+        "quality",
+        "reporting",
+        "accuracy",
+        "coding",
+        "errors",
+        "incomplete"
+      ],
+      "date_start": null,
+      "date_end": null,
+      "states": [],
+      "requested_dimensions": [
+        "reports",
+        "findings",
+        "recommendations"
+      ]
+    },
+    "writer_source": "llm"
+  },
+  "latency_ms": 32266
+}

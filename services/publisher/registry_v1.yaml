@@ -1,0 +1,233 @@
+version: publisher-registry-v1
+publishers:
+  - key: hhs-oig
+    display_name: U.S. Department of Health and Human Services, Office of Inspector General
+    jurisdiction_code: US
+    domains: [oig.hhs.gov]
+    aliases:
+      - HHS OIG
+      - Department of Health and Human Services Office of Inspector General Office of Audit Services
+      - Department of Health and Human Services, Office of Inspector General, Office of Audit Services
+      - Office of Inspector General, Department of Health and Human Services
+      - Office of Inspector General, U.S. Department of Health and Human Services
+      - U.S. Department of Health and Human Services Office of Inspector General
+      - U.S. Department of Health and Human Services, Office of Inspector General
+      - U.S. Department of Health and Human Services, Office of Inspector General, Office of Audit Services
+      - United States Department of Health and Human Services Office of Inspector General Office of Audit Services
+
+  - key: cms
+    display_name: Centers for Medicare & Medicaid Services
+    jurisdiction_code: US
+    domains: [cms.gov, medicaid.gov]
+    aliases:
+      - CMS
+      - Centers for Medicare & Medicaid Services
+      - Centers for Medicare and Medicaid Services
+
+  - key: gao
+    display_name: U.S. Government Accountability Office
+    jurisdiction_code: US
+    domains: [gao.gov]
+    aliases:
+      - GAO
+      - U.S. Government Accountability Office
+      - United States Government Accountability Office
+
+  - key: accuity
+    display_name: Accuity LLP
+    jurisdiction_code:
+    aliases: [Accuity LLP]
+
+  - key: myers-and-stauffer
+    display_name: Myers and Stauffer LC
+    jurisdiction_code:
+    aliases: [Myers and Stauffer LC]
+
+  - key: arizona-auditor-general
+    display_name: Arizona Auditor General
+    jurisdiction_code: AZ
+    domains: [azauditor.gov]
+    aliases: [Arizona Auditor General]
+
+  - key: california-state-auditor
+    display_name: California State Auditor
+    jurisdiction_code: CA
+    domains: [auditor.ca.gov]
+    aliases: [California State Auditor]
+
+  - key: colorado-state-auditor
+    display_name: Colorado Office of the State Auditor
+    jurisdiction_code: CO
+    domains: [leg.colorado.gov]
+    aliases: [Colorado Office of the State Auditor]
+
+  - key: florida-auditor-general
+    display_name: Florida Auditor General
+    jurisdiction_code: FL
+    domains: [flauditor.gov]
+    aliases: [Florida Auditor General]
+
+  - key: illinois-auditor-general
+    display_name: Illinois Office of the Auditor General
+    jurisdiction_code: IL
+    domains: [auditor.illinois.gov]
+    aliases:
+      - Illinois Office of the Auditor General
+      - Office of the Auditor General, Illinois
+
+  - key: kansas-medicaid-inspector-general
+    display_name: Kansas Office of the Medicaid Inspector General
+    jurisdiction_code: KS
+    domains: [ag.ks.gov]
+    aliases: [Kansas Office of the Medicaid Inspector General]
+
+  - key: kentucky-auditor-public-accounts
+    display_name: Kentucky Auditor of Public Accounts
+    jurisdiction_code: KY
+    aliases: [Kentucky Auditor of Public Accounts]
+
+  - key: louisiana-legislative-auditor
+    display_name: Louisiana Legislative Auditor
+    jurisdiction_code: LA
+    domains: [lla.la.gov, lla.state.la.us]
+    aliases: [Louisiana Legislative Auditor]
+
+  - key: maryland-legislative-audits
+    display_name: Maryland Office of Legislative Audits
+    jurisdiction_code: MD
+    domains: [ola.state.md.us, dls.maryland.gov]
+    aliases: [Maryland Office of Legislative Audits]
+
+  - key: massachusetts-state-auditor
+    display_name: Massachusetts Office of the State Auditor
+    jurisdiction_code: MA
+    domains: [mass.gov]
+    aliases: [Massachusetts Office of the State Auditor]
+
+  - key: michigan-auditor-general
+    display_name: Michigan Office of the Auditor General
+    jurisdiction_code: MI
+    domains: [audgen.michigan.gov]
+    aliases:
+      - Michigan Office of the Auditor General
+      - State of Michigan Auditor General
+
+  - key: minnesota-legislative-auditor
+    display_name: Office of the Legislative Auditor, Minnesota
+    jurisdiction_code: MN
+    domains: [auditor.leg.state.mn.us]
+    aliases: [Office of the Legislative Auditor, Minnesota]
+
+  - key: missouri-state-auditor
+    display_name: Missouri State Auditor
+    jurisdiction_code: MO
+    domains: [auditor.mo.gov]
+    aliases: [Missouri State Auditor]
+
+  - key: nebraska-auditor-public-accounts
+    display_name: Nebraska Auditor of Public Accounts
+    jurisdiction_code: NE
+    domains: [auditors.nebraska.gov]
+    aliases: [Nebraska Auditor of Public Accounts]
+
+  - key: nevada-legislative-auditor
+    display_name: Nevada Legislative Auditor
+    jurisdiction_code: NV
+    domains: [leg.state.nv.us]
+    aliases: [Nevada Legislative Auditor]
+
+  - key: new-jersey-state-auditor
+    display_name: New Jersey Office of the State Auditor
+    jurisdiction_code: NJ
+    domains: [pub.njleg.state.nj.us]
+    aliases: [New Jersey Office of the State Auditor]
+
+  - key: new-york-state-comptroller
+    display_name: Office of the New York State Comptroller, Division of State Government Accountability
+    jurisdiction_code: NY
+    domains: [osc.ny.gov]
+    aliases:
+      - Office of the New York State Comptroller
+      - Office of the New York State Comptroller Division of State Government Accountability
+      - Office of the New York State Comptroller, Division of State Government Accountability
+
+  - key: north-carolina-state-auditor
+    display_name: North Carolina Office of the State Auditor
+    jurisdiction_code: NC
+    domains: [auditor.nc.gov]
+    aliases: [North Carolina Office of the State Auditor]
+
+  - key: north-dakota-state-auditor
+    display_name: North Dakota Office of the State Auditor
+    jurisdiction_code: ND
+    domains: [nd.gov]
+    aliases: [North Dakota Office of the State Auditor]
+
+  - key: ohio-auditor-state
+    display_name: Ohio Auditor of State
+    jurisdiction_code: OH
+    domains: [ohioauditor.gov, auditor.state.oh.us]
+    aliases:
+      - Auditor of State of Ohio
+      - Medicaid Contract Audit, Ohio Auditor of State
+      - Ohio Auditor of State
+
+  - key: oregon-audits-division
+    display_name: Oregon Secretary of State, Audits Division
+    jurisdiction_code: OR
+    domains: [sos.oregon.gov]
+    aliases:
+      - Oregon Secretary of State Audits Division
+      - Oregon Secretary of State, Audits Division
+
+  - key: pennsylvania-auditor-general
+    display_name: Pennsylvania Department of the Auditor General
+    jurisdiction_code: PA
+    aliases: [Pennsylvania Department of the Auditor General]
+
+  - key: rhode-island-auditor-general
+    display_name: Rhode Island Office of the Auditor General
+    jurisdiction_code: RI
+    domains: [oag.ri.gov]
+    aliases: [Rhode Island Office of the Auditor General]
+
+  - key: tennessee-state-audit
+    display_name: Tennessee Comptroller of the Treasury, Division of State Audit
+    jurisdiction_code: TN
+    domains: [comptroller.tn.gov]
+    aliases:
+      - Comptroller of the Treasury, Division of State Audit (State of Tennessee)
+      - Tennessee Comptroller of the Treasury, Division of State Audit
+
+  - key: texas-hhsc-oig
+    display_name: Texas Health and Human Services Commission Office of Inspector General
+    jurisdiction_code: TX
+    domains: [oig.hhs.texas.gov]
+    aliases:
+      - Texas Health and Human Services Commission Office of Inspector General
+      - Texas Health and Human Services Office of Inspector General
+      - Texas Health and Human Services Office of Inspector General Audit and Inspections Division
+
+  - key: texas-state-auditor
+    display_name: Texas State Auditor's Office
+    jurisdiction_code: TX
+    domains: [sao.texas.gov]
+    aliases: [Texas State Auditor's Office]
+
+  - key: utah-legislative-auditor-general
+    display_name: Utah Office of the Legislative Auditor General
+    jurisdiction_code: UT
+    domains: [le.utah.gov, auditor.utah.gov]
+    aliases: [Utah Office of the Legislative Auditor General]
+
+  - key: virginia-auditor-public-accounts
+    display_name: Virginia Auditor of Public Accounts
+    jurisdiction_code: VA
+    domains: [apa.virginia.gov]
+    aliases: [Virginia Auditor of Public Accounts]
+
+  - key: washington-state-auditor
+    display_name: Office of the Washington State Auditor
+    jurisdiction_code: WA
+    domains: [sao.wa.gov]
+    aliases: [Office of the Washington State Auditor]

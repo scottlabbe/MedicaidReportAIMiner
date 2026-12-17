@@ -1,0 +1,172 @@
+{% extends "layout.html" %}
+
+{% block title %}Jurisdiction Review · Report {{ report.id }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{{ url_for('report.jurisdiction_review_queue') }}" class="text-decoration-none">&larr; Jurisdiction queue</a>
+    <h1 class="h3 mt-2">{{ report.report_title }}</h1>
+    <p class="text-muted">Report {{ report.id }} · {{ report.audit_organization }}</p>
+</div>
+
+<div class="alert alert-secondary">
+    <strong>Legacy state:</strong> {{ report.state or 'None' }}.
+    This value is retained unchanged for historical compatibility.
+</div>
+
+<div class="alert alert-info">
+    <strong>Source jurisdiction</strong> means the publishing authority, not the
+    state examined by the report.
+    {% if suggested_source_code %}
+    Trusted mapping: <strong>{{ suggested_source_code }}</strong>
+    ({{ suggested_source_evidence }}).
+    {% endif %}
+</div>
+
+<form method="post" id="jurisdictionForm">
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <label class="form-label" for="source_jurisdiction_code">Source jurisdiction</label>
+            <select class="form-select" id="source_jurisdiction_code" name="source_jurisdiction_code" required>
+                <option value="">Select…</option>
+                {% for jurisdiction in jurisdictions %}
+                <option value="{{ jurisdiction.code }}" {% if report.source_jurisdiction_code == jurisdiction.code or (not report.source_jurisdiction_code and suggested_source_code == jurisdiction.code) %}selected{% endif %}>{{ jurisdiction.name }} ({{ jurisdiction.code }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="jurisdiction_scope_type">Scope type</label>
+            <select class="form-select" id="jurisdiction_scope_type" name="jurisdiction_scope_type" required>
+                {% for value in ['single_jurisdiction', 'multi_jurisdiction', 'national'] %}
+                <option value="{{ value }}" {% if report.jurisdiction_scope_type == value %}selected{% endif %}>{{ value|replace('_', ' ')|title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label" for="reviewer_id">Reviewer</label>
+            <input class="form-control" id="reviewer_id" name="reviewer_id" required placeholder="Name or identifier">
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h5 mb-0">Subject assignments</h2>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="addSubject">Add subject</button>
+    </div>
+    <p class="small text-muted">Multi-jurisdiction reports require at least two primary/included subjects. National reports may have case studies only.</p>
+    <div id="subjectRows">
+        {% for assignment in active_assignments %}
+        <div class="subject-row card card-body mb-2">
+            <div class="row g-2">
+                <div class="col-md-2">
+                    <select class="form-select subject-code" required>
+                        <option value="">Select…</option>
+                        {% for jurisdiction in jurisdictions %}{% if jurisdiction.code != 'US' %}<option value="{{ jurisdiction.code }}" {% if assignment.jurisdiction_code == jurisdiction.code %}selected{% endif %}>{{ jurisdiction.name }} ({{ jurisdiction.code }})</option>{% endif %}{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select subject-relationship">
+                        {% for value in ['primary_subject', 'included_in_scope', 'case_study'] %}<option value="{{ value }}" {% if assignment.subject_relationship == value %}selected{% endif %}>{{ value|replace('_', ' ') }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select subject-evidence-source">
+                        {% for value in ['report_title', 'audit_objective', 'audit_scope', 'source_metadata', 'source_document'] %}<option value="{{ value }}" {% if assignment.evidence_source == value %}selected{% endif %}>{{ value|replace('_', ' ') }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3"><textarea class="form-control subject-evidence" rows="2" required placeholder="Exact supporting text">{{ assignment.evidence_snapshot }}</textarea></div>
+                <div class="col-md-1"><button type="button" class="btn btn-outline-danger remove-subject">×</button></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    <template id="subjectRowTemplate">
+        <div class="subject-row card card-body mb-2">
+            <div class="row g-2">
+                <div class="col-md-2">
+                    <select class="form-select subject-code" required>
+                        <option value="">Select…</option>
+                        {% for jurisdiction in jurisdictions %}{% if jurisdiction.code != 'US' %}<option value="{{ jurisdiction.code }}">{{ jurisdiction.name }} ({{ jurisdiction.code }})</option>{% endif %}{% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3"><select class="form-select subject-relationship"><option value="primary_subject">primary subject</option><option value="included_in_scope">included in scope</option><option value="case_study">case study</option></select></div>
+                <div class="col-md-3"><select class="form-select subject-evidence-source"><option value="report_title">report title</option><option value="audit_objective">audit objective</option><option value="audit_scope">audit scope</option><option value="source_metadata">source metadata</option><option value="source_document">source document</option></select></div>
+                <div class="col-md-3"><textarea class="form-control subject-evidence" rows="2" required placeholder="Exact supporting text"></textarea></div>
+                <div class="col-md-1"><button type="button" class="btn btn-outline-danger remove-subject">×</button></div>
+            </div>
+        </div>
+    </template>
+    <input type="hidden" name="subjects_json" id="subjectsJson">
+    <button class="btn btn-primary mt-3" type="submit">Approve jurisdiction set</button>
+</form>
+
+{% if assignments %}
+<hr class="my-4">
+<h2 class="h5">Assignment history</h2>
+<div class="table-responsive"><table class="table table-sm">
+    <thead><tr><th>Code</th><th>Relationship</th><th>Status</th><th>Method</th><th>Reviewer</th><th>Retired</th></tr></thead>
+    <tbody>{% for assignment in assignments %}<tr>
+        <td>{{ assignment.jurisdiction_code }}</td><td>{{ assignment.subject_relationship }}</td><td>{{ assignment.review_status }}</td><td>{{ assignment.assignment_method }}</td><td>{{ assignment.reviewed_by or '—' }}</td><td>{{ assignment.retired_at or '—' }}</td>
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const rows = document.getElementById('subjectRows');
+const scopeSelect = document.getElementById('jurisdiction_scope_type');
+function bindRemove(button) { button.addEventListener('click', () => button.closest('.subject-row').remove()); }
+document.querySelectorAll('.remove-subject').forEach(bindRemove);
+scopeSelect.addEventListener('change', () => {
+    const subjectRows = Array.from(document.querySelectorAll('.subject-row'));
+    if (scopeSelect.value === 'single_jurisdiction' && subjectRows.length === 1) {
+        subjectRows[0].querySelector('.subject-relationship').value = 'primary_subject';
+    }
+});
+document.getElementById('addSubject').addEventListener('click', () => {
+    const wrapper = document.getElementById('subjectRowTemplate').content.firstElementChild.cloneNode(true);
+    wrapper.querySelector('.subject-relationship').value =
+        document.getElementById('jurisdiction_scope_type').value === 'single_jurisdiction'
+            ? 'primary_subject'
+            : 'included_in_scope';
+    rows.appendChild(wrapper);
+    bindRemove(wrapper.querySelector('.remove-subject'));
+});
+document.getElementById('jurisdictionForm').addEventListener('submit', event => {
+    const subjects = Array.from(document.querySelectorAll('.subject-row')).map(row => ({
+        code: row.querySelector('.subject-code').value.trim().toUpperCase(),
+        relationship: row.querySelector('.subject-relationship').value,
+        evidence_source: row.querySelector('.subject-evidence-source').value,
+        evidence_snapshot: row.querySelector('.subject-evidence').value.trim(),
+    })).filter(item => item.code || item.evidence_snapshot);
+    const duplicateCodes = [...new Set(subjects
+        .map(item => item.code)
+        .filter((code, index, codes) => code && codes.indexOf(code) !== index))];
+    if (duplicateCodes.length) {
+        event.preventDefault();
+        window.alert(`Each subject jurisdiction may be listed only once. Duplicate code(s): ${duplicateCodes.join(', ')}`);
+        return;
+    }
+    const publicSubjects = subjects.filter(item =>
+        item.relationship === 'primary_subject' || item.relationship === 'included_in_scope');
+    const primarySubjects = subjects.filter(item => item.relationship === 'primary_subject');
+    if (scopeSelect.value === 'single_jurisdiction' &&
+        (publicSubjects.length !== 1 || primarySubjects.length !== 1)) {
+        event.preventDefault();
+        window.alert('Single jurisdiction requires exactly one subject marked primary subject.');
+        return;
+    }
+    if (scopeSelect.value === 'multi_jurisdiction' && publicSubjects.length < 2) {
+        event.preventDefault();
+        window.alert('Multi jurisdiction requires at least two primary or included-in-scope subjects.');
+        return;
+    }
+    if (scopeSelect.value === 'national' && publicSubjects.length) {
+        event.preventDefault();
+        window.alert('National scope cannot contain primary or included-in-scope state subjects.');
+        return;
+    }
+    document.getElementById('subjectsJson').value = JSON.stringify(subjects);
+});
+</script>
+{% endblock %}
