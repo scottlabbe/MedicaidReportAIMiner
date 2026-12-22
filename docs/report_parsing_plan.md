@@ -1,7 +1,8 @@
 # Report Parsing and Research Corpus Plan
 
-Status: Phase 0 approved and Phase 1 complete on 2026-12-17; Phase 2 code and tests
-written, migration run, and one report test-parsed on 2026-12-21; not yet committed  
+Status: Phase 0 approved and Phase 1 complete on 2026-12-17; Phase 2 complete
+and all 185 verified assets parsed on 2026-12-21; Phase 4 source references
+applied on 2026-12-22, corpus export still to do  
 Baseline date: 2026-11-16; scope decisions updated 2026-11-18; pilot outcome
 recorded 2026-12-17  
 Scope: reproducible parsing of every verified source PDF, source-page references,
@@ -651,6 +652,12 @@ Exit: every verified asset has a `pass` or `review` parse, or a `fail` parse wit
 an explicit recorded reason; bundle verification passes; existing embeddings and
 report states are unchanged.
 
+Result, 2026-12-21 (run `c3656185-bace-405b-aa7d-1365a2975c6d`): all 185 assets parsed
+on the first attempt. Every `document.json` hash, asset grade (155 pass, 30 review, 0
+fail) and table grade (1,431 pass, 222 review, 25 fail) equals the validation run.
+`verify --all-parses` passed and existing data was unchanged. No parse needs a recorded
+decision, so page images and the HTML review queue wait until something needs them.
+
 ### Phase 4: Corpus export and source references
 
 - Add `export-corpus`, `show`, and the extended `locate` output.
@@ -662,6 +669,23 @@ report states are unchanged.
 Exit: an agent given a report ID can reach Markdown, tables, and a source page;
 each entity is referenced or explicitly unanchored; the changed-source reports
 have support rates and review decisions.
+
+Source reference result, 2026-12-22 (run `eae5d03e-f76b-4b6c-9f38-909f39feadbf`, recipe
+`lexical-anchor-v1`): 2,366 entities in the parsed reports were matched, 2,072 strong,
+212 likely and 82 unanchored. The 70 entities without an anchor row belong to reports
+with no parse. Every saved row equals the reviewed proposal, `verify --all-parses`
+reports no anchor problems, and existing data was unchanged.
+
+- Scores measure lexical support, not truth. Matched against an unrelated report, 0.5%
+  of entities scored as strong. In a hand-read sample of 28 strong matches, 26 cited a
+  correct passage and 2 were partly right.
+- `entity_anchors` also stores `anchor_status`, `supporting`, `quantities`,
+  `entity_text_sha256` and `anchor_run_uid`. Only locations and an excerpt of at most
+  300 characters go to the database.
+- No HTML queue was built; the run summary lists the weakest reports instead.
+- Content to correct: report 105 gives 8,680 of 32,836 as 5.2% (the source says 26.4%);
+  report 52 cites 1,366 zero-filled claims, which the parsed text does not contain;
+  report 38 is linked to a one-page fact sheet rather than the full audit.
 
 ### Phase 5: Future-report parsing
 

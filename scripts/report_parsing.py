@@ -174,13 +174,44 @@ def command_show(args: argparse.Namespace) -> int:
     return _with_session(action)
 
 
+def command_anchor(args: argparse.Namespace) -> int:
+    from services.report_parsing.anchoring import apply_anchors, propose_anchors
+    from services.report_parsing.jobs import ProposalError
+
+    targets = (args.report_id is not None) + bool(args.all_reports)
+    if args.run_uid and (targets or args.dry_run) or not args.run_uid and not (args.dry_run and targets == 1):
+        print("choose one target with --dry-run, then apply it with --run-uid", file=sys.stderr)
+        return 2
+
+    def action(session) -> int:
+        try:
+            if args.run_uid:
+                result = apply_anchors(session, args.run_uid, root=PROJECT_ROOT)
+            else:
+                result = propose_anchors(session, root=PROJECT_ROOT, report_id=args.report_id)
+        except ProposalError as error:
+            print(str(error), file=sys.stderr)
+            return 1
+        _print_json(result)
+        return 0
+
+    return _with_session(action)
+
+
 def command_verify(args: argparse.Namespace) -> int:
+    from services.report_parsing.anchoring import anchor_problems
     from services.report_parsing.verification import verify_parses
 
     def action(session) -> int:
         result = verify_parses(
             session, root=PROJECT_ROOT, asset_uid=args.asset_uid, report_id=args.report_id
         )
+        if args.all_parses:
+            result["anchor_problems"] = {
+                name: {"count": len(items), "first": items[:5]}
+                for name, items in anchor_problems(session, PROJECT_ROOT).items()
+            }
+            result["passed"] = result["passed"] and not result["anchor_problems"]
         _print_json(result)
         return 0 if result["passed"] else 1
 
@@ -276,6 +307,15 @@ def build_parser() -> argparse.ArgumentParser:
     work.add_argument("--drain", action="store_true", required=True, help="Stop when no work is left")
     work.add_argument("--max-jobs", type=_positive)
     work.set_defaults(handler=command_work)
+
+    anchor = subparsers.add_parser(
+        "anchor", help="Match findings, recommendations, and objectives to source passages"
+    )
+    anchor.add_argument("--all-reports", action="store_true")
+    anchor.add_argument("--report-id", type=int)
+    anchor.add_argument("--dry-run", action="store_true", help="Write a proposal; change no rows")
+    anchor.add_argument("--run-uid", help="Apply this reviewed proposal")
+    anchor.set_defaults(handler=command_anchor)
 
     show = subparsers.add_parser("show", help="Resolve a report to its parsed content")
     show.add_argument("--report-id", type=int, required=True)

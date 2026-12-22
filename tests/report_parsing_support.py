@@ -53,9 +53,15 @@ CREATE TABLE reports (
 CREATE TABLE sections (section_id TEXT PRIMARY KEY, report_pk INTEGER, heading_text TEXT);
 CREATE TABLE blocks (block_id TEXT PRIMARY KEY, report_pk INTEGER, text TEXT);
 CREATE TABLE chunks (chunk_id TEXT PRIMARY KEY, report_pk INTEGER, text TEXT, embedding REAL[]);
-CREATE TABLE findings (id INTEGER PRIMARY KEY, report_id INTEGER, finding_text TEXT);
+CREATE TABLE findings (id SERIAL PRIMARY KEY, source_uid UUID DEFAULT gen_random_uuid(), report_id INTEGER, finding_text TEXT);
+CREATE TABLE recommendations (id SERIAL PRIMARY KEY, source_uid UUID DEFAULT gen_random_uuid(), report_id INTEGER, recommendation_text TEXT);
+CREATE TABLE objectives (id SERIAL PRIMARY KEY, source_uid UUID DEFAULT gen_random_uuid(), report_id INTEGER, objective_text TEXT);
+CREATE TABLE entity_anchors (
+    entity_type VARCHAR(20), entity_id VARCHAR(100), report_pk BIGINT NOT NULL,
+    block_id VARCHAR(100), chunk_id VARCHAR(100), page INTEGER, anchor_text TEXT,
+    match_confidence DOUBLE PRECISION, match_method VARCHAR(20), PRIMARY KEY (entity_type, entity_id));
 """
-PROTECTED_TABLES = ("reports", "document_assets", "report_asset_links", "sections", "blocks", "chunks", "findings")
+PROTECTED_TABLES = ("reports", "document_assets", "report_asset_links", "sections", "blocks", "chunks", "findings", "recommendations", "objectives")
 
 
 class LocalPostgres:
@@ -94,7 +100,7 @@ class LocalPostgres:
         self.execute("DROP SCHEMA public CASCADE")
         self.execute("CREATE SCHEMA public")
         self.execute(BASE_TABLES)
-        for name in ("add_pdf_asset_model", "add_report_parsing"):
+        for name in ("add_pdf_asset_model", "add_report_parsing", "add_source_anchors"):
             for statement in migration_statements(name):
                 self.execute(statement)
 
@@ -163,7 +169,8 @@ def write_members(directory: Path, page_count: int) -> dict:
         path.write_text(content, encoding="utf-8")
 
     block = {
-        "block_ref": "#/tables/0", "index": 0, "label": "table", "page": 1, "pages": [1],
+        "block_ref": "#/tables/0", "index": 0, "label": "table", "content_layer": "body",
+        "page": 1, "page_end": 1, "pages": [1], "bbox": [1.0, 2.0, 3.0, 4.0],
         "text": "Total $5", "heading_path": ["Findings"], "table_id": "t0001", "figure_id": None,
     }
     table = {

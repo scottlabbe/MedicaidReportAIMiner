@@ -1,7 +1,7 @@
 from datetime import datetime
 from app import db
 from sqlalchemy import Column, Integer, String, Text, Boolean, Float, Date, ForeignKey, DateTime, Table, BigInteger, CheckConstraint, Computed, Index, UniqueConstraint
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import backref, relationship
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.ext.mutable import MutableDict
 from sqlalchemy.sql import text as sql_text
@@ -1293,9 +1293,28 @@ class EntityAnchor(db.Model):
     anchor_text = Column(Text)
     match_confidence = Column(Float)  # 0.0 to 1.0
     match_method = Column(String(20))  # 'exact', 'lexical', 'fuzzy'
+
+    # Parsed-source reference. entity_id is then the entity's source_uid.
+    asset_id = Column(UUID(as_uuid=True), ForeignKey('document_assets.id', ondelete='RESTRICT'))
+    parse_id = Column(UUID(as_uuid=True), ForeignKey('asset_parses.id', ondelete='RESTRICT'))
+    block_ref = Column(String(100))
+    page_end = Column(Integer)
+    bbox = Column(JSONB)
+    anchor_status = Column(String(20))  # 'strong', 'likely', 'unanchored'
+    supporting = Column(JSONB)
+    candidates = Column(JSONB)
+    quantities = Column(JSONB)
+    numbers_supported = Column(Boolean)
+    entity_text_sha256 = Column(String(64))
+    anchor_recipe = Column(String(80))
+    anchor_run_uid = Column(UUID(as_uuid=True))
+    anchored_at = Column(DateTime(timezone=True))
     
     # Relationships
-    report = relationship("Report", backref="entity_anchors")
+    report = relationship(
+        "Report",
+        backref=backref("entity_anchors", cascade="all, delete-orphan", passive_deletes=True),
+    )
     block = relationship("Block")
     chunk = relationship("Chunk", back_populates="entity_anchors")
     
