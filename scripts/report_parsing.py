@@ -3,6 +3,14 @@
 The pilot and rescore commands write only under tmp/. preserve-approval copies
 the reviewed decision and summaries into the reconciliation run ledger once;
 pilot-verify checks that preserved copy.
+
+Production commands:
+    python -m scripts.report_parsing status
+    python -m scripts.report_parsing enqueue --asset-uid <uuid> --dry-run
+    python -m scripts.report_parsing enqueue --run-uid <reviewed-run-uid>
+    python -m scripts.report_parsing work --drain
+    python -m scripts.report_parsing show --report-id 123 --page 12
+    python -m scripts.report_parsing verify --all-parses
 """
 
 from __future__ import annotations
@@ -65,6 +73,125 @@ def command_pilot_verify(args: argparse.Namespace) -> int:
         return 1
     _print_json(result)
     return 0
+
+
+def _with_session(action) -> int:
+    """Run a production command inside the app context. Docling is never imported here."""
+
+    from app import app, db
+
+    with app.app_context():
+        return action(db.session)
+
+
+def command_status(args: argparse.Namespace) -> int:
+    from services.report_parsing.resolve import parsing_status
+    from services.report_parsing.verification import latest_verification
+
+    def action(session) -> int:
+        _print_json({**parsing_status(session), "last_full_verification": latest_verification(PROJECT_ROOT)})
+        return 0
+
+    return _with_session(action)
+
+
+def command_enqueue(args: argparse.Namespace) -> int:
+    from services.report_parsing.jobs import ProposalError, apply_proposal, propose
+
+    targets = (args.asset_uid is not None) + (args.report_id is not None) + bool(args.all_assets)
+    if args.run_uid and (targets or args.dry_run):
+        print("--run-uid applies a reviewed proposal and takes no target or --dry-run", file=sys.stderr)
+        return 2
+    if not args.run_uid and not (args.dry_run and targets == 1):
+        print(
+            "choose one target with --dry-run, then apply it with --run-uid", file=sys.stderr
+        )
+        return 2
+
+    def action(session) -> int:
+        try:
+            if args.run_uid:
+                result = apply_proposal(session, args.run_uid, root=PROJECT_ROOT, actor=args.actor)
+            else:
+                result = propose(
+                    session,
+                    root=PROJECT_ROOT,
+                    asset_uid=args.asset_uid,
+                    report_id=args.report_id,
+                    all_assets=args.all_assets,
+                    actor=args.actor,
+                )
+        except ProposalError as error:
+            print(str(error), file=sys.stderr)
+            return 1
+        _print_json(result)
+        return 0
+
+    return _with_session(action)
+
+
+def command_work(args: argparse.Namespace) -> int:
+    import json
+
+    from services.report_parsing.converter import ConverterError
+    from services.report_parsing.jobs import WorkerBusy
+    from services.report_parsing.service import drain
+
+    def action(session) -> int:
+        try:
+            totals = drain(
+                session,
+                root=PROJECT_ROOT,
+                max_jobs=args.max_jobs,
+                emit=lambda event: print(json.dumps(event, default=str), flush=True),
+            )
+        except WorkerBusy as error:
+            print(str(error), file=sys.stderr)
+            return 3
+        except ConverterError as error:
+            print(f"converter did not start ({error.error_class}): {error}", file=sys.stderr)
+            return 1
+        print(json.dumps({"summary": totals}))
+        return 1 if totals["failed"] or totals["lease_lost"] else 0
+
+    return _with_session(action)
+
+
+def command_show(args: argparse.Namespace) -> int:
+    from services.report_parsing.resolve import show_report
+
+    def action(session) -> int:
+        try:
+            result = show_report(
+                session, args.report_id, root=PROJECT_ROOT, page=args.page, block_ref=args.block_ref
+            )
+        except LookupError as error:
+            print(str(error), file=sys.stderr)
+            return 1
+        _print_json(result)
+        return 0
+
+    return _with_session(action)
+
+
+def command_verify(args: argparse.Namespace) -> int:
+    from services.report_parsing.verification import verify_parses
+
+    def action(session) -> int:
+        result = verify_parses(
+            session, root=PROJECT_ROOT, asset_uid=args.asset_uid, report_id=args.report_id
+        )
+        _print_json(result)
+        return 0 if result["passed"] else 1
+
+    return _with_session(action)
+
+
+def _positive(value: str) -> int:
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return number
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -130,6 +257,38 @@ def build_parser() -> argparse.ArgumentParser:
     )
     verify.add_argument("--pilot-uid", required=True)
     verify.set_defaults(handler=command_pilot_verify)
+
+    status = subparsers.add_parser("status", help="Count reports and parses by state")
+    status.set_defaults(handler=command_status)
+
+    enqueue = subparsers.add_parser(
+        "enqueue", help="Propose parse work (--dry-run), then apply a reviewed run UID"
+    )
+    enqueue.add_argument("--asset-uid")
+    enqueue.add_argument("--report-id", type=int)
+    enqueue.add_argument("--all-assets", action="store_true")
+    enqueue.add_argument("--dry-run", action="store_true", help="Write a proposal; change no rows")
+    enqueue.add_argument("--run-uid", help="Apply this reviewed proposal")
+    enqueue.add_argument("--actor", help="Identity recorded on the work items")
+    enqueue.set_defaults(handler=command_enqueue)
+
+    work = subparsers.add_parser("work", help="Parse pending work in this process")
+    work.add_argument("--drain", action="store_true", required=True, help="Stop when no work is left")
+    work.add_argument("--max-jobs", type=_positive)
+    work.set_defaults(handler=command_work)
+
+    show = subparsers.add_parser("show", help="Resolve a report to its parsed content")
+    show.add_argument("--report-id", type=int, required=True)
+    show.add_argument("--page", type=_positive)
+    show.add_argument("--block-ref", help="For example '#/texts/41'")
+    show.set_defaults(handler=command_show)
+
+    verify_parsed = subparsers.add_parser("verify", help="Verify completed parses and bundles")
+    scope = verify_parsed.add_mutually_exclusive_group(required=True)
+    scope.add_argument("--all-parses", action="store_true")
+    scope.add_argument("--report-id", type=int)
+    scope.add_argument("--asset-uid")
+    verify_parsed.set_defaults(handler=command_verify)
     return parser
 
 

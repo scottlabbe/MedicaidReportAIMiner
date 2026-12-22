@@ -1,6 +1,5 @@
-"""Report parsing utilities.
+"""Report parsing: the approved pilot and the production parse service.
 
-Only the read-only pilot is implemented initially. Production parsing remains
-behind the approval boundary documented in ``docs/report_parsing_plan.md``.
+Docling is imported only inside functions that run in the isolated converter
+process. The web application must never load it.
 """
-

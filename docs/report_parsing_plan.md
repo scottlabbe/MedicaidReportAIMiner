@@ -1,6 +1,7 @@
 # Report Parsing and Research Corpus Plan
 
-Status: Phase 0 approved and Phase 1 complete on 2026-12-17; Phase 2 is next  
+Status: Phase 0 approved and Phase 1 complete on 2026-12-17; Phase 2 code and tests
+written, migration run, and one report test-parsed on 2026-12-21; not yet committed  
 Baseline date: 2026-11-16; scope decisions updated 2026-11-18; pilot outcome
 recorded 2026-12-17  
 Scope: reproducible parsing of every verified source PDF, source-page references,
@@ -275,9 +276,10 @@ storage/derivatives/<asset_uid>/docling-pdf-v1/
   tables/index.jsonl
   tables/t0001.csv
   tables/t0001.html
-  tables/t0001.png
+  tables/t0001-p0004.png
+  conversion.json
   figures/index.jsonl
-  figures/f0001.png
+  figures/f0001-p0004.png
 storage/derivatives/<asset_uid>/page-png-v1/
   manifest.json
   pages/0001.png
@@ -346,8 +348,10 @@ One row per asset and parse recipe. It is the durable work item and bundle recor
 - converter/model versions, device, code revision;
 - bundle storage key and manifest SHA-256;
 - page, block, table, figure, and character counts;
-- request, lock, heartbeat, attempt, timing, and error fields;
-- unique `(asset_id, recipe_version, configuration_sha256)`.
+- `image_only_pages`: scanned pages, recorded separately from the grade;
+- request, lock, lease, attempt, timing, and error fields;
+- unique `(asset_id, recipe_version)`. A configuration change needs a new recipe
+  version, because the bundle path is named by recipe version.
 
 Retries update the same work item and increment `attempt_count`. A recipe or
 configuration change creates a new row rather than mutating a completed parse.
@@ -388,6 +392,7 @@ One row per report with one status:
 | Status | Meaning |
 | --- | --- |
 | `no_asset` | No verified primary asset; nothing to parse |
+| `not_enqueued` | Verified asset with no parse row |
 | `parse_pending` | Asset parse is queued or running |
 | `parse_failed` | Parse failed; error recorded |
 | `parse_review` | Parse completed with a `fail` grade and needs a recorded decision |
@@ -623,9 +628,12 @@ Status: complete on 2026-12-17.
 - Port the pilot's quality checks (`pilot-quality-v5-provisional`) into the
   quality service, including the rotated-page and number-normalization fixes.
 - Store table grades and flags in `tables/index.jsonl` and the parse quality.
-- Fail a parse clearly when a page has no usable text layer.
+- Record scanned pages and continue. Fail with `no_text_layer` only when more than
+  half the pages are scanned or no page has any words.
 - Use mocked converter tests plus one opt-in real-Docling integration test.
 - Keep the service disconnected from ingestion.
+- Follow `docs/report_parsing_phase2_implementation.md`, approved 2026-12-21. Its
+  "Departures from the plan" section lists every change to this document.
 
 Exit: one reviewed test asset can be parsed, verified, resolved from a report ID,
 and rerun idempotently without changing existing report, RAG, or visibility data.

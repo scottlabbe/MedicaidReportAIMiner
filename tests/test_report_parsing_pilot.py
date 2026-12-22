@@ -6,29 +6,30 @@ from types import SimpleNamespace
 
 import fitz
 
+from services.report_parsing.extract import _quality_text_of, export_tables
+from services.report_parsing.files import atomic_write_json
 from services.report_parsing.pilot import (
-    QUALITY_THRESHOLDS,
     _count_label,
-    _counter_metrics,
     _review_warnings,
-    _quality_text_of,
-    _support_metrics,
-    _words_in_clip,
     _write_decision_template,
-    atomic_write_json,
     best_table_window,
-    calculate_quality,
     choose_review_pages,
     diff_runs,
-    export_tables,
+    render_asset_page,
+    select_tables_for_review,
+)
+from services.report_parsing.quality import (
+    QUALITY_THRESHOLDS,
+    _counter_metrics,
+    _support_metrics,
+    _words_in_clip,
+    calculate_quality,
     extract_numbers,
     grade_asset,
     grade_table,
     match_table_warnings,
     normalize_number,
     normalize_tokens,
-    render_asset_page,
-    select_tables_for_review,
 )
 
 

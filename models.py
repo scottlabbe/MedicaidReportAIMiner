@@ -390,7 +390,8 @@ class AssetDerivative(db.Model):
     __table_args__ = (
         CheckConstraint(
             "kind IN ('structured_document', 'normalized_markdown', 'plain_text', "
-            "'retrieval_chunks', 'page_images')",
+            "'retrieval_chunks', 'page_images', 'manifest', 'block_index', "
+            "'table_set', 'figure_set', 'page_markdown', 'quality_report')",
             name='ck_asset_derivatives_kind',
         ),
         CheckConstraint(
@@ -404,6 +405,7 @@ class AssetDerivative(db.Model):
             'configuration_sha256',
             name='uq_asset_derivative_recipe',
         ),
+        Index('ix_asset_derivatives_parse', 'parse_id'),
     )
 
     id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
@@ -425,7 +427,111 @@ class AssetDerivative(db.Model):
     created_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
     error_message = Column(Text)
 
+    # Set when the file belongs to a parse bundle; page images have no parse.
+    parse_id = Column(UUID(as_uuid=True), ForeignKey('asset_parses.id', ondelete='RESTRICT'))
+    file_count = Column(Integer)
+
     source_asset = relationship("DocumentAsset", back_populates="derivatives")
+    parse = relationship("AssetParse", back_populates="derivatives")
+
+
+class AssetParse(db.Model):
+    """One parse of one physical asset: durable work item and bundle record.
+
+    Parse state is operational. It never changes report publication, visibility,
+    or embedding state. Workers write these rows through services.report_parsing.
+    """
+
+    __tablename__ = 'asset_parses'
+    __table_args__ = (
+        UniqueConstraint('asset_id', 'recipe_version', name='uq_asset_parses_recipe'),
+        CheckConstraint(
+            "status IN ('pending', 'running', 'completed', 'failed', 'superseded')",
+            name='ck_asset_parses_status',
+        ),
+        CheckConstraint("grade IN ('pass', 'review', 'fail')", name='ck_asset_parses_grade'),
+        CheckConstraint(
+            "status = 'superseded' OR (status = 'completed') = (grade IS NOT NULL)",
+            name='ck_asset_parses_grade_when_completed',
+        ),
+        CheckConstraint(
+            "status <> 'completed' OR (bundle_storage_key IS NOT NULL "
+            "AND manifest_sha256 IS NOT NULL AND document_sha256 IS NOT NULL)",
+            name='ck_asset_parses_bundle_when_completed',
+        ),
+        CheckConstraint(
+            "(status = 'running') = (locked_by IS NOT NULL AND lease_expires_at IS NOT NULL)",
+            name='ck_asset_parses_lease_when_running',
+        ),
+        CheckConstraint(
+            "fail_decision IN ('accepted', 'rejected')", name='ck_asset_parses_fail_decision'
+        ),
+        CheckConstraint(
+            "fail_decision IS NULL OR (grade = 'fail' AND fail_decided_by IS NOT NULL "
+            "AND fail_decided_at IS NOT NULL)",
+            name='ck_asset_parses_fail_decision_complete',
+        ),
+        Index(
+            'uq_asset_parses_current',
+            'asset_id',
+            'recipe_name',
+            unique=True,
+            postgresql_where=sql_text("status <> 'superseded'"),
+        ),
+        Index('ix_asset_parses_queue', 'status', 'requested_at'),
+    )
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    asset_id = Column(
+        UUID(as_uuid=True),
+        ForeignKey('document_assets.id', ondelete='RESTRICT'),
+        nullable=False,
+    )
+    source_raw_sha256 = Column(String(64), nullable=False)
+    recipe_name = Column(String(120), nullable=False)
+    recipe_version = Column(String(80), nullable=False)
+    configuration_sha256 = Column(String(64), nullable=False)
+    quality_recipe = Column(String(80))
+    block_schema_version = Column(String(80))
+    document_sha256 = Column(String(64))
+    status = Column(String(20), nullable=False, default='pending')
+    grade = Column(String(10))
+    grade_reasons = Column(JSONB)
+    quality_summary = Column(JSONB)
+    table_grade_counts = Column(JSONB)
+    image_only_pages = Column(JSONB)
+    fail_decision = Column(String(20))
+    fail_decided_by = Column(String(120))
+    fail_decided_at = Column(DateTime(timezone=True))
+    fail_decision_note = Column(Text)
+    converter_version = Column(String(40))
+    converter_core_version = Column(String(40))
+    environment_lock_sha256 = Column(String(64))
+    model_manifest_sha256 = Column(String(64))
+    device = Column(String(20))
+    code_revision = Column(String(80))
+    bundle_storage_key = Column(Text, unique=True)
+    manifest_sha256 = Column(String(64))
+    page_count = Column(Integer)
+    block_count = Column(Integer)
+    table_count = Column(Integer)
+    figure_count = Column(Integer)
+    char_count = Column(BigInteger)
+    request_run_uid = Column(UUID(as_uuid=True))
+    requested_by = Column(String(120), nullable=False)
+    requested_at = Column(DateTime(timezone=True), default=datetime.utcnow, nullable=False)
+    locked_by = Column(String(160))
+    lease_expires_at = Column(DateTime(timezone=True))
+    attempt_count = Column(Integer, nullable=False, default=0)
+    max_attempts = Column(Integer, nullable=False, default=3)
+    started_at = Column(DateTime(timezone=True))
+    completed_at = Column(DateTime(timezone=True))
+    duration_seconds = Column(Float)
+    error_class = Column(String(40))
+    error_message = Column(Text)
+
+    asset = relationship("DocumentAsset")
+    derivatives = relationship("AssetDerivative", back_populates="parse")
 
 
 class ReportJurisdictionAssignment(db.Model):

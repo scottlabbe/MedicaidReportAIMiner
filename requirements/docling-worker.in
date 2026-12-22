@@ -1,0 +1,7 @@
+# Direct requirements of the isolated Docling converter process.
+# Regenerate the lockfile with the command in the header of docling-worker.lock.
+# A changed lockfile needs a new recipe review; see services/report_parsing/recipe.py.
+docling==2.150.1
+docling-core==2.107.1
+pymupdf==1.26.6
+psutil==7.2.2
